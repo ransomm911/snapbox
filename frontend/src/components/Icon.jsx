@@ -257,6 +257,10 @@ export default function Icon({
             <path d="M17 17h4" />
           </>
         );
+      case 'chevron-down':
+        return (
+          <polyline points="6 9 12 15 18 9" />
+        );
       default:
         return null;
     }
