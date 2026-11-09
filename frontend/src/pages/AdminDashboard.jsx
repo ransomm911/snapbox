@@ -301,7 +301,7 @@ export default function AdminDashboard({ navigate }) {
                           </td>
 
                           {/* Date */}
-                          <td className="sb-admin-td">
+                          <td className="sb-admin-td sb-admin-td-nowrap">
                             <span className="sb-admin-date">
                               {u.created_at
                                 ? new Date(u.created_at).toLocaleDateString('id-ID', {
@@ -392,7 +392,7 @@ export default function AdminDashboard({ navigate }) {
                     {filteredSessions.map((s) => (
                       <tr key={s.id} className="sb-admin-tr">
                         {/* Session Code */}
-                        <td className="sb-admin-td">
+                        <td className="sb-admin-td sb-admin-td-nowrap">
                           <span className="sb-admin-code-pill">{s.session_code || '-'}</span>
                         </td>
 
@@ -423,19 +423,19 @@ export default function AdminDashboard({ navigate }) {
                         </td>
 
                         {/* Photo Count */}
-                        <td className="sb-admin-td">
+                        <td className="sb-admin-td sb-admin-td-nowrap">
                           <span className="sb-admin-count-text">{s.photo_count || 4} foto</span>
                         </td>
 
                         {/* Strip Status */}
-                        <td className="sb-admin-td">
+                        <td className="sb-admin-td sb-admin-td-nowrap">
                           <span className={`sb-admin-strip-pill ${s.has_strip ? 'has-strip' : ''}`}>
                             {s.has_strip ? `PNG (${s.download_count}x unduh)` : 'Belum ada'}
                           </span>
                         </td>
 
                         {/* Created At */}
-                        <td className="sb-admin-td">
+                        <td className="sb-admin-td sb-admin-td-nowrap">
                           <span className="sb-admin-date">
                             {s.created_at
                               ? new Date(s.created_at).toLocaleDateString('id-ID', {

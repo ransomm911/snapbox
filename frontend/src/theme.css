@@ -233,8 +233,12 @@ input:focus-visible {
   display: flex;
   align-items: center;
   height: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
+  scrollbar-width: none;
+}
+
+.sb-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .sb-nav-links {
@@ -369,6 +373,19 @@ input:focus-visible {
 
 .sb-guest-btn-solid:hover {
   opacity: 0.88;
+}
+
+@media (max-width: 860px) {
+  .sb-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .sb-nav::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -2258,6 +2275,7 @@ input:focus-visible {
 .sb-admin-date {
   color: var(--muted);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .sb-admin-locked {
@@ -2310,6 +2328,8 @@ input:focus-visible {
   border: 1px solid var(--line);
   padding: 2px 8px;
   border-radius: 4px;
+  white-space: nowrap;
+  display: inline-block;
 }
 
 .sb-admin-session-name {
@@ -2340,13 +2360,17 @@ input:focus-visible {
 .sb-admin-count-text {
   font-size: 13px;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .sb-admin-strip-pill {
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 8px;
+  white-space: nowrap;
+  padding: 3px 12px;
+  min-height: 24px;
+  height: auto;
+  line-height: 1.3;
   border-radius: var(--r-pill);
   font-size: 12px;
   font-weight: 500;
@@ -2357,6 +2381,10 @@ input:focus-visible {
 .sb-admin-strip-pill.has-strip {
   color: var(--ink);
   border-color: var(--muted);
+}
+
+.sb-admin-td-nowrap {
+  white-space: nowrap;
 }
 
 .sb-admin-inspect-btn {
