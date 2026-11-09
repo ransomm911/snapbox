@@ -107,7 +107,7 @@ export default function UserDashboard({ navigate }) {
             <div>
               <button
                 type="button"
-                className="sb-btn-primary"
+                className="sb-btn-secondary"
                 onClick={() => navigate('/camera')}
               >
                 <Icon name="camera" size={18} />
@@ -195,7 +195,7 @@ export default function UserDashboard({ navigate }) {
             )}
 
             <div className="sb-account-note">
-              Peran dan akses akun dikelola melalui kebijakan Row Level Security.
+              Peran akun hanya bisa diubah oleh admin.
             </div>
           </div>
         </div>

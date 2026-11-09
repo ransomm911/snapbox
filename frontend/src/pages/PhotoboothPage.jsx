@@ -171,19 +171,18 @@ export default function PhotoboothPage({ navigate }) {
   const getStatusLabel = () => {
     switch (sessionState) {
       case 'ready':
-        return 'Siap memotret';
       case 'running':
-        return `Mengambil foto ${currentPhotoIndex + 1} dari ${DEFAULT_TOTAL_PHOTOS}`;
+        return 'Langkah 1 dari 4';
       case 'review':
-        return 'Tinjauan hasil foto';
+        return 'Langkah 1 dari 4';
       case 'editor':
-        return 'Editor filter foto';
+        return 'Langkah 2 dari 4';
       case 'composer':
-        return 'Desain photo strip';
+        return 'Langkah 3 dari 4';
       case 'preview':
-        return 'Preview final';
+        return 'Langkah 4 dari 4';
       default:
-        return 'Studio';
+        return '';
     }
   };
 
@@ -200,7 +199,6 @@ export default function PhotoboothPage({ navigate }) {
             Kembali ke dashboard
           </button>
           <div className="sb-cam-status-pill">
-            <Icon name="camera" size={14} />
             <span>{getStatusLabel()}</span>
           </div>
         </div>

@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Icon from '../Icon';
 
 const TEMPLATES = [
-  { id: 'classic_vertical', name: 'Klasik Vertikal', desc: 'Strip 4 foto memanjang khas photobooth', icon: '🎞️' },
-  { id: 'modern_grid', name: 'Grid 2x2 Card', desc: 'Kartu kolase modern 2 kolom x 2 baris', icon: '🎴' },
-  { id: 'vintage_film', name: 'Vintage Film Strip', desc: 'Strip retro dengan lubang klise film & polaroid footer', icon: '📸' },
+  { id: 'classic_vertical', name: 'Klasik Vertikal', desc: 'Strip 4 foto memanjang khas photobooth', icon: 'layout' },
+  { id: 'modern_grid', name: 'Grid 2x2 Card', desc: 'Kartu kolase modern 2 kolom x 2 baris', icon: 'grid' },
+  { id: 'vintage_film', name: 'Vintage Film Strip', desc: 'Strip retro dengan lubang klise film & polaroid footer', icon: 'camera' },
 ];
 
 const BG_PRESETS = [
@@ -16,9 +17,9 @@ const BG_PRESETS = [
 ];
 
 const DECORATIONS = [
-  { id: 'none', label: 'Polos (Minimalis)', icon: '⚪' },
-  { id: 'sparkles', label: 'Bintang & Kilau (✨)', icon: '✨' },
-  { id: 'hearts', label: 'Hati & Cinta (💖)', icon: '💖' },
+  { id: 'none', label: 'Polos', icon: null },
+  { id: 'sparkles', label: 'Bintang & Kilau', icon: 'sparkle' },
+  { id: 'hearts', label: 'Hati & Cinta', icon: 'heart' },
 ];
 
 export default function PhotoStripComposer({
@@ -327,66 +328,77 @@ export default function PhotoStripComposer({
   }, [drawStrip]);
 
   return (
-    <div style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <div style={styles.badgeRow}>
-          <span style={styles.badge}>🎞️ Tahap 3: Photo Strip Composer</span>
-          <span style={styles.subBadge}>High-Resolution Canvas</span>
-        </div>
-        <h2 style={styles.title}>Desain Photo Strip Anda</h2>
-        <p style={styles.subtitle}>
-          Pilih template tata letak photobooth, atur warna latar, dan tambahkan teks kenangan Anda.
+    <div style={{ width: '100%', maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Title Header */}
+      <div style={{ textAlign: 'center' }}>
+        <h2 style={{ fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
+          Susun photo strip
+        </h2>
+        <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0, lineHeight: 1.5 }}>
+          Pilih template tata letak, warna latar, dan tambahkan teks kenangan.
         </p>
       </div>
 
       {/* Main Composer Workspace */}
-      <div style={styles.workspace}>
+      <div className="sb-workspace-grid">
         {/* Left Column: Live Canvas Preview */}
-        <div style={styles.previewColumn}>
-          <div style={styles.canvasContainer}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="sb-preview-area" style={{ position: 'relative', width: '100%', padding: 20 }}>
             {/* Real Canvas element */}
             <canvas
               ref={canvasRef}
               style={{
-                ...styles.canvas,
-                maxHeight: template === 'modern_grid' ? 560 : 660,
+                maxWidth: '100%',
+                height: 'auto',
+                maxHeight: template === 'modern_grid' ? 540 : 620,
+                objectFit: 'contain',
+                borderRadius: 'var(--r-img)',
+                border: '1px solid var(--line)',
               }}
             />
             {isComposing && (
-              <div style={styles.loadingOverlay}>
-                <div style={styles.spinner} />
-                <span>Memperbarui Desain...</span>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundColor: 'rgba(10, 9, 10, 0.75)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 12,
+                  color: 'var(--ink)',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  borderRadius: 'var(--r-card)',
+                }}
+              >
+                <div className="sb-spinner" />
+                <span>Memperbarui desain...</span>
               </div>
             )}
           </div>
-          <div style={styles.canvasNote}>
-            <span>🔍 Preview interaktif diperbarui secara langsung saat Anda mengubah pengaturan.</span>
-          </div>
+          <p style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'center', margin: 0 }}>
+            Pratinjau diperbarui secara langsung saat Anda mengubah pengaturan.
+          </p>
         </div>
 
         {/* Right Column: Customization Controls */}
-        <div style={styles.controlsColumn}>
+        <div className="sb-control-panel">
           {/* 1. Template Selector */}
-          <div style={styles.controlCard}>
-            <div style={styles.cardHeader}>
-              <span style={{ fontSize: 16 }}>📐</span>
-              <h3 style={styles.cardTitle}>Pilihan Template Tata Letak</h3>
-            </div>
-            <div style={styles.templateList}>
+          <div className="sb-control-section">
+            <h3 className="sb-control-section-title">Pilihan template</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {TEMPLATES.map((tmpl) => (
                 <div
                   key={tmpl.id}
-                  style={{
-                    ...styles.templateCard,
-                    ...(template === tmpl.id ? styles.templateCardActive : {}),
-                  }}
+                  className={`sb-template-option ${template === tmpl.id ? 'selected' : ''}`}
                   onClick={() => setTemplate(tmpl.id)}
                 >
-                  <span style={{ fontSize: 24 }}>{tmpl.icon}</span>
+                  <Icon name={tmpl.icon} size={20} style={{ color: template === tmpl.id ? 'var(--accent)' : 'var(--muted)' }} />
                   <div>
-                    <div style={styles.tmplName}>{tmpl.name}</div>
-                    <div style={styles.tmplDesc}>{tmpl.desc}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{tmpl.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{tmpl.desc}</div>
                   </div>
                 </div>
               ))}
@@ -394,73 +406,64 @@ export default function PhotoStripComposer({
           </div>
 
           {/* 2. Background Color Picker */}
-          <div style={styles.controlCard}>
-            <div style={styles.cardHeader}>
-              <span style={{ fontSize: 16 }}>🎨</span>
-              <h3 style={styles.cardTitle}>Warna Latar Belakang (Background)</h3>
-            </div>
-            <div style={styles.swatchesGrid}>
+          <div className="sb-control-section">
+            <h3 className="sb-control-section-title">Warna latar</h3>
+            <div className="sb-swatch-grid">
               {BG_PRESETS.map((swatch) => (
-                <div
+                <button
                   key={swatch.value}
-                  style={{
-                    ...styles.swatchItem,
-                    backgroundColor: swatch.value,
-                    border: bgColor === swatch.value ? '2.5px solid #7C3AED' : '1px solid #D1D5DB',
-                  }}
+                  type="button"
+                  className={`sb-swatch-circle ${bgColor === swatch.value ? 'selected' : ''}`}
+                  style={{ backgroundColor: swatch.value }}
                   onClick={() => setBgColor(swatch.value)}
                   title={swatch.name}
-                >
-                  {bgColor === swatch.value && (
-                    <span style={{ fontSize: 14, color: swatch.textDark ? '#7C3AED' : '#FFFFFF' }}>
-                      ✓
-                    </span>
-                  )}
-                </div>
+                  aria-label={swatch.name}
+                />
               ))}
             </div>
           </div>
 
           {/* 3. Text & Caption Tuning */}
-          <div style={styles.controlCard}>
-            <div style={styles.cardHeader}>
-              <span style={{ fontSize: 16 }}>✏️</span>
-              <h3 style={styles.cardTitle}>Teks & Tanggal Kenangan</h3>
-            </div>
-            <div style={styles.inputsList}>
-              <div style={styles.fieldGroup}>
-                <label style={styles.fieldLabel}>Judul / Caption Strip:</label>
+          <div className="sb-control-section">
+            <h3 className="sb-control-section-title">Teks dan tanggal</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)' }}>
+                  Judul atau teks strip:
+                </label>
                 <input
                   type="text"
                   maxLength={40}
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
-                  placeholder="misal: SnapBox Studio / Best Friends"
-                  style={styles.textInput}
+                  placeholder="SnapBox Studio"
+                  className="sb-input"
+                  style={{ height: 44, padding: '0 14px' }}
                 />
               </div>
 
-              <div style={styles.checkboxRow}>
-                <label style={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={showDate}
-                    onChange={(e) => setShowDate(e.target.checked)}
-                    style={{ accentColor: '#7C3AED', width: 16, height: 16 }}
-                  />
-                  <span>Tampilkan Tanggal Pengambilan</span>
-                </label>
-              </div>
+              <label className="sb-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={showDate}
+                  onChange={(e) => setShowDate(e.target.checked)}
+                  className="sb-checkbox-input"
+                />
+                <span>Tampilkan tanggal</span>
+              </label>
 
               {showDate && (
-                <div style={styles.fieldGroup}>
-                  <label style={styles.fieldLabel}>Format Tanggal:</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)' }}>
+                    Format tanggal:
+                  </label>
                   <input
                     type="text"
                     value={dateText}
                     onChange={(e) => setDateText(e.target.value)}
                     placeholder="9 Nov 2026"
-                    style={styles.textInput}
+                    className="sb-input"
+                    style={{ height: 44, padding: '0 14px' }}
                   />
                 </div>
               )}
@@ -468,22 +471,18 @@ export default function PhotoStripComposer({
           </div>
 
           {/* 4. Simple Decoration */}
-          <div style={styles.controlCard}>
-            <div style={styles.cardHeader}>
-              <span style={{ fontSize: 16 }}>✨</span>
-              <h3 style={styles.cardTitle}>Hiasan / Dekorasi Strip</h3>
-            </div>
-            <div style={styles.decoGrid}>
+          <div className="sb-control-section">
+            <h3 className="sb-control-section-title">Hiasan strip</h3>
+            <div className="sb-chip-grid">
               {DECORATIONS.map((d) => (
                 <button
                   key={d.id}
-                  style={{
-                    ...styles.decoBtn,
-                    ...(decoration === d.id ? styles.decoBtnActive : {}),
-                  }}
+                  type="button"
+                  className={`sb-filter-chip ${decoration === d.id ? 'active' : ''}`}
                   onClick={() => setDecoration(d.id)}
+                  style={{ gap: 6 }}
                 >
-                  <span>{d.icon}</span>
+                  {d.icon && <Icon name={d.icon} size={14} />}
                   <span>{d.label}</span>
                 </button>
               ))}
@@ -492,299 +491,22 @@ export default function PhotoStripComposer({
         </div>
       </div>
 
-      {/* Bottom Actions */}
-      <div style={styles.bottomBar}>
-        <button style={styles.backBtn} onClick={onBack}>
-          <span>← Kembali ke Editor Foto</span>
+      {/* Bottom Actions Bar */}
+      <div className="sb-actions-bar">
+        <button type="button" className="sb-btn-secondary" onClick={onBack}>
+          Kembali
         </button>
 
         <button
-          style={styles.continueBtn}
+          type="button"
+          className="sb-btn-primary"
           onClick={() => onContinueToPreview(stripDataUrl, { template, bgColor, caption })}
           disabled={!stripDataUrl}
         >
-          <span>Lihat Preview Final & Unduh</span>
-          <span>✨ →</span>
+          <span>Lanjut ke pratinjau</span>
+          <Icon name="arrow-right" size={16} />
         </button>
       </div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    width: '100%',
-    maxWidth: 1040,
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 22,
-    animation: 'fadeIn 0.3s ease',
-  },
-  header: {
-    textAlign: 'center',
-  },
-  badgeRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginBottom: 8,
-  },
-  badge: {
-    fontSize: 12,
-    fontWeight: 700,
-    color: '#7C3AED',
-    backgroundColor: '#F3E8FF',
-    padding: '4px 14px',
-    borderRadius: 20,
-  },
-  subBadge: {
-    fontSize: 12,
-    fontWeight: 600,
-    color: '#059669',
-    backgroundColor: '#D1FAE5',
-    padding: '4px 12px',
-    borderRadius: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 800,
-    color: '#111827',
-    margin: '0 0 6px',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    margin: 0,
-    maxWidth: 580,
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    lineHeight: 1.5,
-  },
-  workspace: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1.15fr',
-    gap: 24,
-    alignItems: 'start',
-  },
-  previewColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 12,
-  },
-  canvasContainer: {
-    position: 'relative',
-    backgroundColor: '#0F172A',
-    border: '2px solid #EDE9FE',
-    borderRadius: 20,
-    padding: 16,
-    boxShadow: '0 12px 30px rgba(124, 58, 237, 0.12)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  canvas: {
-    maxWidth: '100%',
-    height: 'auto',
-    objectFit: 'contain',
-    borderRadius: 8,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    inset: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    color: '#FFFFFF',
-    fontSize: 13,
-    borderRadius: 20,
-  },
-  spinner: {
-    width: 24,
-    height: 24,
-    border: '3px solid rgba(255, 255, 255, 0.3)',
-    borderTopColor: '#EC4899',
-    borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite',
-  },
-  canvasNote: {
-    fontSize: 12,
-    color: '#6B7280',
-    textAlign: 'center',
-  },
-  controlsColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-  },
-  controlCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #EDE9FE',
-    borderRadius: 18,
-    padding: '20px',
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.02)',
-  },
-  cardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: 700,
-    color: '#111827',
-    margin: 0,
-  },
-  templateList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 10,
-  },
-  templateCard: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 14,
-    padding: '12px 16px',
-    borderRadius: 12,
-    border: '1.5px solid #E5E7EB',
-    backgroundColor: '#F9FAFB',
-    cursor: 'pointer',
-    transition: 'all 0.15s ease',
-  },
-  templateCardActive: {
-    borderColor: '#7C3AED',
-    backgroundColor: '#F5F3FF',
-    boxShadow: '0 2px 10px rgba(124, 58, 237, 0.12)',
-  },
-  tmplName: {
-    fontSize: 14,
-    fontWeight: 700,
-    color: '#111827',
-  },
-  tmplDesc: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-  swatchesGrid: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    flexWrap: 'wrap',
-  },
-  swatchItem: {
-    width: 44,
-    height: 44,
-    borderRadius: '50%',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transition: 'transform 0.15s ease',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-  },
-  inputsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-  },
-  fieldGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 6,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: '#374151',
-  },
-  textInput: {
-    padding: '10px 14px',
-    borderRadius: 8,
-    border: '1px solid #D1D5DB',
-    fontSize: 13,
-    color: '#1F2937',
-    outline: 'none',
-  },
-  checkboxRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  checkboxLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: 13,
-    color: '#374151',
-    fontWeight: 500,
-    cursor: 'pointer',
-  },
-  decoGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr',
-    gap: 8,
-  },
-  decoBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    padding: '10px 14px',
-    borderRadius: 10,
-    border: '1px solid #E5E7EB',
-    backgroundColor: '#F9FAFB',
-    color: '#374151',
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  decoBtnActive: {
-    backgroundColor: '#F5F3FF',
-    borderColor: '#7C3AED',
-    color: '#7C3AED',
-  },
-  bottomBar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 12,
-    borderTop: '1px solid #EDE9FE',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  backBtn: {
-    backgroundColor: '#FFFFFF',
-    border: '1.5px solid #E5E7EB',
-    color: '#4B5563',
-    padding: '12px 20px',
-    borderRadius: 12,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  continueBtn: {
-    background: 'linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)',
-    color: '#FFFFFF',
-    border: 'none',
-    padding: '13px 28px',
-    borderRadius: 12,
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 4px 18px rgba(124, 58, 237, 0.35)',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-  },
-};
-
