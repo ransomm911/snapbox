@@ -278,7 +278,7 @@ export default function PhotoStripComposer({
       ctx.fillStyle = textColor;
       ctx.font = 'bold 22px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`🎞️ ${caption || 'SNAPBOX FILM'} 🎞️`, W / 2, 55);
+      ctx.fillText(caption || 'snapbox', W / 2, 55);
 
       // 4 Photos
       const photoW = 540;
