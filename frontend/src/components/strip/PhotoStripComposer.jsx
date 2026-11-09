@@ -174,10 +174,10 @@ export default function PhotoStripComposer({
         ctx.fillText(dateText, W / 2, H - 55);
       }
 
-      ctx.fillStyle = isDarkBg ? '#EC4899' : '#7C3AED';
+      ctx.fillStyle = isDarkBg ? '#B8B2B5' : '#6A6266';
       ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SNAPBOX DIGITAL PHOTOBOOTH', W / 2, H - 30);
+      ctx.fillText('snapbox', W / 2, H - 30);
     }
 
     // ─── TEMPLATE 2: MODERN GRID (2x2 CARD) ──────────────────────────────────
@@ -238,10 +238,10 @@ export default function PhotoStripComposer({
         ctx.fillText(`• ${dateText} •`, W / 2, footerY);
       }
 
-      ctx.fillStyle = isDarkBg ? '#EC4899' : '#7C3AED';
+      ctx.fillStyle = isDarkBg ? '#B8B2B5' : '#6A6266';
       ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SNAPBOX MEMORIES COLLECTION', W / 2, footerY + 32);
+      ctx.fillText('snapbox', W / 2, footerY + 32);
     }
 
     // ─── TEMPLATE 3: VINTAGE FILM STRIP ───────────────────────────────────────
