@@ -1,0 +1,129 @@
+## _format_version and transform
+##
+## _format_version: "2.1" is required for Kong 2.8.1 declarative config
+## transform: true  allows Kong schema transformation (e.g. credential hashing)
+##
+## NOTE: If you change ANON_KEY or SERVICE_ROLE_KEY in .env,
+##       restart the kong container: docker compose restart kong
+
+_format_version: "2.1"
+
+###############################################################################
+# SERVICES
+# Each service maps a URL path prefix to an internal Docker service.
+# Kong routes incoming requests at :8000 → internal containers.
+###############################################################################
+services:
+  # ─── Supabase Auth (GoTrue) ─────────────────────────────────────────────────
+  # External:  http://localhost:8000/auth/v1/...
+  # Internal:  http://auth:9999/...
+  - name: auth-v1
+    url: http://auth:9999/
+    routes:
+      - name: auth-v1-all
+        strip_path: true
+        paths:
+          - /auth/v1/
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Accept-Version
+            - Content-Length
+            - Content-MD5
+            - Content-Type
+            - Date
+            - apikey
+            - Authorization
+          exposed_headers:
+            - X-Custom-Header
+          credentials: true
+          max_age: 3600
+
+  # ─── PostgREST (Auto REST API over PostgreSQL) ───────────────────────────────
+  # External:  http://localhost:8000/rest/v1/...
+  # Internal:  http://rest:3000/...
+  - name: rest-v1
+    url: http://rest:3000/
+    routes:
+      - name: rest-v1-all
+        strip_path: true
+        paths:
+          - /rest/v1/
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+            - HEAD
+          headers:
+            - Accept
+            - Accept-Version
+            - Content-Length
+            - Content-MD5
+            - Content-Type
+            - Date
+            - apikey
+            - Authorization
+            - Prefer
+            - Range
+          exposed_headers:
+            - Content-Range
+            - X-Total-Count
+          credentials: true
+          max_age: 3600
+      - name: key-auth
+        config:
+          hide_credentials: false
+          key_names:
+            - apikey
+
+  # ─── postgres-meta (used internally by Supabase Studio) ─────────────────────
+  # External:  http://localhost:8000/pg/...
+  # Internal:  http://meta:8080/...
+  - name: meta
+    url: http://meta:8080/
+    routes:
+      - name: meta-all
+        strip_path: true
+        paths:
+          - /pg/
+    plugins:
+      - name: key-auth
+        config:
+          hide_credentials: false
+          key_names:
+            - apikey
+
+###############################################################################
+# CONSUMERS
+# Two API key consumers:
+#   anon         - Limited public access (read-only public data)
+#   service_role - Full access (used by our backend only — keep SECRET!)
+###############################################################################
+consumers:
+  - username: anon
+    keyauth_credentials:
+      - key: ${ANON_KEY}
+
+  - username: service_role
+    keyauth_credentials:
+      - key: ${SERVICE_ROLE_KEY}
+

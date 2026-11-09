@@ -1,0 +1,237 @@
+networks:
+  snapbox-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  n8n_data:
+  uploads_data:
+
+services:
+  # ─── 1. DATABASE (Supabase PostgreSQL 15) ───────────────────────────
+  db:
+    container_name: snapbox-db
+    image: supabase/postgres:15.6.1.143
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: ${JWT_EXPIRY}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./supabase/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./supabase/volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ./supabase/volumes/db/init/01_schema.sql:/docker-entrypoint-initdb.d/migrations/99-01_schema.sql:ro
+      - ./supabase/volumes/db/init/02_rls.sql:/docker-entrypoint-initdb.d/migrations/99-02_rls.sql:ro
+      - ./supabase/volumes/db/init/03_rbac.sql:/docker-entrypoint-initdb.d/migrations/99-03_rbac.sql:ro
+      - ./supabase/volumes/db/init/04_seed.sql:/docker-entrypoint-initdb.d/migrations/99-04_seed.sql:ro
+      - ./supabase/volumes/db/init/05_profiles.sql:/docker-entrypoint-initdb.d/migrations/99-05_profiles.sql:ro
+      - ./supabase/volumes/db/init/06_photo_storage.sql:/docker-entrypoint-initdb.d/migrations/99-06_photo_storage.sql:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - snapbox-network
+
+  # ─── 2. AUTHENTICATION (GoTrue) ────────────────────────────────────
+  auth:
+    container_name: snapbox-auth
+    image: supabase/gotrue:v2.158.1
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9999/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${API_EXTERNAL_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: "*"
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY}
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED: "true"
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI: pg-functions://postgres/public/custom_access_token_hook
+    networks:
+      - snapbox-network
+
+  # ─── 3. POSTGREST (REST API) ───────────────────────────────────────
+  rest:
+    container_name: snapbox-rest
+    image: postgrest/postgrest:v12.2.3
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_BUILTIN_AUTH: "false"
+    networks:
+      - snapbox-network
+
+  # ─── 4. POSTGRES-META ──────────────────────────────────────────────
+  meta:
+    container_name: snapbox-meta
+    image: supabase/postgres-meta:v0.84.2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - snapbox-network
+
+  # ─── 5. KONG (API Gateway) ─────────────────────────────────────────
+  kong:
+    container_name: snapbox-kong
+    image: kong:2.8.1
+    restart: unless-stopped
+    depends_on:
+      auth:
+        condition: service_started
+      rest:
+        condition: service_started
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+    entrypoint:
+      - "sh"
+      - "-c"
+      - >
+        sed -e 's/\r$$//'
+        -e "s|\$${ANON_KEY}|$${ANON_KEY}|g"
+        -e "s|\$${SERVICE_ROLE_KEY}|$${SERVICE_ROLE_KEY}|g"
+        /home/kong/temp.yml > /home/kong/kong.yml
+        && /docker-entrypoint.sh kong docker-start
+    volumes:
+      - ./supabase/volumes/api/kong.yml:/home/kong/temp.yml:ro
+    ports:
+      - "${KONG_HTTP_PORT}:8000"
+      - "${KONG_HTTPS_PORT}:8443"
+    networks:
+      - snapbox-network
+
+  # ─── 6. SUPABASE STUDIO (Dashboard UI) ────────────────────────────
+  studio:
+    container_name: snapbox-studio
+    image: supabase/studio:20240729-ce42139
+    restart: unless-stopped
+    depends_on:
+      meta:
+        condition: service_started
+      db:
+        condition: service_healthy
+    environment:
+      HOSTNAME: "0.0.0.0"
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: ${API_EXTERNAL_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DEFAULT_ORGANIZATION_NAME: SnapBox
+      DEFAULT_PROJECT_NAME: SnapBox Local
+    ports:
+      - "3000:3000"
+    networks:
+      - snapbox-network
+
+  # ─── 7. BACKEND API (Express + Sharp) ──────────────────────────────
+  backend:
+    container_name: snapbox-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      kong:
+        condition: service_started
+    environment:
+      PORT: 3001
+      NODE_ENV: development
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/snapbox-photo-saved
+    volumes:
+      - ./backend/src:/app/src
+      - uploads_data:/app/uploads
+    ports:
+      - "3001:3001"
+    networks:
+      - snapbox-network
+
+  # ─── 8. FRONTEND (React + Vite) ───────────────────────────────────
+  frontend:
+    container_name: snapbox-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      VITE_API_URL: http://localhost:3001
+      VITE_SUPABASE_URL: http://localhost:8000
+      VITE_SUPABASE_ANON_KEY: ${ANON_KEY}
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+    ports:
+      - "5173:5173"
+    networks:
+      - snapbox-network
+
+  # ─── 9. N8N AUTOMATION ────────────────────────────────────────────
+  n8n:
+    container_name: snapbox-n8n
+    image: n8nio/n8n:1.60.0
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+    ports:
+      - "5678:5678"
+    networks:
+      - snapbox-network
+
