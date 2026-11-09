@@ -48,3 +48,5 @@ n8n/data/
 # Supabase data (managed by Docker volumes, not git)
 supabase/volumes/db/data/
 
+
+scratch/
