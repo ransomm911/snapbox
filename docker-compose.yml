@@ -14,7 +14,7 @@ services:
     image: supabase/postgres:15.6.1.143
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -h localhost"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -47,7 +47,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:9999/health || exit 1"]
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:9999/health || exit 1" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -127,11 +127,7 @@ services:
       - "sh"
       - "-c"
       - >
-        sed -e 's/\r$$//'
-        -e "s|\$${ANON_KEY}|$${ANON_KEY}|g"
-        -e "s|\$${SERVICE_ROLE_KEY}|$${SERVICE_ROLE_KEY}|g"
-        /home/kong/temp.yml > /home/kong/kong.yml
-        && /docker-entrypoint.sh kong docker-start
+        sed -e 's/\r$$//' -e "s|\$${ANON_KEY}|$${ANON_KEY}|g" -e "s|\$${SERVICE_ROLE_KEY}|$${SERVICE_ROLE_KEY}|g" /home/kong/temp.yml > /home/kong/kong.yml && /docker-entrypoint.sh kong docker-start
     volumes:
       - ./supabase/volumes/api/kong.yml:/home/kong/temp.yml:ro
     ports:
@@ -210,6 +206,7 @@ services:
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/index.html:/app/index.html
+      - ./frontend/public:/app/public
     ports:
       - "5173:5173"
     networks:
@@ -234,4 +231,3 @@ services:
       - "5678:5678"
     networks:
       - snapbox-network
-
