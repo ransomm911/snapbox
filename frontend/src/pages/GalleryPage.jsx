@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { fetchUserSessions, fetchSessionDetail, deleteUserSession } from '../services/auth';
+import Icon from '../components/Icon';
 
 const API_BASE_URL = 'http://localhost:3001';
 
@@ -12,8 +13,8 @@ function AuthenticatedImage({
   src,
   token,
   alt = 'Foto Photobooth',
+  className = '',
   style = {},
-  fallbackIcon = '📷',
   ...props
 }) {
   const [blobUrl, setBlobUrl] = useState(null);
@@ -67,15 +68,10 @@ function AuthenticatedImage({
   if (loading) {
     return (
       <div
-        style={{
-          ...style,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#1E293B',
-        }}
+        className={`sb-gallery-img-placeholder ${className}`}
+        style={style}
       >
-        <div style={styles.imageSpinner} />
+        <div className="sb-spinner" />
       </div>
     );
   }
@@ -83,21 +79,15 @@ function AuthenticatedImage({
   if (error || !blobUrl) {
     return (
       <div
-        style={{
-          ...style,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#F3F4F6',
-          color: '#9CA3AF',
-        }}
+        className={`sb-gallery-img-placeholder sb-gallery-img-error ${className}`}
+        style={style}
       >
-        <span style={{ fontSize: 28 }}>{fallbackIcon}</span>
+        <Icon name="image" size={28} style={{ color: 'var(--muted)' }} />
       </div>
     );
   }
 
-  return <img src={blobUrl} alt={alt} style={style} {...props} />;
+  return <img src={blobUrl} alt={alt} className={className} style={style} {...props} />;
 }
 
 export default function GalleryPage({ navigate }) {
@@ -240,77 +230,83 @@ export default function GalleryPage({ navigate }) {
   }, [sessionDetail]);
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        {/* Top Header Card */}
-        <div style={styles.headerCard}>
+    <div className="sb-gallery-page">
+      <div className="sb-gallery-container">
+        {/* Page Header */}
+        <div className="sb-gallery-header">
           <div>
-            <div style={styles.badgeRow}>
-              <span style={styles.galleryTag}>🖼️ GALERI SNAPBOX</span>
-              <span style={styles.storageTypePill}>💾 Docker Local Storage</span>
-            </div>
-            <h1 style={styles.title}>Koleksi Sesi Photobooth Saya</h1>
-            <p style={styles.subtitle}>
-              Lihat seluruh hasil jepretan kamera asli, efek manipulasi citra digital, dan cetak ulang photo strip berkualitas tinggi.
+            <h1 className="sb-gallery-title">Galeri</h1>
+            <p className="sb-gallery-subtitle">
+              Semua sesi foto yang sudah disimpan.
+              {sessions.length > 0 && (
+                <span className="sb-gallery-count"> {sessions.length} strip tersimpan.</span>
+              )}
             </p>
           </div>
-
-          <div style={styles.headerActions}>
-            <button style={styles.newBoothBtn} onClick={() => navigate('/camera')}>
-              <span>📸</span>
-              <span>Sesi Foto Baru</span>
+          <div className="sb-gallery-header-actions">
+            <button
+              type="button"
+              className="sb-btn-secondary"
+              onClick={loadSessions}
+              disabled={loading}
+              title="Muat ulang galeri"
+            >
+              <Icon name="refresh" size={16} />
+              <span>Muat ulang</span>
             </button>
-            <button style={styles.refreshBtn} onClick={loadSessions} disabled={loading} title="Segarkan Galeri">
-              <span>🔄</span>
+            <button
+              type="button"
+              className="sb-btn-primary"
+              onClick={() => navigate('/camera')}
+            >
+              <Icon name="camera" size={16} />
+              <span>Sesi foto baru</span>
             </button>
           </div>
         </div>
 
-        {/* Feedback Alert */}
+        {/* Feedback */}
         {feedback.message && (
-          <div
-            style={{
-              ...styles.alertBox,
-              backgroundColor: feedback.type === 'success' ? '#F0FDF4' : '#FEF2F2',
-              borderColor: feedback.type === 'success' ? '#BBF7D0' : '#FEE2E2',
-              color: feedback.type === 'success' ? '#166534' : '#991B1B',
-            }}
-          >
-            <span>{feedback.type === 'success' ? '✅' : '⚠️'}</span>
-            <span style={{ fontSize: 14, fontWeight: 500 }}>{feedback.message}</span>
+          <div className={`sb-gallery-feedback ${feedback.type === 'error' ? 'error' : 'success'}`}>
+            <Icon name={feedback.type === 'error' ? 'alert' : 'check'} size={16} />
+            <span>{feedback.message}</span>
           </div>
         )}
 
-        {/* Error Alert */}
+        {/* Error */}
         {errorMsg && (
-          <div style={styles.errorBox}>
-            <span>⚠️</span>
-            <span>{errorMsg}</span>
+          <div className="sb-gallery-feedback error">
+            <Icon name="alert" size={16} />
+            <span>{errorMsg} Coba muat ulang halaman.</span>
           </div>
         )}
 
         {/* Gallery Content */}
         {loading ? (
-          <div style={styles.loadingBox}>
-            <div style={styles.spinner} />
-            <span>Memuat koleksi galeri foto dari penyimpanan lokal...</span>
+          <div className="sb-gallery-loading">
+            <div className="sb-spinner" />
+            <span>Memuat galeri...</span>
           </div>
         ) : sessions.length === 0 ? (
           /* Empty State */
-          <div style={styles.emptyCard}>
-            <div style={{ fontSize: 60, marginBottom: 12 }}>📷</div>
-            <h3 style={styles.emptyTitle}>Belum Ada Foto Tersimpan</h3>
-            <p style={styles.emptySubtitle}>
-              Anda belum menyimpan sesi photobooth apa pun. Ambil foto pertama Anda di studio sekarang!
+          <div className="sb-gallery-empty">
+            <Icon name="film" size={40} style={{ color: 'var(--muted)' }} />
+            <h3 className="sb-gallery-empty-title">Belum ada foto tersimpan</h3>
+            <p className="sb-gallery-empty-desc">
+              Simpan sesi photobooth pertama Anda untuk melihatnya di sini.
             </p>
-            <button style={styles.emptyActionBtn} onClick={() => navigate('/camera')}>
-              <span>📸 Masuk ke Studio Photobooth Sekarang</span>
-              <span>→</span>
+            <button
+              type="button"
+              className="sb-btn-primary"
+              onClick={() => navigate('/camera')}
+            >
+              <Icon name="camera" size={16} />
+              <span>Mulai sesi foto</span>
             </button>
           </div>
         ) : (
           /* Sessions Grid */
-          <div style={styles.grid}>
+          <div className="sb-gallery-grid">
             {sessions.map((sess) => {
               const isDeleting = deletingId === sess.id;
               const formattedDate = sess.created_at
@@ -321,62 +317,60 @@ export default function GalleryPage({ navigate }) {
                   })
                 : '-';
 
+              const templateLabel =
+                sess.template_name === 'modern_grid'
+                  ? 'Grid 2x2'
+                  : sess.template_name === 'vintage_film'
+                  ? 'Vintage Film'
+                  : 'Klasik Vertikal';
+
               return (
-                <div key={sess.id} style={styles.sessionCard}>
-                  {/* Thumbnail Banner with Authenticated Blob Image */}
-                  <div
-                    style={styles.cardThumbnailWrap}
+                <div key={sess.id} className="sb-gallery-card">
+                  {/* Thumbnail */}
+                  <button
+                    type="button"
+                    className="sb-gallery-thumb-btn"
                     onClick={() => handleOpenDetail(sess.id)}
-                    title="Klik untuk membuka detail sesi"
+                    title="Buka detail sesi"
                   >
                     {sess.strip ? (
                       <AuthenticatedImage
                         src={sess.strip.download_url}
                         token={token}
                         alt={sess.session_name}
-                        style={styles.cardThumbnail}
-                        fallbackIcon="🎞️"
+                        className="sb-gallery-thumb-img"
                       />
                     ) : (
-                      <div style={styles.thumbPlaceholder}>
-                        <span style={{ fontSize: 32 }}>🎞️</span>
+                      <div className="sb-gallery-thumb-empty">
+                        <Icon name="film" size={32} style={{ color: 'var(--muted)' }} />
                       </div>
                     )}
-                    <div style={styles.templatePill}>
-                      {sess.template_name === 'modern_grid'
-                        ? 'Grid 2x2'
-                        : sess.template_name === 'vintage_film'
-                        ? 'Vintage Film'
-                        : 'Klasik Vertikal'}
-                    </div>
-                  </div>
+                    <span className="sb-gallery-template-pill">{templateLabel}</span>
+                  </button>
 
-                  {/* Card Body */}
-                  <div style={styles.cardBody}>
-                    <div style={styles.cardHeaderRow}>
-                      <h3 style={styles.cardSessionName} title={sess.session_name}>
-                        {sess.session_name}
-                      </h3>
-                      <span style={styles.codeBadge}>{sess.session_code}</span>
+                  {/* Card Info */}
+                  <div className="sb-gallery-card-info">
+                    <div className="sb-gallery-card-name" title={sess.session_name}>
+                      {sess.session_name}
                     </div>
-
-                    <div style={styles.cardMetaRow}>
-                      <span style={styles.dateLabel}>📅 {formattedDate}</span>
-                      <span style={styles.photoCountLabel}>🎞️ {sess.photo_count || 4} Foto</span>
+                    <div className="sb-gallery-card-meta">
+                      <span>{formattedDate}</span>
+                      <span className="sb-gallery-card-code">{sess.session_code}</span>
                     </div>
-
-                    {/* Action Buttons */}
-                    <div style={styles.cardActions}>
+                    <div className="sb-gallery-card-actions">
                       <button
-                        style={styles.detailBtn}
+                        type="button"
+                        className="sb-gallery-action-btn"
                         onClick={() => handleOpenDetail(sess.id)}
                       >
-                        <span>🔍 Detail</span>
+                        <Icon name="eye" size={14} />
+                        <span>Detail</span>
                       </button>
 
                       {sess.strip && (
                         <button
-                          style={styles.dlBtn}
+                          type="button"
+                          className="sb-gallery-action-btn"
                           onClick={(e) =>
                             handleDownloadFile(
                               sess.strip.download_url,
@@ -384,22 +378,25 @@ export default function GalleryPage({ navigate }) {
                               e
                             )
                           }
-                          title="Unduh Photo Strip (PNG)"
+                          title="Unduh photo strip (PNG)"
                         >
-                          <span>💾 Unduh</span>
+                          <Icon name="download" size={14} />
+                          <span>Unduh</span>
                         </button>
                       )}
 
                       <button
-                        style={{
-                          ...styles.deleteBtn,
-                          opacity: isDeleting ? 0.5 : 1,
-                        }}
+                        type="button"
+                        className="sb-gallery-action-btn sb-gallery-delete-btn"
                         onClick={(e) => handleDeleteSession(sess, e)}
                         disabled={isDeleting}
                         title="Hapus sesi dari galeri"
                       >
-                        {isDeleting ? '...' : '🗑️'}
+                        {isDeleting ? (
+                          <div className="sb-spinner" style={{ width: 12, height: 12, borderWidth: 2 }} />
+                        ) : (
+                          <Icon name="trash" size={14} />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -409,59 +406,61 @@ export default function GalleryPage({ navigate }) {
           </div>
         )}
 
-        {/* ─── Detail Modal ─── */}
+        {/* Detail Modal */}
         {selectedSessionId && (
-          <div style={styles.modalOverlay} onClick={handleCloseDetail}>
-            <div style={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+          <div className="sb-modal-overlay" onClick={handleCloseDetail}>
+            <div className="sb-gallery-modal" onClick={(e) => e.stopPropagation()}>
               {/* Modal Header */}
-              <div style={styles.modalHeader}>
+              <div className="sb-modal-header">
                 <div>
-                  <div style={styles.modalBadgeRow}>
-                    <span style={styles.modalBadge}>SESI PHOTOBOOTH</span>
-                    <span style={styles.modalCodeBadge}>
-                      {sessionDetail?.session_code || '...'}
-                    </span>
-                  </div>
-                  <h3 style={styles.modalTitle}>
-                    {sessionDetail?.session_name || 'Detail Sesi Photobooth'}
-                  </h3>
+                  <span className="sb-modal-title">
+                    {sessionDetail?.session_name || 'Detail sesi'}
+                  </span>
+                  {sessionDetail?.session_code && (
+                    <span className="sb-gallery-modal-code">{sessionDetail.session_code}</span>
+                  )}
                 </div>
                 <button
-                  style={styles.modalCloseBtn}
+                  type="button"
+                  className="sb-modal-close"
                   onClick={handleCloseDetail}
-                  title="Tutup"
+                  aria-label="Tutup"
                 >
-                  ✕
+                  <Icon name="x" size={18} />
                 </button>
               </div>
 
-              {/* Modal Content */}
-              <div style={styles.modalBody}>
+              {/* Modal Body */}
+              <div className="sb-gallery-modal-body">
                 {loadingDetail ? (
-                  <div style={styles.modalLoading}>
-                    <div style={styles.spinner} />
-                    <span>Memuat detail foto dari server...</span>
+                  <div className="sb-gallery-loading">
+                    <div className="sb-spinner" />
+                    <span>Memuat detail foto...</span>
                   </div>
                 ) : !sessionDetail ? (
-                  <div style={styles.errorBox}>
+                  <div className="sb-gallery-feedback error">
+                    <Icon name="alert" size={16} />
                     <span>Gagal memuat detail sesi.</span>
                   </div>
                 ) : (
-                  <div style={styles.detailLayout}>
-                    {/* Left: Strip Display with Authenticated Image */}
-                    <div style={styles.modalStripSection}>
-                      <div style={styles.sectionHeading}>Hasil Photo Strip:</div>
+                  <div className="sb-gallery-detail-layout">
+                    {/* Left: Strip */}
+                    <div className="sb-gallery-strip-col">
+                      <p className="sb-gallery-section-label">Photo strip</p>
                       {sessionDetail.strip ? (
-                        <div style={styles.modalStripWrap}>
-                          <AuthenticatedImage
-                            src={sessionDetail.strip.download_url}
-                            token={token}
-                            alt="Photo Strip Final"
-                            style={styles.modalStripImg}
-                            fallbackIcon="🎞️"
-                          />
+                        <>
+                          <div className="sb-gallery-strip-wrap">
+                            <AuthenticatedImage
+                              src={sessionDetail.strip.download_url}
+                              token={token}
+                              alt="Photo Strip Final"
+                              className="sb-gallery-strip-img"
+                            />
+                          </div>
                           <button
-                            style={styles.modalStripDlBtn}
+                            type="button"
+                            className="sb-btn-secondary"
+                            style={{ width: '100%' }}
                             onClick={() =>
                               handleDownloadFile(
                                 sessionDetail.strip.download_url,
@@ -469,88 +468,78 @@ export default function GalleryPage({ navigate }) {
                               )
                             }
                           >
-                            <span>💾 Unduh Photo Strip (PNG)</span>
+                            <Icon name="download" size={16} />
+                            <span>Unduh photo strip</span>
                           </button>
-                        </div>
+                        </>
                       ) : (
-                        <div style={styles.emptyStripMsg}>Strip foto tidak ditemukan.</div>
+                        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Strip tidak ditemukan.</p>
                       )}
                     </div>
 
-                    {/* Right: Individual Frames Grid (Original & Edited) */}
-                    <div style={styles.modalPhotosSection}>
-                      <div style={styles.modalPhotosHeader}>
-                        <div style={styles.sectionHeading}>
-                          Foto-Foto Individual ({sessionDetail.photos.length} frame):
-                        </div>
-
-                        {/* Filter Tabs between Edit & Original */}
-                        <div style={styles.photoFilterTabs}>
+                    {/* Right: Individual Photos */}
+                    <div className="sb-gallery-photos-col">
+                      <div className="sb-gallery-photos-header">
+                        <p className="sb-gallery-section-label">
+                          Foto individual ({sessionDetail.photos.length})
+                        </p>
+                        {/* Filter Chips */}
+                        <div className="sb-chip-grid">
                           <button
-                            style={{
-                              ...styles.filterTabBtn,
-                              ...(photoFilter === 'all' ? styles.filterTabActive : {}),
-                            }}
+                            type="button"
+                            className={`sb-filter-chip ${photoFilter === 'all' ? 'active' : ''}`}
                             onClick={() => setPhotoFilter('all')}
                           >
                             Semua ({sessionDetail.photos.length})
                           </button>
                           <button
-                            style={{
-                              ...styles.filterTabBtn,
-                              ...(photoFilter === 'edited' ? styles.filterTabActive : {}),
-                            }}
+                            type="button"
+                            className={`sb-filter-chip ${photoFilter === 'edited' ? 'active' : ''}`}
                             onClick={() => setPhotoFilter('edited')}
                           >
-                            🎨 Hasil Edit ({editedCount})
+                            Hasil edit ({editedCount})
                           </button>
                           <button
-                            style={{
-                              ...styles.filterTabBtn,
-                              ...(photoFilter === 'original' ? styles.filterTabActive : {}),
-                            }}
+                            type="button"
+                            className={`sb-filter-chip ${photoFilter === 'original' ? 'active' : ''}`}
                             onClick={() => setPhotoFilter('original')}
                           >
-                            📷 Foto Asli ({originalCount})
+                            Foto asli ({originalCount})
                           </button>
                         </div>
                       </div>
 
-                      <div style={styles.photosGrid}>
+                      <div className="sb-gallery-photos-grid">
                         {modalPhotos.map((p, idx) => (
-                          <div key={p.id} style={styles.photoItemCard}>
+                          <div key={p.id} className="sb-gallery-photo-item">
                             <AuthenticatedImage
                               src={p.download_url}
                               token={token}
                               alt={`Pose ${p.sequence_number || idx + 1}`}
-                              style={styles.photoItemImg}
-                              fallbackIcon="📷"
+                              className="sb-gallery-photo-img"
                             />
-                            <div style={styles.photoItemMeta}>
-                              <span
-                                style={
-                                  p.photo_type === 'edited'
-                                    ? styles.photoItemTypeEdited
-                                    : styles.photoItemType
-                                }
-                              >
-                                {p.photo_type === 'edited' ? '🎨 EDIT' : '📷 ASLI'} #{p.sequence_number || idx + 1}
+                            <div className="sb-gallery-photo-meta">
+                              <span className="sb-gallery-photo-type">
+                                {p.photo_type === 'edited' ? 'Edit' : 'Asli'} #{p.sequence_number || idx + 1}
                               </span>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                <span style={styles.photoItemSize}>
-                                  {p.file_size ? `${Math.round(p.file_size / 1024)} KB` : ''}
-                                </span>
+                                {p.file_size && (
+                                  <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+                                    {Math.round(p.file_size / 1024)} KB
+                                  </span>
+                                )}
                                 <button
-                                  style={styles.miniDlBtn}
+                                  type="button"
+                                  className="sb-gallery-mini-dl"
                                   onClick={() =>
                                     handleDownloadFile(
                                       p.download_url,
                                       `Photo_${p.photo_type}_#${p.sequence_number || idx + 1}.jpg`
                                     )
                                   }
-                                  title="Unduh frame foto ini"
+                                  title="Unduh foto ini"
                                 >
-                                  ⬇️
+                                  <Icon name="download" size={12} />
                                 </button>
                               </div>
                             </div>
@@ -563,16 +552,18 @@ export default function GalleryPage({ navigate }) {
               </div>
 
               {/* Modal Footer */}
-              <div style={styles.modalFooter}>
+              <div className="sb-modal-footer">
                 {sessionDetail && (
                   <button
-                    style={styles.modalDelBtn}
+                    type="button"
+                    className="sb-gallery-modal-del-btn"
                     onClick={() => handleDeleteSession(sessionDetail)}
                   >
-                    <span>🗑️ Hapus Sesi Ini</span>
+                    <Icon name="trash" size={14} />
+                    <span>Hapus sesi ini</span>
                   </button>
                 )}
-                <button style={styles.modalBackBtn} onClick={handleCloseDetail}>
+                <button type="button" className="sb-btn-secondary" onClick={handleCloseDetail}>
                   Tutup
                 </button>
               </div>
@@ -583,558 +574,3 @@ export default function GalleryPage({ navigate }) {
     </div>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: 'calc(100vh - 70px)',
-    backgroundColor: '#FAFAFC',
-    padding: '36px 20px',
-  },
-  container: {
-    maxWidth: 1140,
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 22,
-  },
-  headerCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #EDE9FE',
-    borderRadius: 20,
-    padding: '28px 32px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    boxShadow: '0 8px 30px rgba(124, 58, 237, 0.05)',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-  badgeRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 8,
-  },
-  galleryTag: {
-    fontSize: 11,
-    fontWeight: 800,
-    letterSpacing: 0.8,
-    color: '#7C3AED',
-    backgroundColor: '#F5F3FF',
-    padding: '3px 12px',
-    borderRadius: 20,
-  },
-  storageTypePill: {
-    fontSize: 11,
-    fontWeight: 600,
-    color: '#059669',
-    backgroundColor: '#D1FAE5',
-    padding: '3px 10px',
-    borderRadius: 20,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: 800,
-    color: '#111827',
-    margin: '0 0 6px',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    margin: 0,
-    maxWidth: 620,
-    lineHeight: 1.5,
-  },
-  headerActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-  },
-  newBoothBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    background: 'linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)',
-    color: '#FFFFFF',
-    border: 'none',
-    padding: '11px 22px',
-    borderRadius: 12,
-    fontSize: 14,
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)',
-  },
-  refreshBtn: {
-    backgroundColor: '#F5F3FF',
-    color: '#7C3AED',
-    border: '1px solid #DDD6FE',
-    borderRadius: 10,
-    padding: '10px 14px',
-    fontSize: 14,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  alertBox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    padding: '12px 18px',
-    borderRadius: 12,
-    border: '1px solid',
-  },
-  errorBox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#FEF2F2',
-    border: '1px solid #FEE2E2',
-    color: '#991B1B',
-    padding: '12px 18px',
-    borderRadius: 12,
-    fontSize: 13,
-  },
-  loadingBox: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 14,
-    padding: '80px 20px',
-    color: '#6B7280',
-    fontSize: 14,
-  },
-  spinner: {
-    width: 28,
-    height: 28,
-    border: '3px solid #EDE9FE',
-    borderTopColor: '#7C3AED',
-    borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite',
-  },
-  imageSpinner: {
-    width: 24,
-    height: 24,
-    border: '3px solid rgba(255,255,255,0.2)',
-    borderTopColor: '#EC4899',
-    borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite',
-  },
-  emptyCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #EDE9FE',
-    borderRadius: 24,
-    padding: '50px 30px',
-    textAlign: 'center',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.02)',
-  },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: 800,
-    color: '#111827',
-    margin: '0 0 8px',
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    margin: '0 0 24px',
-    maxWidth: 420,
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    lineHeight: 1.5,
-  },
-  emptyActionBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    background: 'linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)',
-    color: '#FFFFFF',
-    border: 'none',
-    padding: '12px 26px',
-    borderRadius: 12,
-    fontSize: 14,
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-    gap: 22,
-  },
-  sessionCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #EDE9FE',
-    borderRadius: 18,
-    overflow: 'hidden',
-    boxShadow: '0 4px 20px rgba(124, 58, 237, 0.05)',
-    display: 'flex',
-    flexDirection: 'column',
-    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-  },
-  cardThumbnailWrap: {
-    position: 'relative',
-    height: 220,
-    backgroundColor: '#0F172A',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    overflow: 'hidden',
-  },
-  cardThumbnail: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'contain',
-  },
-  thumbPlaceholder: {
-    color: '#CBD5E1',
-  },
-  templatePill: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    backgroundColor: 'rgba(15, 23, 42, 0.8)',
-    color: '#EDE9FE',
-    fontSize: 10,
-    fontWeight: 700,
-    padding: '3px 8px',
-    borderRadius: 10,
-    backdropFilter: 'blur(4px)',
-  },
-  cardBody: {
-    padding: '16px 18px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  cardHeaderRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  cardSessionName: {
-    margin: 0,
-    fontSize: 15,
-    fontWeight: 700,
-    color: '#111827',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    maxWidth: 180,
-  },
-  codeBadge: {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    fontWeight: 700,
-    color: '#7C3AED',
-    backgroundColor: '#F5F3FF',
-    padding: '3px 8px',
-    borderRadius: 6,
-    border: '1px solid #DDD6FE',
-  },
-  cardMetaRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    fontSize: 12,
-    color: '#6B7280',
-  },
-  dateLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  photoCountLabel: {
-    fontWeight: 600,
-    color: '#4B5563',
-  },
-  cardActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    paddingTop: 10,
-    borderTop: '1px solid #F3F4F6',
-  },
-  detailBtn: {
-    flex: 1,
-    backgroundColor: '#F5F3FF',
-    color: '#7C3AED',
-    border: '1px solid #DDD6FE',
-    borderRadius: 8,
-    padding: '8px 12px',
-    fontSize: 12,
-    fontWeight: 700,
-    cursor: 'pointer',
-    textAlign: 'center',
-  },
-  dlBtn: {
-    backgroundColor: '#EC4899',
-    color: '#FFFFFF',
-    border: 'none',
-    borderRadius: 8,
-    padding: '8px 12px',
-    fontSize: 12,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  deleteBtn: {
-    backgroundColor: '#FFF1F2',
-    color: '#E11D48',
-    border: '1px solid #FFE4E6',
-    borderRadius: 8,
-    padding: '8px 10px',
-    fontSize: 12,
-    cursor: 'pointer',
-  },
-
-  // Modal Styles
-  modalOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-    backdropFilter: 'blur(4px)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 9999,
-    padding: 16,
-    animation: 'fadeIn 0.2s ease',
-  },
-  modalCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    maxWidth: 960,
-    width: '100%',
-    maxHeight: '90vh',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    boxShadow: '0 25px 50px rgba(0, 0, 0, 0.25)',
-  },
-  modalHeader: {
-    padding: '20px 28px',
-    borderBottom: '1px solid #EDE9FE',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  modalBadgeRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-  },
-  modalBadge: {
-    fontSize: 10,
-    fontWeight: 800,
-    letterSpacing: 0.6,
-    color: '#7C3AED',
-    backgroundColor: '#F5F3FF',
-    padding: '2px 8px',
-    borderRadius: 10,
-  },
-  modalCodeBadge: {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    fontWeight: 700,
-    color: '#EC4899',
-  },
-  modalTitle: {
-    margin: 0,
-    fontSize: 20,
-    fontWeight: 800,
-    color: '#111827',
-  },
-  modalCloseBtn: {
-    backgroundColor: '#F3F4F6',
-    border: 'none',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 16,
-    color: '#6B7280',
-    cursor: 'pointer',
-  },
-  modalBody: {
-    padding: '24px 28px',
-    overflowY: 'auto',
-    flex: 1,
-  },
-  modalLoading: {
-    padding: '60px 0',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 12,
-    color: '#6B7280',
-  },
-  detailLayout: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(280px, 340px) 1fr',
-    gap: 28,
-  },
-  modalStripSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-  },
-  sectionHeading: {
-    fontSize: 14,
-    fontWeight: 700,
-    color: '#111827',
-  },
-  modalStripWrap: {
-    backgroundColor: '#0F172A',
-    borderRadius: 16,
-    padding: 14,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 12,
-    boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4)',
-  },
-  modalStripImg: {
-    maxHeight: '48vh',
-    maxWidth: '100%',
-    objectFit: 'contain',
-    borderRadius: 6,
-  },
-  modalStripDlBtn: {
-    width: '100%',
-    backgroundColor: '#7C3AED',
-    color: '#FFFFFF',
-    border: 'none',
-    padding: '10px 16px',
-    borderRadius: 10,
-    fontSize: 13,
-    fontWeight: 700,
-    cursor: 'pointer',
-    textAlign: 'center',
-    boxShadow: '0 4px 12px rgba(124, 58, 237, 0.3)',
-  },
-  emptyStripMsg: {
-    padding: 30,
-    textAlign: 'center',
-    color: '#9CA3AF',
-  },
-  modalPhotosSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 14,
-  },
-  modalPhotosHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  photoFilterTabs: {
-    display: 'flex',
-    gap: 6,
-    backgroundColor: '#F3F4F6',
-    padding: 4,
-    borderRadius: 10,
-  },
-  filterTabBtn: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    padding: '4px 10px',
-    borderRadius: 6,
-    fontSize: 11,
-    fontWeight: 600,
-    color: '#6B7280',
-    cursor: 'pointer',
-  },
-  filterTabActive: {
-    backgroundColor: '#FFFFFF',
-    color: '#7C3AED',
-    boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-  },
-  photosGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-    gap: 12,
-  },
-  photoItemCard: {
-    backgroundColor: '#F9FAFB',
-    border: '1px solid #E5E7EB',
-    borderRadius: 14,
-    overflow: 'hidden',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
-  },
-  photoItemImg: {
-    width: '100%',
-    aspectRatio: '4 / 3',
-    objectFit: 'cover',
-    backgroundColor: '#0F172A',
-  },
-  photoItemMeta: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '8px 10px',
-    fontSize: 11,
-  },
-  photoItemType: {
-    fontWeight: 700,
-    color: '#7C3AED',
-    fontSize: 11,
-  },
-  photoItemTypeEdited: {
-    fontWeight: 700,
-    color: '#EC4899',
-    fontSize: 11,
-  },
-  photoItemSize: {
-    color: '#6B7280',
-    fontSize: 10,
-  },
-  miniDlBtn: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #D1D5DB',
-    borderRadius: 6,
-    padding: '2px 6px',
-    fontSize: 10,
-    cursor: 'pointer',
-  },
-  modalFooter: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '16px 28px',
-    borderTop: '1px solid #EDE9FE',
-    backgroundColor: '#FAFAFC',
-  },
-  modalDelBtn: {
-    backgroundColor: '#FFF1F2',
-    color: '#E11D48',
-    border: '1px solid #FFE4E6',
-    padding: '9px 18px',
-    borderRadius: 10,
-    fontSize: 13,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  modalBackBtn: {
-    backgroundColor: '#E5E7EB',
-    color: '#374151',
-    border: 'none',
-    padding: '9px 22px',
-    borderRadius: 10,
-    fontSize: 13,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-};

@@ -218,6 +218,45 @@ export default function Icon({
             <polyline points="7 3 7 8 15 8" />
           </>
         );
+      case 'trash':
+        return (
+          <>
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </>
+        );
+      case 'search':
+        return (
+          <>
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </>
+        );
+      case 'users':
+        return (
+          <>
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </>
+        );
+      case 'film':
+        return (
+          <>
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M7 3v18" />
+            <path d="M17 3v18" />
+            <path d="M3 7h4" />
+            <path d="M3 12h18" />
+            <path d="M3 17h4" />
+            <path d="M17 7h4" />
+            <path d="M17 17h4" />
+          </>
+        );
       default:
         return null;
     }
