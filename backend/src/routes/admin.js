@@ -7,7 +7,8 @@ const express = require('express');
 const router = express.Router();
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { supabaseFetch } = require('../services/supabase');
-const { getStorageStats } = require('../services/storage');
+const { getStorageStats, getFileSize } = require('../services/storage');
+const { isValidUUID } = require('../utils/validators');
 
 // Apply auth and admin check to all routes in this router
 router.use(requireAuth, requireAdmin);
@@ -44,6 +45,22 @@ router.get('/users', async (req, res) => {
 router.patch('/users/:id/role', async (req, res) => {
   const { id } = req.params;
   const { role } = req.body;
+
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
+  if (req.user && id === req.user.id) {
+    return res.status(400).json({
+      success: false,
+      error: 'SELF_ROLE_CHANGE_FORBIDDEN',
+      message: 'Administrator tidak dapat mengubah role akunnya sendiri.',
+    });
+  }
 
   if (!role || !['admin', 'user'].includes(role)) {
     return res.status(400).json({
@@ -99,7 +116,7 @@ router.get('/stats', async (req, res) => {
     const [profiles, sessions, photos, strips, storageStats] = await Promise.all([
       supabaseFetch('/rest/v1/profiles?select=role'),
       supabaseFetch('/rest/v1/sessions?select=id'),
-      supabaseFetch('/rest/v1/photos?select=id'),
+      supabaseFetch('/rest/v1/photos?select=id,photo_type'),
       supabaseFetch('/rest/v1/strips?select=id'),
       getStorageStats(),
     ]);
@@ -107,6 +124,7 @@ router.get('/stats', async (req, res) => {
     const totalUsers = profiles ? profiles.length : 0;
     const totalAdmins = profiles ? profiles.filter((p) => p.role === 'admin').length : 0;
     const totalRegular = profiles ? profiles.filter((p) => p.role === 'user').length : 0;
+    const nonStripPhotos = photos ? photos.filter((p) => p.photo_type !== 'strip') : [];
 
     return res.json({
       success: true,
@@ -115,7 +133,7 @@ router.get('/stats', async (req, res) => {
         admin_count: totalAdmins,
         user_count: totalRegular,
         total_sessions: sessions ? sessions.length : 0,
-        total_photos: photos ? photos.length : 0,
+        total_photos: nonStripPhotos.length,
         total_strips: strips ? strips.length : 0,
         storage_bytes: storageStats.totalBytes,
         storage_files: storageStats.fileCount,
@@ -198,6 +216,15 @@ router.get('/sessions', async (req, res) => {
  */
 router.get('/sessions/:id', async (req, res) => {
   const { id } = req.params;
+
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
   try {
     const [sessions, photos, strips] = await Promise.all([
       supabaseFetch(`/rest/v1/sessions?id=eq.${id}&select=*`),
@@ -218,13 +245,34 @@ router.get('/sessions/:id', async (req, res) => {
       `/rest/v1/profiles?id=eq.${session.user_id || session.created_by}&select=id,email,full_name`
     );
 
+    const allPhotos = photos || [];
+    const nonStripPhotos = allPhotos.filter((p) => p.photo_type !== 'strip');
+    const stripPhotoMeta = allPhotos.find((p) => p.photo_type === 'strip') || null;
+    const rawStrip = strips && strips.length > 0 ? strips[0] : null;
+    let enrichedStrip = null;
+    if (rawStrip) {
+      const diskSize = getFileSize(rawStrip.filepath);
+      const resolvedSize =
+        diskSize ??
+        rawStrip.file_size_bytes ??
+        rawStrip.file_size ??
+        stripPhotoMeta?.file_size_bytes ??
+        stripPhotoMeta?.file_size ??
+        0;
+      enrichedStrip = {
+        ...rawStrip,
+        file_size_bytes: resolvedSize,
+        file_size: resolvedSize,
+      };
+    }
+
     return res.json({
       success: true,
       data: {
         session,
         user: userProfiles && userProfiles.length > 0 ? userProfiles[0] : null,
-        photos_count: photos ? photos.length : 0,
-        photos: (photos || []).map((p) => ({
+        photos_count: nonStripPhotos.length,
+        photos: nonStripPhotos.map((p) => ({
           id: p.id,
           photo_type: p.photo_type,
           file_name: p.file_name || p.filename,
@@ -232,7 +280,7 @@ router.get('/sessions/:id', async (req, res) => {
           mime_type: p.mime_type,
           created_at: p.created_at || p.captured_at,
         })),
-        strip: strips && strips.length > 0 ? strips[0] : null,
+        strip: enrichedStrip,
       },
     });
   } catch (err) {

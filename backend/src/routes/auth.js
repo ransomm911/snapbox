@@ -7,6 +7,7 @@ const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
 const { supabaseFetch } = require('../services/supabase');
+const { validateFullName } = require('../utils/validators');
 
 /**
  * GET /api/auth/me
@@ -56,7 +57,17 @@ router.patch('/profile', requireAuth, async (req, res) => {
   }
 
   const updates = {};
-  if (full_name !== undefined) updates.full_name = full_name.trim();
+  if (full_name !== undefined) {
+    const nameCheck = validateFullName(full_name);
+    if (!nameCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_FULL_NAME',
+        message: 'Nama lengkap wajib berupa teks dengan panjang 1 hingga 100 karakter.',
+      });
+    }
+    updates.full_name = nameCheck.value;
+  }
 
   if (Object.keys(updates).length === 0) {
     return res.status(400).json({

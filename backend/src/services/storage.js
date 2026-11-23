@@ -21,6 +21,53 @@ try {
   console.error('[Storage] Error initializing storage directories:', err);
 }
 
+function createInvalidImageError(message) {
+  const err = new Error(message);
+  err.statusCode = 400;
+  err.code = 'INVALID_IMAGE_DATA';
+  return err;
+}
+
+/**
+ * Detects image format from buffer magic bytes (PNG, JPEG, WebP)
+ * @param {Buffer} buffer
+ * @returns {{ mimeType: string, extension: string }|null}
+ */
+function detectImageMagicBytes(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) {
+    return null;
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4E &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0D &&
+    buffer[5] === 0x0A &&
+    buffer[6] === 0x1A &&
+    buffer[7] === 0x0A
+  ) {
+    return { mimeType: 'image/png', extension: 'png' };
+  }
+
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) {
+    return { mimeType: 'image/jpeg', extension: 'jpg' };
+  }
+
+  // WebP: RIFF....WEBP
+  if (
+    buffer.slice(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.slice(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return { mimeType: 'image/webp', extension: 'webp' };
+  }
+
+  return null;
+}
+
 /**
  * Validates and parses a base64 data URL
  * @param {string} dataUrl - e.g. "data:image/jpeg;base64,..."
@@ -28,36 +75,45 @@ try {
  */
 function parseBase64Image(dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string') {
-    throw new Error('Data gambar tidak valid atau kosong.');
+    throw createInvalidImageError('Data gambar tidak valid atau kosong.');
   }
 
-  const matches = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+  const matches = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+_-]+);base64,([A-Za-z0-9+/=\r\n]+)$/);
   if (!matches) {
-    throw new Error('Format dataURL gambar tidak dikenali. Format yang didukung: JPEG atau PNG.');
+    throw createInvalidImageError('Format dataURL gambar tidak dikenali. Format yang didukung: JPEG, PNG, atau WebP.');
   }
 
-  const mimeType = matches[1].toLowerCase();
+  const declaredMime = matches[1].toLowerCase();
   const base64Data = matches[2];
 
-  let extension = 'jpg';
-  if (mimeType === 'image/png') {
-    extension = 'png';
-  } else if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') {
-    extension = 'jpg';
-  } else {
-    throw new Error(`Tipe gambar ${mimeType} tidak didukung. Hanya JPEG dan PNG yang diizinkan.`);
+  if (!['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(declaredMime)) {
+    throw createInvalidImageError(`Tipe gambar ${declaredMime} tidak didukung. Hanya JPEG, PNG, dan WebP yang diizinkan.`);
   }
 
   const buffer = Buffer.from(base64Data, 'base64');
   const sizeBytes = buffer.length;
 
+  if (sizeBytes === 0) {
+    throw createInvalidImageError('Payload gambar kosong.');
+  }
+
   // Max 15MB per individual photo
   const MAX_BYTES = 15 * 1024 * 1024;
   if (sizeBytes > MAX_BYTES) {
-    throw new Error('Ukuran file gambar melebihi batas maksimum 15MB.');
+    throw createInvalidImageError('Ukuran file gambar melebihi batas maksimum 15MB.');
   }
 
-  return { buffer, mimeType, extension, sizeBytes };
+  const detected = detectImageMagicBytes(buffer);
+  if (!detected) {
+    throw createInvalidImageError('Isi biner file bukan gambar PNG, JPEG, atau WebP yang valid.');
+  }
+
+  return {
+    buffer,
+    mimeType: detected.mimeType,
+    extension: detected.extension,
+    sizeBytes,
+  };
 }
 
 /**
@@ -101,16 +157,51 @@ async function saveImageFile(dataUrl, type, prefix, sessionId, seq = '') {
 function getSafeAbsolutePath(relPath) {
   if (!relPath || typeof relPath !== 'string') return null;
 
-  // Prevent directory traversal
+  const baseDir = path.resolve(UPLOADS_DIR);
   const safeRelPath = path.normalize(relPath).replace(/^(\.\.[\/\\])+/, '');
-  const absolutePath = path.join(UPLOADS_DIR, safeRelPath);
+  const absolutePath = path.resolve(baseDir, safeRelPath);
 
-  // Must reside inside UPLOADS_DIR
-  if (!absolutePath.startsWith(path.resolve(UPLOADS_DIR))) {
+  // Must reside strictly inside UPLOADS_DIR
+  if (!absolutePath.startsWith(baseDir + path.sep)) {
     return null;
   }
 
   return absolutePath;
+}
+
+/**
+ * Returns MIME type based on file extension
+ * @param {string} filePathOrName
+ * @returns {string}
+ */
+function getMimeTypeFromPath(filePathOrName) {
+  const ext = path.extname(filePathOrName || '').toLowerCase();
+  switch (ext) {
+    case '.png':
+      return 'image/png';
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg';
+    case '.webp':
+      return 'image/webp';
+    default:
+      return 'application/octet-stream';
+  }
+}
+
+/**
+ * Safely returns file size in bytes for a stored relative path
+ * @param {string} relPath
+ * @returns {number|null}
+ */
+function getFileSize(relPath) {
+  const fullPath = getSafeAbsolutePath(relPath);
+  if (!fullPath) return null;
+  try {
+    return fs.statSync(fullPath).size;
+  } catch (_err) {
+    return null;
+  }
 }
 
 /**
@@ -171,5 +262,7 @@ module.exports = {
   getSafeAbsolutePath,
   deleteImageFile,
   getStorageStats,
+  getMimeTypeFromPath,
+  getFileSize,
 };
 

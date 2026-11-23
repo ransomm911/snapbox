@@ -33,8 +33,9 @@ services:
       - ./supabase/volumes/db/init/04_seed.sql:/docker-entrypoint-initdb.d/migrations/99-04_seed.sql:ro
       - ./supabase/volumes/db/init/05_profiles.sql:/docker-entrypoint-initdb.d/migrations/99-05_profiles.sql:ro
       - ./supabase/volumes/db/init/06_photo_storage.sql:/docker-entrypoint-initdb.d/migrations/99-06_photo_storage.sql:ro
+      - ./supabase/volumes/db/init/07_security_hardening.sql:/docker-entrypoint-initdb.d/migrations/99-07_security_hardening.sql:ro
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     networks:
       - snapbox-network
 
@@ -111,7 +112,7 @@ services:
     restart: unless-stopped
     depends_on:
       auth:
-        condition: service_started
+        condition: service_healthy
       rest:
         condition: service_started
     environment:
@@ -131,8 +132,7 @@ services:
     volumes:
       - ./supabase/volumes/api/kong.yml:/home/kong/temp.yml:ro
     ports:
-      - "${KONG_HTTP_PORT}:8000"
-      - "${KONG_HTTPS_PORT}:8443"
+      - "127.0.0.1:${KONG_HTTP_PORT}:8000"
     networks:
       - snapbox-network
 
@@ -158,7 +158,7 @@ services:
       DEFAULT_ORGANIZATION_NAME: SnapBox
       DEFAULT_PROJECT_NAME: SnapBox Local
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     networks:
       - snapbox-network
 
@@ -181,11 +181,12 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/snapbox-photo-saved
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:5678}
     volumes:
       - ./backend/src:/app/src
       - uploads_data:/app/uploads
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     networks:
       - snapbox-network
 
@@ -208,7 +209,7 @@ services:
       - ./frontend/index.html:/app/index.html
       - ./frontend/public:/app/public
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     networks:
       - snapbox-network
 
@@ -228,6 +229,6 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     networks:
       - snapbox-network

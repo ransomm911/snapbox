@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   getStoredSession,
+  clearSession,
   loginUser,
   registerUser,
   logoutUser,
@@ -35,14 +36,22 @@ export function AuthProvider({ children }) {
         });
         setRole(profile.role);
       } catch (err) {
-        console.warn('Session verification fallback to stored session:', err.message);
-        // Fallback to stored token info if backend is briefly slow
-        setUser({
-          id: session.user?.id || session.decoded?.sub,
-          email: session.user?.email || session.decoded?.email,
-          fullName: session.user?.user_metadata?.full_name || '',
-          role: session.role || 'user',
-        });
+        if (err?.status === 401) {
+          console.warn('Stored session rejected (401), clearing local session.');
+          clearSession();
+          setUser(null);
+          setRole(null);
+          setToken(null);
+        } else {
+          console.warn('Session verification fallback to stored session:', err.message);
+          // Fallback to stored token info if backend is briefly slow
+          setUser({
+            id: session.user?.id || session.decoded?.sub,
+            email: session.user?.email || session.decoded?.email,
+            fullName: session.user?.user_metadata?.full_name || '',
+            role: session.role || 'user',
+          });
+        }
       }
     } else {
       setUser(null);
@@ -113,7 +122,14 @@ export function AuthProvider({ children }) {
         });
         setRole(profile.role);
       } catch (err) {
-        console.error('Failed to refresh profile:', err);
+        if (err?.status === 401) {
+          clearSession();
+          setUser(null);
+          setRole(null);
+          setToken(null);
+        } else {
+          console.error('Failed to refresh profile:', err);
+        }
       }
     }
   };

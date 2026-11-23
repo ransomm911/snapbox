@@ -3,9 +3,15 @@
  * Manages user sessions, JWT decoding, login, signup, and backend calls
  */
 
-const SUPABASE_AUTH_URL = 'http://localhost:8000/auth/v1';
-const BACKEND_API_URL = 'http://localhost:3001/api';
-const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const rawSupabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+export const API_BASE_URL = (rawApiUrl || '').replace(/\/+$/, '');
+export const SUPABASE_URL = (rawSupabaseUrl || '').replace(/\/+$/, '');
+
+const SUPABASE_AUTH_URL = `${SUPABASE_URL}/auth/v1`;
+const BACKEND_API_URL = `${API_BASE_URL}/api`;
 const STORAGE_KEY = 'snapbox_session';
 
 /**
@@ -193,7 +199,9 @@ export async function fetchMyProfile(accessToken) {
 
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.message || 'Gagal memuat profil pengguna.');
+    const err = new Error(data.message || 'Gagal memuat profil pengguna.');
+    err.status = res.status;
+    throw err;
   }
   return data.data;
 }
@@ -376,5 +384,54 @@ export async function fetchAdminSessionDetail(accessToken, sessionId) {
     throw new Error(data.message || 'Gagal memuat detail sesi admin.');
   }
   return data.data;
+}
+
+/**
+ * Download a protected file using Authorization Bearer header (no token in URL query string)
+ */
+export async function downloadAuthenticatedFile(endpointPath, accessToken, fallbackFilename = 'download') {
+  if (!accessToken) {
+    throw new Error('Autentikasi diperlukan untuk mengunduh file.');
+  }
+
+  const normalizedPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  const res = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!res.ok) {
+    let errMsg = `Gagal mengunduh file (HTTP ${res.status}).`;
+    try {
+      const errData = await res.json();
+      if (errData?.message) errMsg = errData.message;
+    } catch (_err) {
+      // Ignore JSON parse errors on non-JSON error responses
+    }
+    throw new Error(errMsg);
+  }
+
+  let filename = fallbackFilename;
+  const disposition = res.headers.get('Content-Disposition') || res.headers.get('content-disposition');
+  if (disposition) {
+    const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^\";]+)/i);
+    if (match && match[1]) {
+      filename = decodeURIComponent(match[1].replace(/["']/g, '').trim());
+    }
+  }
+
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
 }
 

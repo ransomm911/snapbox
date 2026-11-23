@@ -1,13 +1,11 @@
 /**
  * SnapBox Backend API — server.js
- * Phase 1 Stub: Infrastructure verification only
+ * Phase 2 — Stabilized Local Runtime
  *
- * What this does right now (Phase 1):
+ * Endpoints:
  *   GET /health          → confirms Express is running
  *   GET /health/supabase → tests connection to Supabase via Kong API gateway
- *   ALL /api/*           → 501 Not Implemented (placeholder for future phases)
- *
- * Full API implementation begins in Phase 3.
+ *   /api/auth, /api/admin, /api/photos
  */
 
 'use strict';
@@ -20,17 +18,79 @@ const cors    = require('cors');
 const app  = express();
 const PORT = process.env.PORT || 3001;
 
+app.disable('x-powered-by');
+
+// ─── Security Headers ─────────────────────────────────────────────────────────
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  next();
+});
+
 // ─── Middleware ───────────────────────────────────────────────────────────────
 
+const defaultOrigins = [
+  'http://localhost:5173',  // React frontend
+  'http://localhost:3000',  // Supabase Studio
+  'http://localhost:5678',  // n8n
+];
+const allowedOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+  : defaultOrigins;
+
 app.use(cors({
-  // Allow requests from both the React dev server and Supabase Studio
-  origin: [
-    'http://localhost:5173',  // React frontend
-    'http://localhost:3000',  // Supabase Studio
-    'http://localhost:5678',  // n8n
-  ],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   credentials: true,
 }));
+
+// ─── Rate Limiter (/api) ──────────────────────────────────────────────────────
+const RATE_LIMIT_WINDOW_MS = parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 60000;
+const RATE_LIMIT_MAX = parseInt(process.env.RATE_LIMIT_MAX, 10) || 300;
+const rateLimitStore = new Map();
+
+const rateLimitCleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitStore.entries()) {
+    if (now >= entry.resetAt) {
+      rateLimitStore.delete(ip);
+    }
+  }
+}, RATE_LIMIT_WINDOW_MS);
+if (typeof rateLimitCleanup.unref === 'function') {
+  rateLimitCleanup.unref();
+}
+
+function apiRateLimiter(req, res, next) {
+  const now = Date.now();
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  let entry = rateLimitStore.get(ip);
+
+  if (!entry || now >= entry.resetAt) {
+    entry = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    rateLimitStore.set(ip, entry);
+    return next();
+  }
+
+  entry.count += 1;
+  if (entry.count > RATE_LIMIT_MAX) {
+    const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSec));
+    return res.status(429).json({
+      success: false,
+      error: 'RATE_LIMIT_EXCEEDED',
+      message: 'Terlalu banyak permintaan. Silakan coba lagi beberapa saat.',
+    });
+  }
+
+  return next();
+}
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
@@ -54,7 +114,7 @@ app.get('/health', (req, res) => {
     status      : 'ok',
     service     : 'snapbox-backend',
     version     : '1.0.0',
-    phase       : 'Phase 1 — Infrastructure',
+    phase       : 'Phase 2 — Stabilized Local Runtime',
     timestamp   : new Date().toISOString(),
     environment : process.env.NODE_ENV || 'development',
     uptime_sec  : Math.floor(process.uptime()),
@@ -127,6 +187,7 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const photosRoutes = require('./routes/photos');
 
+app.use('/api', apiRateLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/photos', photosRoutes);
@@ -173,7 +234,7 @@ app.use((req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log('\n╔══════════════════════════════════════════════╗');
-  console.log('║          SnapBox Backend — Phase 1           ║');
+  console.log('║             SnapBox Backend API              ║');
   console.log('╚══════════════════════════════════════════════╝');
   console.log(`\n  🚀 Server     : http://localhost:${PORT}`);
   console.log(`  ✅ Health     : http://localhost:${PORT}/health`);

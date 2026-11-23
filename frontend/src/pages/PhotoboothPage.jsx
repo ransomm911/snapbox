@@ -12,7 +12,9 @@ const COUNTDOWN_SECONDS = 3;
 
 export default function PhotoboothPage({ navigate }) {
   const cameraRef = useRef(null);
-  const timerRef = useRef(null);
+  const countdownIntervalRef = useRef(null);
+  const poseTimeoutRef = useRef(null);
+  const flashTimeoutRef = useRef(null);
 
   // Camera & Stream States
   const [isStreaming, setIsStreaming] = useState(false);
@@ -34,14 +36,27 @@ export default function PhotoboothPage({ navigate }) {
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [isIntermission, setIsIntermission] = useState(false);
 
+  const clearAllTimers = useCallback(() => {
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+    if (poseTimeoutRef.current) {
+      clearTimeout(poseTimeoutRef.current);
+      poseTimeoutRef.current = null;
+    }
+    if (flashTimeoutRef.current) {
+      clearTimeout(flashTimeoutRef.current);
+      flashTimeoutRef.current = null;
+    }
+  }, []);
+
   // Clean up any running countdown timers on unmount
   useEffect(() => {
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      clearAllTimers();
     };
-  }, []);
+  }, [clearAllTimers]);
 
   // Handler when CameraPreview confirms camera has started
   const handleStartCamera = () => {
@@ -57,8 +72,10 @@ export default function PhotoboothPage({ navigate }) {
   // Trigger camera flash effect
   const triggerFlash = () => {
     setFlashActive(true);
-    setTimeout(() => {
+    if (flashTimeoutRef.current) clearTimeout(flashTimeoutRef.current);
+    flashTimeoutRef.current = setTimeout(() => {
       setFlashActive(false);
+      flashTimeoutRef.current = null;
     }, 450);
   };
 
@@ -66,7 +83,7 @@ export default function PhotoboothPage({ navigate }) {
   const runPhotoSequence = useCallback(
     (photoIdx, currentPhotos) => {
       if (photoIdx >= DEFAULT_TOTAL_PHOTOS) {
-        // All photos captured -> transition to review
+        clearAllTimers();
         setSessionState('review');
         return;
       }
@@ -77,18 +94,31 @@ export default function PhotoboothPage({ navigate }) {
       let currentSec = COUNTDOWN_SECONDS;
       setCountdown(currentSec);
 
-      const countdownInterval = setInterval(() => {
+      if (countdownIntervalRef.current) {
+        clearInterval(countdownIntervalRef.current);
+      }
+
+      countdownIntervalRef.current = setInterval(() => {
         currentSec -= 1;
         setCountdown(currentSec);
 
         if (currentSec <= 0) {
-          clearInterval(countdownInterval);
+          clearInterval(countdownIntervalRef.current);
+          countdownIntervalRef.current = null;
 
           // 1. Trigger Flash
           triggerFlash();
 
-          // 2. Capture Frame from Canvas
+          // 2. Capture Frame from Canvas with null/undefined guard
           const capturedDataUrl = cameraRef.current?.captureFrame();
+          if (!capturedDataUrl) {
+            clearAllTimers();
+            setIsIntermission(false);
+            setSessionState('ready');
+            setCameraError('Gagal menangkap gambar dari kamera. Pastikan kamera aktif dan coba lagi.');
+            return;
+          }
+
           const updatedPhotos = [...currentPhotos, capturedDataUrl];
           setPhotos(updatedPhotos);
 
@@ -97,21 +127,22 @@ export default function PhotoboothPage({ navigate }) {
           if (nextIdx < DEFAULT_TOTAL_PHOTOS) {
             // Show intermission between poses (~1.8 seconds)
             setIsIntermission(true);
-            timerRef.current = setTimeout(() => {
+            poseTimeoutRef.current = setTimeout(() => {
+              poseTimeoutRef.current = null;
               runPhotoSequence(nextIdx, updatedPhotos);
             }, 1800);
           } else {
             // Finished!
-            timerRef.current = setTimeout(() => {
+            poseTimeoutRef.current = setTimeout(() => {
+              poseTimeoutRef.current = null;
+              clearAllTimers();
               setSessionState('review');
             }, 600);
           }
         }
       }, 1000);
-
-      timerRef.current = countdownInterval;
     },
-    []
+    [clearAllTimers]
   );
 
   // Start a new 4-photo capture session
@@ -120,6 +151,8 @@ export default function PhotoboothPage({ navigate }) {
       alert('Kamera belum aktif. Silakan nyalakan kamera terlebih dahulu.');
       return;
     }
+    clearAllTimers();
+    setCameraError('');
     setPhotos([]);
     setEditedPhotos([]);
     setStripDataUrl('');
@@ -129,7 +162,7 @@ export default function PhotoboothPage({ navigate }) {
 
   // Retake the entire session
   const handleRetake = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    clearAllTimers();
     setPhotos([]);
     setEditedPhotos([]);
     setStripDataUrl('');

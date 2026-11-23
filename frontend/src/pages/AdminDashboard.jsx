@@ -6,17 +6,31 @@ import {
   fetchAdminStats,
   fetchAdminSessions,
   fetchAdminSessionDetail,
+  downloadAuthenticatedFile,
 } from '../services/auth';
 import Icon from '../components/Icon';
 
-const API_BASE_URL = 'http://localhost:3001';
-
 function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
+  if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return '—';
+  const num = Number(bytes);
+  if (num === 0) return '0 B';
   const k = 1024;
   const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  const i = Math.floor(Math.log(num) / Math.log(k));
+  return parseFloat((num / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function formatTemplateName(templateName) {
+  switch (templateName) {
+    case 'classic_vertical':
+      return 'Classic Vertical';
+    case 'modern_grid':
+      return 'Modern Grid';
+    case 'vintage_film':
+      return 'Vintage Film';
+    default:
+      return templateName || '—';
+  }
 }
 
 export default function AdminDashboard({ navigate }) {
@@ -115,6 +129,17 @@ export default function AdminDashboard({ navigate }) {
   const handleCloseInspect = () => {
     setInspectSessionId(null);
     setSessionDetail(null);
+  };
+
+  const handleDownloadFile = async (endpointPath, fallbackFilename) => {
+    try {
+      await downloadAuthenticatedFile(endpointPath, token, fallbackFilename);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err.message || 'Gagal mengunduh file.',
+      });
+    }
   };
 
   // Filtered lists
@@ -412,13 +437,7 @@ export default function AdminDashboard({ navigate }) {
                         {/* Template */}
                         <td className="sb-admin-td">
                           <span className="sb-admin-template-pill">
-                            {s.template_name === 'classic_white'
-                              ? 'Classic White'
-                              : s.template_name === 'neon_party'
-                              ? 'Neon Party'
-                              : s.template_name === 'pastel_dream'
-                              ? 'Pastel Dream'
-                              : s.template_name || 'Default'}
+                            {formatTemplateName(s.template_name)}
                           </span>
                         </td>
 
@@ -515,7 +534,7 @@ export default function AdminDashboard({ navigate }) {
                     <div className="sb-admin-info-item">
                       <span className="sb-admin-info-label">Template dan warna</span>
                       <span className="sb-admin-info-val">
-                        {sessionDetail.session?.template_name || 'Standard'} (
+                        {formatTemplateName(sessionDetail.session?.template_name)} (
                         {sessionDetail.session?.background_color || '#FFF'})
                       </span>
                     </div>
@@ -529,54 +548,69 @@ export default function AdminDashboard({ navigate }) {
                         <div>
                           <div className="sb-admin-file-name">{sessionDetail.strip.filename}</div>
                           <div className="sb-admin-file-meta">
-                            {formatBytes(sessionDetail.strip.file_size_bytes)} · {sessionDetail.strip.download_count}x diunduh
+                            {formatBytes(sessionDetail.strip.file_size_bytes ?? sessionDetail.strip.file_size)} · {sessionDetail.strip.download_count}x diunduh
                           </div>
                         </div>
-                        <a
-                          href={`${API_BASE_URL}/api/photos/strips/${sessionDetail.strip.id}/download?token=${token}&download=1`}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDownloadFile(
+                              `/api/photos/strips/${sessionDetail.strip.id}/download?download=1`,
+                              sessionDetail.strip.filename || `strip-${sessionDetail.strip.id}.png`
+                            )
+                          }
                           className="sb-btn-secondary"
-                          style={{ textDecoration: 'none', height: 36, padding: '0 14px', fontSize: 13 }}
+                          style={{ height: 36, padding: '0 14px', fontSize: 13 }}
                         >
                           <Icon name="download" size={14} />
                           <span>Unduh strip</span>
-                        </a>
+                        </button>
                       </div>
                     </div>
                   )}
 
                   {/* Photos list */}
-                  <div>
-                    <h4 className="sb-admin-section-heading">
-                      File foto tersimpan ({sessionDetail.photos_count || 0} file)
-                    </h4>
-                    <div className="sb-admin-photos-list">
-                      {(sessionDetail.photos || []).map((p) => (
-                        <div key={p.id} className="sb-admin-photo-row">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span className="sb-admin-photo-type-pill">
-                              {p.photo_type ? p.photo_type : 'photo'}
-                            </span>
-                            <span className="sb-admin-file-name">{p.file_name}</span>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            <span className="sb-admin-file-meta">{formatBytes(p.file_size)}</span>
-                            <a
-                              href={`${API_BASE_URL}/api/photos/${p.id}/download?token=${token}&download=1`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="sb-btn-secondary"
-                              style={{ textDecoration: 'none', height: 30, padding: '0 10px', fontSize: 12 }}
-                            >
-                              <Icon name="download" size={12} />
-                              <span>Unduh</span>
-                            </a>
-                          </div>
+                  {(() => {
+                    const filteredDetailPhotos = (sessionDetail.photos || []).filter(
+                      (p) => p.photo_type !== 'strip'
+                    );
+                    return (
+                      <div>
+                        <h4 className="sb-admin-section-heading">
+                          File foto tersimpan ({filteredDetailPhotos.length} file)
+                        </h4>
+                        <div className="sb-admin-photos-list">
+                          {filteredDetailPhotos.map((p) => (
+                            <div key={p.id} className="sb-admin-photo-row">
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <span className="sb-admin-photo-type-pill">
+                                  {p.photo_type ? p.photo_type : 'photo'}
+                                </span>
+                                <span className="sb-admin-file-name">{p.file_name}</span>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                <span className="sb-admin-file-meta">{formatBytes(p.file_size)}</span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDownloadFile(
+                                      `/api/photos/${p.id}/download?download=1`,
+                                      p.file_name || `photo-${p.id}.jpg`
+                                    )
+                                  }
+                                  className="sb-btn-secondary"
+                                  style={{ height: 30, padding: '0 10px', fontSize: 12 }}
+                                >
+                                  <Icon name="download" size={12} />
+                                  <span>Unduh</span>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : null}
 

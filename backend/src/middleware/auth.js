@@ -23,13 +23,30 @@ function verifySupabaseJWT(token, secret) {
 
   const [headerB64, payloadB64, sigB64] = parts;
 
-  // Verify HMAC-SHA256 signature
-  const expectedSig = crypto
+  // Parse and validate JWT header algorithm
+  let header;
+  try {
+    header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+  } catch (err) {
+    throw new Error('Header token tidak dapat dibaca');
+  }
+
+  if (!header || header.alg !== 'HS256') {
+    throw new Error('Algoritma token tidak didukung');
+  }
+
+  // Verify HMAC-SHA256 signature using timing-safe comparison
+  const expectedSigBuf = crypto
     .createHmac('sha256', secret)
     .update(`${headerB64}.${payloadB64}`)
-    .digest('base64url');
+    .digest();
+  const actualSigBuf = Buffer.from(sigB64, 'base64url');
 
-  if (sigB64 !== expectedSig) {
+  if (
+    actualSigBuf.length !== expectedSigBuf.length ||
+    actualSigBuf.toString('base64url') !== sigB64 ||
+    !crypto.timingSafeEqual(actualSigBuf, expectedSigBuf)
+  ) {
     throw new Error('Tanda tangan token tidak valid');
   }
 
@@ -41,9 +58,13 @@ function verifySupabaseJWT(token, secret) {
     throw new Error('Payload token tidak dapat dibaca');
   }
 
-  // Check expiration (exp is in seconds)
-  if (payload.exp && Date.now() >= payload.exp * 1000) {
+  // Check expiration (exp) and not-before (nbf) in seconds
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (payload.exp && nowSec >= payload.exp) {
     throw new Error('Token sudah kedaluwarsa');
+  }
+  if (payload.nbf && nowSec < payload.nbf) {
+    throw new Error('Token belum berlaku');
   }
 
   return payload;
@@ -56,9 +77,7 @@ function requireAuth(req, res, next) {
   let token = null;
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    token = authHeader.split(' ')[1];
-  } else if (req.query && req.query.token) {
-    token = req.query.token;
+    token = authHeader.slice(7).trim();
   }
 
   if (!token) {

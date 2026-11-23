@@ -7,13 +7,16 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
 const fs = require('fs');
+const path = require('path');
 const { requireAuth } = require('../middleware/auth');
 const { supabaseFetch } = require('../services/supabase');
 const {
   saveImageFile,
   getSafeAbsolutePath,
   deleteImageFile,
+  getMimeTypeFromPath,
 } = require('../services/storage');
+const { isValidUUID, ALLOWED_TEMPLATES } = require('../utils/validators');
 const { sendPhotoSavedEvent } = require('../services/n8nService');
 
 // Apply auth to all routes in this router
@@ -47,15 +50,23 @@ router.post('/sessions', async (req, res) => {
   } = req.body;
 
   // Validation
-  if (!Array.isArray(original_photos) || original_photos.length === 0) {
+  if (!Array.isArray(original_photos) || original_photos.length < 1 || original_photos.length > 8) {
     return res.status(400).json({
       success: false,
-      error: 'INVALID_PHOTOS',
-      message: 'Foto asli hasil capture (minimal 1, default 4) wajib disertakan.',
+      error: 'INVALID_PHOTOS_COUNT',
+      message: 'Foto asli hasil capture wajib berupa array berisi 1 hingga 8 foto.',
     });
   }
 
-  if (!strip_photo) {
+  if (!ALLOWED_TEMPLATES.includes(template_name)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_TEMPLATE',
+      message: `Template tidak valid. Pilihan: ${ALLOWED_TEMPLATES.join(', ')}.`,
+    });
+  }
+
+  if (!strip_photo || typeof strip_photo !== 'string') {
     return res.status(400).json({
       success: false,
       error: 'INVALID_STRIP',
@@ -63,6 +74,7 @@ router.post('/sessions', async (req, res) => {
     });
   }
 
+  let createdSessionId = null;
   const savedFilesToCleanup = [];
 
   try {
@@ -92,6 +104,7 @@ router.post('/sessions', async (req, res) => {
     }
 
     const sessionId = session.id;
+    createdSessionId = sessionId;
 
     // 2. Save Original Photos to disk & DB
     const savedPhotos = [];
@@ -229,9 +242,32 @@ router.post('/sessions', async (req, res) => {
   } catch (err) {
     console.error('[Photos] Error saving session:', err);
 
-    // Rollback: delete any files saved during this transaction
+    // Atomic rollback: delete any files saved during this transaction
     for (const relPath of savedFilesToCleanup) {
-      await deleteImageFile(relPath);
+      try {
+        await deleteImageFile(relPath);
+      } catch (_cleanupErr) {
+        // Ignore individual cleanup errors
+      }
+    }
+
+    // Atomic rollback: delete orphan session row if already created
+    if (createdSessionId) {
+      try {
+        await supabaseFetch(`/rest/v1/sessions?id=eq.${createdSessionId}`, {
+          method: 'DELETE',
+        });
+      } catch (rollbackErr) {
+        console.warn('[Photos] Failed to rollback session row:', rollbackErr.message);
+      }
+    }
+
+    if (err.statusCode === 400 || err.code === 'INVALID_IMAGE_DATA') {
+      return res.status(400).json({
+        success: false,
+        error: err.code || 'INVALID_IMAGE_DATA',
+        message: err.message,
+      });
     }
 
     return res.status(500).json({
@@ -311,6 +347,14 @@ router.get('/sessions', async (req, res) => {
  */
 router.get('/sessions/:id', async (req, res) => {
   const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
 
@@ -394,6 +438,14 @@ router.get('/sessions/:id', async (req, res) => {
  */
 router.get('/:id/download', async (req, res) => {
   const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
 
@@ -452,6 +504,14 @@ router.get('/:id/download', async (req, res) => {
  */
 router.get('/strips/:id/download', async (req, res) => {
   const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
 
@@ -489,16 +549,25 @@ router.get('/strips/:id/download', async (req, res) => {
       });
     }
 
-    // Increment download_count in background
-    supabaseFetch(`/rest/v1/strips?id=eq.${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ download_count: (strip.download_count || 0) + 1 }),
-    }).catch((e) => console.warn('[Photos] Error incrementing download_count:', e.message));
-
     const isDownload = req.query.download === '1' || req.query.download === 'true';
+
+    // Increment download_count ONLY when explicitly downloading (not inline preview)
+    if (isDownload) {
+      try {
+        await supabaseFetch(`/rest/v1/strips?id=eq.${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ download_count: (strip.download_count || 0) + 1 }),
+        });
+      } catch (e) {
+        console.warn('[Photos] Error incrementing download_count:', e.message);
+      }
+    }
+
     const disposition = isDownload ? 'attachment' : 'inline';
-    const downloadFilename = `SnapBox_Strip_${strip.id.slice(0, 8)}.png`;
-    res.setHeader('Content-Type', 'image/png');
+    const contentType = getMimeTypeFromPath(strip.filepath || strip.filename);
+    const ext = path.extname(strip.filename || strip.filepath || '') || '.png';
+    const downloadFilename = `SnapBox_Strip_${strip.id.slice(0, 8)}${ext}`;
+    res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Disposition', `${disposition}; filename="${downloadFilename}"`);
     return res.sendFile(fullPath);
   } catch (err) {
@@ -517,6 +586,14 @@ router.get('/strips/:id/download', async (req, res) => {
  */
 router.delete('/sessions/:id', async (req, res) => {
   const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
 
