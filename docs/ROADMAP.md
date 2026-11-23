@@ -1,0 +1,27 @@
+# SnapBox — Phase-Gated Development Roadmap
+
+> **Status Dokumen:** Active (Single Source of Truth — Rencana Pengembangan)  
+> **Metode:** Phase-Gated Development (Setiap fase wajib lulus Approval Gate Owner)
+
+## Prinsip Utama Roadmap
+1. **Baseline Lokal Terjaga:** Local Docker Deployment di laptop Owner (RAM 16 GB) adalah baseline akademik yang wajib tetap berjalan penuh di setiap fase.
+2. **Lokal Dulu, Publik Kemudian:** FASE 02 berfokus 100% pada stabilisasi lingkungan lokal dan gratis tanpa menyentuh public deployment maupun layanan berbayar.
+3. **Safety First pada Data & Volume:** Backup konsisten database dan volume Docker wajib dilakukan di luar Git repo sebelum migrasi (controlled stop, tanpa live raw archiving, dengan verifikasi integritas & restore test), migrasi diterapkan eksplisit pada DB existing + rollback, dan larangan keras `docker compose down -v`.
+
+## Ringkasan Fase
+
+| Fase | Nama Fase | Status | Fokus & Prioritas Utama | Dependency |
+| :---: | :--- | :--- | :--- | :--- |
+| **FASE 01** | Project Audit & Documentation | `VERIFIED` *(Dokumentasi selesai & disetujui Owner; menunggu commit final)* | Audit forensik read-only dan 15 dokumen resmi konsisten | Lampiran ZIP, PDF, Spreadsheet, Final Freeze |
+| **FASE 02** | Local Stabilization, Security Hardening & Core Fixes | `PROPOSED` *(Belum Disetujui)* | **100% Lokal & Gratis:** Backup konsisten DB/volume + restore test, audit katalog & keputusan bersyarat hardening privilege DB + RLS (migrasi eksplisit, idempotent + rollback), tutup P0 lokal (`SEC-01`, `SEC-02`, `SEC-04`, `CFG-01`) & P1 inti termasuk port binding loopback (`SB-P2-010`), lockfiles, automated test suite, runtime verification, inspeksi read-only n8n | Approval penutupan FASE 01 & Approval terpisah FASE 02 |
+| **FASE 03** | Feature Completion & Guest Mode | `PENDING` | Implementasi **Guest / Quick Booth Mode (Option 1)** (buka langsung, 4 foto, edit DIP, susun strip, preview, unduh PNG tanpa login; simpan galeri tetap login), UX polish & responsive, optimasi slider DIP, fitur hapus sesi Admin, serta verifikasi & ekspor workflow n8n (`n8n/workflows/`) + webhook secret | Kelulusan FASE 02 |
+| **FASE 04** | Deployment Preparation & Production Architecture | `PENDING` | Verifikasi syarat tugas kuliah & harga hosting aktual (live), finalisasi arsitektur produksi terpisah (tanpa merusak local Docker), storage adapter jika perlu, production build/Dockerfiles, **penanganan `SEC-03` (rotasi penuh secret sensitif produksi)**, kesiapan keamanan & backup | Kelulusan FASE 03 + Verifikasi Ketentuan Tugas |
+| **FASE 05** | Publication & Final E2E Testing | `PENDING` | Public HTTPS deployment, pengujian E2E menyeluruh dari jaringan eksternal (termasuk kamera HTTPS, Guest Mode, Member Gallery, Admin RBAC), verifikasi baseline lokal tetap utuh, final documentation & handover link RJ23C | Kelulusan FASE 04 + Approval Biaya/Deploy Owner |
+
+## Detail Gate Per Fase
+
+- **FASE 01 Gate (`SB-P1-003`):** Tepat 15 file dokumentasi resmi konsisten tersimpan di repo (`SB-P1-002`), `RAW_INSPECTION_DUMP.md` utuh, 0 perubahan kode/config, 0 secret bocor, `LAST_REPORT.md` diverifikasi Gemini dan disetujui Owner.
+- **FASE 02 Gate:** Backup konsisten & restore test terverifikasi, migrasi eksplisit & keputusan privilege bersyarat berbasis audit katalog berhasil tanpa merusak jalur sah backend/GoTrue/trigger/RLS, seluruh P0 lokal (`SEC-01`, `SEC-02`, `SEC-04`, `CFG-01`) dan P1 inti termasuk loopback port binding `VERIFIED` di runtime (`SEC-03` tetap tercatat sebagai target FASE 04), 0 sentuhan public deploy/biaya, automated tests hijau 100%, disetujui Owner.
+- **FASE 03 Gate:** Guest / Quick Booth Mode (Option 1) + Login-Required Gallery `VERIFIED`, UI responsif bersih, workflow n8n terverifikasi & terekspor aman, disetujui Owner.
+- **FASE 04 Gate:** `SEC-03` tertutup melalui rotasi penuh secret produksi, arsitektur publik + estimasi biaya live + checklist keamanan disetujui Owner; baseline lokal tetap 100% jalan.
+- **FASE 05 Gate:** URL publik HTTPS aktif & teruji E2E dari browser/jaringan eksternal, baseline lokal tetap `VERIFIED`, link siap dicantumkan pada spreadsheet RJ23C.
