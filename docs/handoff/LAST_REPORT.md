@@ -1,6 +1,6 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P4-001` (Batch 4-01 — Penyusunan `PHASE_04.md` & Sinkronisasi `ROADMAP.md` + `DEPLOYMENT_PLAN.md`)
+- **Task ID Terakhir:** `SB-P4-002` (Batch 4-02 — Backup Konsisten Pra-`SEC-03` + Verifikasi Integritas + Restore Test Terisolasi)
 - **Fase:** `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`
 - **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-25 (lokal, +07:00)
@@ -8,49 +8,48 @@
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P4-001` (Batch 4-01) — `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`:** Kickoff dokumentasi FASE 04 pada branch baru `phase-4/sec03-deploy-prep` dari `master` @ `c55e51a` (Docs-Only): menyusun `docs/phases/PHASE_04.md` (15 bagian sesuai `PHASE_TEMPLATE.md`), menyinkronkan `docs/ROADMAP.md` & `docs/DEPLOYMENT_PLAN.md` (mengunci Opsi A Hybrid Managed Cloud), memperbarui handoff docs, memverifikasi `SCAN_HITS=0`, dan membuat 1 commit lokal.
+- **`SB-P4-002` (Batch 4-02) — `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`:** Pengambilan backup konsisten pra-rotasi `SEC-03` di luar Git repo (`..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`) dengan controlled stop seluruh writer, verifikasi integritas penuh (`SHA256SUMS.txt`, `pg_restore --list`, `tar -tzf`, `PRAGMA integrity_check`), serta restore test terisolasi pada container sementara `snapbox-restore-test`.
 
 ## 2. Status Akhir Task
-`COMPLETED` — Branch `phase-4/sec03-deploy-prep` aktif, 5 dokumen FASE 04 tersimpan dan konsisten 100% dengan fakta terverifikasi Batch 4-00/4-00B (`52/12/186/52/22/22/52` & `186` file `/app/uploads`), `SCAN_HITS=0`, `0` file kode/config/DB/volume tersentuh, dan 1 commit lokal tersimpan bersih tanpa `git push` atau merge ke `master`.
+`COMPLETED` — Seluruh 5 artefak backup + `SHA256SUMS.txt` terbentuk valid, lulus verifikasi `sha256sum -c` (`5/5 OK`), `pg_restore --list` (`471` baris TOC), `uploads_data.tar.gz` (`186` file), `PRAGMA integrity_check = ok`, dan restore test terisolasi mengembalikan angka eksak 7 tabel (`52/12/186/52/22/22/52`). Container sementara telah dihapus dan seluruh 9 container live SnapBox kembali `Up` (`healthy`) dengan data baseline 100% utuh.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Branch Kerja FASE 04:**
-   - Membuat branch `phase-4/sec03-deploy-prep` dari `master` @ `c55e51a` dan membaca `docs/phases/PHASE_TEMPLATE.md` sebagai acuan 15 bagian.
-2. **Penyusunan `docs/phases/PHASE_04.md` (15 Bagian):**
-   - Mendefinisikan tujuan, kondisi awal berbasis fakta Batch 4-00 & 4-00B (6 key `.env` `matches_example=true`, `CORS_ORIGINS` `MISSING_OR_EMPTY`, `N8N_WEBHOOK_SECRET` unik, 5 role PostgreSQL + `app.settings.jwt_secret`/`jwt_exp`, kesiapan `storage.js`, baseline 9 container & `52/12/186/52/22/22/52`), target akhir, peta batch `4-00` s.d. `4-05`, prioritas, instruksi teknis + rollback, file terdampak, dependency, acceptance criteria, testing checklist, risiko/mitigasi, dan status `IN PROGRESS`.
-   - Menandai kuota/harga layanan cloud secara eksplisit sebagai `[BELUM DIVERIFIKASI LIVE]` hingga FASE 05.
-3. **Sinkronisasi `docs/ROADMAP.md` & `docs/DEPLOYMENT_PLAN.md`:**
-   - Menambahkan baris & gate FASE 03.5 (`CLOSED / SELESAI` @ `c55e51a`) serta memperbarui FASE 04 menjadi `IN PROGRESS` di `ROADMAP.md`.
-   - Mengaktifkan `DEPLOYMENT_PLAN.md` untuk FASE 04, mengunci **Opsi A: Hybrid Managed Cloud** sesuai keputusan Owner, dan menyinkronkan prasyarat terverifikasi `16/17 VERIFIED` dengan copywriting bersih tanpa jargon kelas/mata kuliah.
-4. **Pembaruan Handoff, Scan Redaksi & Commit Lokal:**
-   - Memperbarui `docs/handoff/CURRENT_TASK.md` dan `docs/handoff/LAST_REPORT.md` sebelum commit.
-   - Memastikan `SCAN_HITS=0` dan melakukan 1 commit lokal pada branch `phase-4/sec03-deploy-prep`.
+1. **Controlled Stop & Backup Konsisten (`..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`):**
+   - Menghentikan seluruh writer (`frontend`, `backend`, `n8n`, `studio`, `kong`, `meta`, `rest`, `auth`) sebelum dump dan arsip volume.
+   - Mengambil `postgres.dump` (`pg_dump -Fc`, `249,609` bytes) dan `globals.sql` (`pg_dumpall --globals-only`, `5,471` bytes) via `docker cp` dari `snapbox-db` lalu membersihkan `/tmp/` di container.
+   - Mengarsipkan volume aktual secara read-only (`:ro`): `snapbox_uploads_data` → `uploads_data.tar.gz` (`38,418,505` bytes) dan `snapbox_n8n_data` → `n8n_data.tar.gz` (`41,689` bytes), serta menyalin `.env` → `env.backup` (`2,682` bytes).
+   - Menyalakan kembali seluruh 9 container (`docker compose start`) dan memastikan seluruh service berstatus `Up`/`healthy`.
+2. **Verifikasi Integritas Penuh:**
+   - Menghasilkan `SHA256SUMS.txt` (LF) dan memverifikasi `sha256sum -c SHA256SUMS.txt` (`5/5 OK`).
+   - Memverifikasi `pg_restore --list` (`PG_RESTORE_LIST_EXIT=0`, `TOC_LINES=471`), isi `uploads_data.tar.gz` (`186` file), isi `n8n_data.tar.gz`, dan `PRAGMA integrity_check` pada `database.sqlite` di container sementara (`ok`).
+3. **Restore Test Terisolasi & Cleanup:**
+   - Menjalankan container sementara `snapbox-restore-test` (`supabase/postgres:15.6.1.143`), melakukan `pg_restore` ke database `restore_verify`, dan membuktikan hasil eksak 7 tabel (`52/12/186/52/22/22/52`).
+   - Menghapus `snapbox-restore-test` (`docker rm -f`) dan memverifikasi 9 container live + data baseline tetap utuh.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Ditambahkan:**
-  - `docs/phases/PHASE_04.md`
-- **Diubah:**
-  - `docs/ROADMAP.md`
-  - `docs/DEPLOYMENT_PLAN.md`
+- **Diubah (di repo Git):**
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `backend/`, `frontend/`, `supabase/`, `n8n/`, `tests/`, `.env*`, `docker-compose.yml`, `docs/phases/PHASE_01..03_5.md`, dan container/volume Docker.
+- **Dibuat (di luar repo Git):**
+  - `..\SnapBox-backups\phase-04-pre-sec03_20261125_024558\` (`postgres.dump`, `globals.sql`, `uploads_data.tar.gz`, `n8n_data.tar.gz`, `env.backup`, `SHA256SUMS.txt`)
+- **Tidak disentuh:** `.env`, `docker-compose.yml`, `kong.yml`, `backend/`, `frontend/`, `supabase/`, `n8n/`, `tests/`, database live `snapbox-db`, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Menyiapkan dokumen perencanaan resmi FASE 04 (`PHASE_04.md`) serta menyinkronkan `ROADMAP.md` dan `DEPLOYMENT_PLAN.md` terhadap penutupan FASE 3.5 (`c55e51a`), hasil inspeksi read-only Batch 4-00/4-00B, dan keputusan Owner mengunci Opsi A Hybrid Managed Cloud sebelum masuk ke eksekusi backup (`4-02`) dan rotasi secret `SEC-03` (`4-03`).
+Menjamin ketersediaan titik pemulihan (recovery point) yang teruji secara nyata sebelum melakukan rotasi penuh secret lokal `SEC-03` pada Batch 4-03.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Pre-Flight Check:** `master` @ `c55e51a`, `## master`.
-- **Branch Creation:** `Switched to a new branch 'phase-4/sec03-deploy-prep'`.
-- **Scan Redaksi & Verifikasi 5 File Docs:** `SCAN_HITS=0` (kelima file ditemukan dan bebas JWT, email pribadi, maupun path lokal).
-- **Git Commit & Status:** `1` commit lokal pada `phase-4/sec03-deploy-prep`, `git status` bersih (`## phase-4/sec03-deploy-prep`), `0` `git push`.
+- **SHA256 Verification:** `postgres.dump: OK`, `globals.sql: OK`, `uploads_data.tar.gz: OK`, `n8n_data.tar.gz: OK`, `env.backup: OK`.
+- **Archive & SQLite Checks:** `PG_RESTORE_LIST_EXIT=0 TOC_LINES=471`, `uploads_data.tar.gz` = `186` file, `PRAGMA integrity_check` = `ok`.
+- **Isolated Restore Test (`restore_verify`):** `auth_users=52`, `public_filters=12`, `public_photos=186`, `public_profiles=52`, `public_sessions=22`, `public_strips=22`, `public_user_roles=52`.
+- **Live Stack & Cleanup Check:** `9` container `Up`/`healthy`, `0` container `snapbox-restore-test`, live DB `52/12/186/52/22/22/52`, live `/app/uploads` `186` file.
+- **Scan Redaksi:** `SCAN_HITS=0`.
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Batch ini bersifat **Docs-Only** (`0` perubahan kode aplikasi, config, SQL, maupun container Docker). Seluruh pemeriksaan integritas file dan scan redaksi lulus (`SCAN_HITS=0`).
+- Seluruh pemeriksaan integritas backup dan restore test terisolasi lulus 100% tanpa memengaruhi stack maupun data live SnapBox.
 
 ## 8. Git Status & Diff Summary
-- Branch aktif: `phase-4/sec03-deploy-prep` (berbasis `master` @ `c55e51a`).
-- Tepat 5 file dokumentasi (`1` baru, `4` diubah) di-commit dalam 1 commit lokal; working tree bersih 100% pasca commit.
+- Branch aktif: `phase-4/sec03-deploy-prep`.
+- Tepat 2 file handoff (`docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md`) di-commit secara lokal; working tree bersih 100% pasca commit.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala pada Batch 4-01. Menunggu QC Mandor dan persetujuan Owner untuk melanjutkan ke **Batch 4-02 (`SB-P4-002`)** (backup konsisten & restore test sebelum `SEC-03`).
+- Tidak ada kendala/blocker pada Batch 4-02. Menunggu QC Mandor dan persetujuan Owner untuk melanjutkan ke **Batch 4-03 (`SB-P4-003` — Eksekusi `SEC-03` Rotasi Penuh Secret Lokal)**.
