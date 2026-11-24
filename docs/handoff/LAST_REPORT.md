@@ -1,68 +1,56 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P35-005B` (Batch 3.5-05B — Clean Brand Copywriting, Closure Docs & Phase Gate Merge Lokal ke `master`)
-- **Fase:** `PHASE 03.5 — UI/UX Polish & Mobile Fix`
+- **Task ID Terakhir:** `SB-P4-001` (Batch 4-01 — Penyusunan `PHASE_04.md` & Sinkronisasi `ROADMAP.md` + `DEPLOYMENT_PLAN.md`)
+- **Fase:** `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`
 - **Status Akhir:** `COMPLETED`
-- **Waktu Eksekusi:** 2026-11-24 (lokal, +07:00)
+- **Waktu Eksekusi:** 2026-11-25 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P35-005B` (Batch 3.5-05B) — `PHASE 03.5 — UI/UX Polish & Mobile Fix`:** Pembersihan jargon "DIP / Digital Image Processing / citra digital" pada teks antarmuka pengguna, sinkronisasi angka fitur (`12 Efek` & `9 Frame`) dan label `35mm Film`, verifikasi `vite build` & Automated Browser Smoke QA (`DIP_TEXT_HITS=0`), pemutakhiran 5 dokumen penutupan fase, scan redaksi (`SCAN_HITS=0`), commit penutupan pada `phase-3.5/ui-ux-polish`, dan merge lokal `--no-ff` ke `master`.
+- **`SB-P4-001` (Batch 4-01) — `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`:** Kickoff dokumentasi FASE 04 pada branch baru `phase-4/sec03-deploy-prep` dari `master` @ `c55e51a` (Docs-Only): menyusun `docs/phases/PHASE_04.md` (15 bagian sesuai `PHASE_TEMPLATE.md`), menyinkronkan `docs/ROADMAP.md` & `docs/DEPLOYMENT_PLAN.md` (mengunci Opsi A Hybrid Managed Cloud), memperbarui handoff docs, memverifikasi `SCAN_HITS=0`, dan membuat 1 commit lokal.
 
 ## 2. Status Akhir Task
-`COMPLETED` — FASE 3.5 resmi ditutup dengan `0` jargon "DIP" pada teks UI (`DIP_TEXT_HITS=0`), `vite build` lulus (`exit 0`), Smoke QA Desktop & Mobile (`390x844`) lulus (`0` overflow, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`), baseline DB (`52/12/186/52/22/22/52`) & `/app/uploads` (`186` file) 100% utuh, `SCAN_HITS=0`, serta merge lokal `--no-ff` ke `master` bersih tanpa konflik dan tanpa `git push`.
+`COMPLETED` — Branch `phase-4/sec03-deploy-prep` aktif, 5 dokumen FASE 04 tersimpan dan konsisten 100% dengan fakta terverifikasi Batch 4-00/4-00B (`52/12/186/52/22/22/52` & `186` file `/app/uploads`), `SCAN_HITS=0`, `0` file kode/config/DB/volume tersentuh, dan 1 commit lokal tersimpan bersih tanpa `git push` atau merge ke `master`.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Clean Brand Copywriting (`frontend/src/`):**
-   - Memperbarui teks tampilan pengguna di `LandingShowcasePage.jsx`, `DecorPhotoStrip.jsx`, `UserDashboard.jsx`, `LoginPage.jsx`, `PhotoEditor.jsx`, dan `stripTemplates.js` agar menggunakan bahasa brand photobooth produk mandiri (`12 Efek`, `9 Frame`, `12 EFEK FOTO`, `01 · KLASIK & STUDIO`, `02 · KREATIF & FILM`, `PRESS: SNAPBOX FILM LAB`, `35mm Film`).
-   - Menjaga 100% utuh nama file (`dipAlgorithms.js`), fungsi/export JS, nama class CSS (`.sb-dip-*`), dan nama 12 preset efek (`Normal`..`Film Grain`).
-2. **Verifikasi Build & Automated Smoke QA (`DIP_TEXT_HITS=0`):**
-   - Menjalankan `vite build` (`53 modules transformed`, `1.47s`, `/app/dist` dibersihkan).
-   - Mengaudit `/`, `/login`, `/camera`, `PhotoEditor`, `PhotoStripComposer`, dan `FinalStripPreview` pada Desktop (`1440x900`) dan Mobile (`390x844`): seluruh layar `DIP_TEXT_HITS=0`, `35mm Film` tampil tanpa elipsis (`fits=true`), `0` horizontal overflow, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`.
-3. **Closure Docs & Phase Gate Merge Lokal ke `master`:**
-   - Memutakhirkan `docs/phases/PHASE_03_5.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, dan `docs/handoff/LAST_REPORT.md` sebelum commit (`SCAN_HITS=0`).
-   - Melakukan commit penutupan di `phase-3.5/ui-ux-polish` lalu `git merge --no-ff phase-3.5/ui-ux-polish` ke `master` (branch `phase-3.5/ui-ux-polish` tetap dipertahankan secara lokal).
+1. **Branch Kerja FASE 04:**
+   - Membuat branch `phase-4/sec03-deploy-prep` dari `master` @ `c55e51a` dan membaca `docs/phases/PHASE_TEMPLATE.md` sebagai acuan 15 bagian.
+2. **Penyusunan `docs/phases/PHASE_04.md` (15 Bagian):**
+   - Mendefinisikan tujuan, kondisi awal berbasis fakta Batch 4-00 & 4-00B (6 key `.env` `matches_example=true`, `CORS_ORIGINS` `MISSING_OR_EMPTY`, `N8N_WEBHOOK_SECRET` unik, 5 role PostgreSQL + `app.settings.jwt_secret`/`jwt_exp`, kesiapan `storage.js`, baseline 9 container & `52/12/186/52/22/22/52`), target akhir, peta batch `4-00` s.d. `4-05`, prioritas, instruksi teknis + rollback, file terdampak, dependency, acceptance criteria, testing checklist, risiko/mitigasi, dan status `IN PROGRESS`.
+   - Menandai kuota/harga layanan cloud secara eksplisit sebagai `[BELUM DIVERIFIKASI LIVE]` hingga FASE 05.
+3. **Sinkronisasi `docs/ROADMAP.md` & `docs/DEPLOYMENT_PLAN.md`:**
+   - Menambahkan baris & gate FASE 03.5 (`CLOSED / SELESAI` @ `c55e51a`) serta memperbarui FASE 04 menjadi `IN PROGRESS` di `ROADMAP.md`.
+   - Mengaktifkan `DEPLOYMENT_PLAN.md` untuk FASE 04, mengunci **Opsi A: Hybrid Managed Cloud** sesuai keputusan Owner, dan menyinkronkan prasyarat terverifikasi `16/17 VERIFIED` dengan copywriting bersih tanpa jargon kelas/mata kuliah.
+4. **Pembaruan Handoff, Scan Redaksi & Commit Lokal:**
+   - Memperbarui `docs/handoff/CURRENT_TASK.md` dan `docs/handoff/LAST_REPORT.md` sebelum commit.
+   - Memastikan `SCAN_HITS=0` dan melakukan 1 commit lokal pada branch `phase-4/sec03-deploy-prep`.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
+- **Ditambahkan:**
+  - `docs/phases/PHASE_04.md`
 - **Diubah:**
-  - `frontend/src/pages/LandingShowcasePage.jsx`
-  - `frontend/src/components/DecorPhotoStrip.jsx`
-  - `frontend/src/pages/UserDashboard.jsx`
-  - `frontend/src/pages/LoginPage.jsx`
-  - `frontend/src/components/editor/PhotoEditor.jsx`
-  - `frontend/src/utils/stripTemplates.js`
-  - `docs/phases/PHASE_03_5.md`
-  - `docs/PROJECT_STATE.md`
-  - `docs/CHANGELOG.md`
+  - `docs/ROADMAP.md`
+  - `docs/DEPLOYMENT_PLAN.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `backend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `n8n/`, `package.json`, `tests/e2e_phase2.mjs`, SQL schema, dan persistent volumes.
+- **Tidak disentuh:** `backend/`, `frontend/`, `supabase/`, `n8n/`, `tests/`, `.env*`, `docker-compose.yml`, `docs/phases/PHASE_01..03_5.md`, dan container/volume Docker.
 
 ## 5. Alasan Perubahan
-Menindaklanjuti syarat persetujuan Phase Gate Owner pasca review 12 screenshot After v2 untuk menghapus jargon kuliah "DIP / Digital Image Processing / citra digital" dari copywriting antarmuka pengguna, sekaligus menutup dokumentasi FASE 3.5 dan mengintegrasikan hasil kerja `phase-3.5/ui-ux-polish` ke `master` secara lokal.
+Menyiapkan dokumen perencanaan resmi FASE 04 (`PHASE_04.md`) serta menyinkronkan `ROADMAP.md` dan `DEPLOYMENT_PLAN.md` terhadap penutupan FASE 3.5 (`c55e51a`), hasil inspeksi read-only Batch 4-00/4-00B, dan keputusan Owner mengunci Opsi A Hybrid Managed Cloud sebelum masuk ke eksekusi backup (`4-02`) dan rotasi secret `SEC-03` (`4-03`).
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Production Build (`snapbox-frontend`):** `vite v5.4.21 building for production... 53 modules transformed... built in 1.47s` (`exit 0`, `/app/dist` dibersihkan).
-- **Automated Smoke QA (`DIP_TEXT_HITS=0`, Desktop `1440x900` & Mobile `390x844`):**
-  - `[PASS] LANDING_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 copyVerified=true`
-  - `[PASS] LANDING_MOBILE DIP_TEXT_HITS=0 overflow=390/390`
-  - `[PASS] LOGIN_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
-  - `[PASS] CAMERA_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
-  - `[PASS] PHOTO_EDITOR_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 labelsVerified=true`
-  - `[PASS] PHOTO_EDITOR_MOBILE DIP_TEXT_HITS=0 overflow=390/390`
-  - `[PASS] COMPOSER_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 card="35mm Film"(fits=true)`
-  - `[PASS] FINAL_REVEAL_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
-  - `DIP_TEXT_HITS=0`, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`
-- **Baseline DB & Uploads:** `auth.users=52`, `public.filters=12`, `public.photos=186`, `public.profiles=52`, `public.sessions=22`, `public.strips=22`, `public.user_roles=52`, `/app/uploads=186`.
-- **Scan Redaksi:** `SCAN_HITS=0`.
+- **Pre-Flight Check:** `master` @ `c55e51a`, `## master`.
+- **Branch Creation:** `Switched to a new branch 'phase-4/sec03-deploy-prep'`.
+- **Scan Redaksi & Verifikasi 5 File Docs:** `SCAN_HITS=0` (kelima file ditemukan dan bebas JWT, email pribadi, maupun path lokal).
+- **Git Commit & Status:** `1` commit lokal pada `phase-4/sec03-deploy-prep`, `git status` bersih (`## phase-4/sec03-deploy-prep`), `0` `git push`.
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Seluruh layar utama dan alur photobooth bebas jargon "DIP" pada teks UI (`DIP_TEXT_HITS=0`), bebas error konsol/exception, bebas horizontal overflow di Desktop (`1440x900`) dan Mobile (`390x844`), serta meneruskan kelulusan regresi `tests/e2e_phase2.mjs` (`12/12 PASS`) dari Batch 3.5-05A.
+- Batch ini bersifat **Docs-Only** (`0` perubahan kode aplikasi, config, SQL, maupun container Docker). Seluruh pemeriksaan integritas file dan scan redaksi lulus (`SCAN_HITS=0`).
 
 ## 8. Git Status & Diff Summary
-- Merge lokal `--no-ff` dari `phase-3.5/ui-ux-polish` ke `master` berhasil tanpa konflik.
-- Working tree pada `master` bersih 100% (`## master`), `0` file untracked/dist/temp, `0` `git push`.
+- Branch aktif: `phase-4/sec03-deploy-prep` (berbasis `master` @ `c55e51a`).
+- Tepat 5 file dokumentasi (`1` baru, `4` diubah) di-commit dalam 1 commit lokal; working tree bersih 100% pasca commit.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala/blocker pada FASE 3.5. `SEC-03` (rotasi secret produksi) & Public HTTPS Deployment tetap dijadwalkan untuk **FASE 04** menunggu arahan Owner.
+- Tidak ada kendala pada Batch 4-01. Menunggu QC Mandor dan persetujuan Owner untuk melanjutkan ke **Batch 4-02 (`SB-P4-002`)** (backup konsisten & restore test sebelum `SEC-03`).
