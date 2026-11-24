@@ -1,39 +1,52 @@
+import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import Icon from './Icon';
 
 export default function ProtectedRoute({ children, requiredRole, navigate }) {
-  const { user, role, loading, isAuthenticated } = useAuth();
+  const { role, loading, isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      navigate('/login');
+    }
+  }, [loading, isAuthenticated, navigate]);
 
   if (loading) {
     return (
       <div style={styles.centerPage}>
         <div style={styles.spinnerCard}>
-          <div style={styles.cameraIcon}>📸</div>
-          <div style={styles.spinner}></div>
+          <Icon name="camera" size={28} style={{ color: 'var(--accent)' }} />
+          <div className="sb-spinner" />
           <div style={styles.spinnerText}>Memeriksa Sesi SnapBox...</div>
         </div>
       </div>
     );
   }
 
-  // Not logged in -> redirect to login
   if (!isAuthenticated) {
-    navigate('/login');
     return null;
   }
 
-  // Role check: Admin-only route accessed by a regular user
   if (requiredRole === 'admin' && role !== 'admin') {
     return (
       <div style={styles.centerPage}>
         <div style={styles.forbiddenCard}>
-          <div style={styles.forbiddenIcon}>🚫</div>
+          <div style={styles.forbiddenIconWrap}>
+            <Icon name="shield" size={28} style={{ color: 'var(--danger)' }} />
+          </div>
           <h2 style={styles.forbiddenTitle}>Akses Khusus Administrator</h2>
           <p style={styles.forbiddenText}>
-            Halaman ini hanya dapat diakses oleh akun dengan hak akses <strong>Administrator</strong>. Akun Anda saat ini memiliki role <strong>{role || 'User'}</strong>.
+            Halaman ini hanya dapat diakses oleh akun dengan hak akses{' '}
+            <strong>Administrator</strong>. Akun Anda saat ini memiliki role{' '}
+            <strong>{role || 'user'}</strong>.
           </p>
           <div style={styles.forbiddenActions}>
-            <button style={styles.backBtn} onClick={() => navigate('/dashboard')}>
-              ← Kembali ke Dashboard Pengguna
+            <button
+              type="button"
+              className="sb-btn-primary"
+              onClick={() => navigate('/dashboard')}
+            >
+              <span>Kembali ke Dashboard Pengguna</span>
             </button>
           </div>
         </div>
@@ -50,59 +63,52 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FAFAFC',
+    backgroundColor: 'var(--canvas)',
     padding: '20px',
   },
   spinnerCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #EDE9FE',
-    borderRadius: 20,
+    backgroundColor: 'var(--surface)',
+    border: '1px solid var(--line)',
+    borderRadius: 'var(--r-card)',
     padding: '40px',
     textAlign: 'center',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     gap: 16,
-    boxShadow: '0 10px 30px rgba(124, 58, 237, 0.08)',
-  },
-  cameraIcon: {
-    fontSize: 36,
-  },
-  spinner: {
-    width: 32,
-    height: 32,
-    border: '3px solid #EDE9FE',
-    borderTopColor: '#7C3AED',
-    borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite',
   },
   spinnerText: {
     fontSize: 14,
-    color: '#6B7280',
-    fontWeight: 600,
+    color: 'var(--muted)',
+    fontWeight: 500,
   },
   forbiddenCard: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #FEE2E2',
-    borderRadius: 20,
+    backgroundColor: 'var(--surface)',
+    border: '1px solid var(--line)',
+    borderRadius: 'var(--r-card)',
     padding: '36px 32px',
     maxWidth: 480,
     textAlign: 'center',
-    boxShadow: '0 10px 30px rgba(239, 68, 68, 0.08)',
   },
-  forbiddenIcon: {
-    fontSize: 48,
-    marginBottom: 12,
+  forbiddenIconWrap: {
+    width: 56,
+    height: 56,
+    margin: '0 auto 16px',
+    borderRadius: 'var(--r-pill)',
+    backgroundColor: 'var(--danger-bg)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   forbiddenTitle: {
-    fontSize: 22,
-    fontWeight: 800,
-    color: '#991B1B',
+    fontSize: 20,
+    fontWeight: 600,
+    color: 'var(--danger)',
     margin: '0 0 10px',
   },
   forbiddenText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: 'var(--muted)',
     lineHeight: 1.6,
     margin: '0 0 24px',
   },
@@ -110,16 +116,4 @@ const styles = {
     display: 'flex',
     justifyContent: 'center',
   },
-  backBtn: {
-    backgroundColor: '#7C3AED',
-    color: '#FFFFFF',
-    border: 'none',
-    borderRadius: 10,
-    padding: '12px 24px',
-    fontSize: 14,
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)',
-  },
 };
-

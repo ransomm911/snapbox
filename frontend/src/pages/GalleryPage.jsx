@@ -1,9 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { fetchUserSessions, fetchSessionDetail, deleteUserSession } from '../services/auth';
+import { API_BASE_URL, fetchUserSessions, fetchSessionDetail, deleteUserSession } from '../services/auth';
 import Icon from '../components/Icon';
-
-const API_BASE_URL = 'http://localhost:3001';
 
 /**
  * Component to securely load authenticated photos into Blob URLs
