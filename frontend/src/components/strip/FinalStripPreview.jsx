@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { savePhotoSession } from '../../services/auth';
+import { resolveBackendTemplate } from '../../utils/stripTemplates';
 import Icon from '../Icon';
 
 export default function FinalStripPreview({
@@ -8,6 +9,7 @@ export default function FinalStripPreview({
   originalPhotos = [],
   editedPhotos = [],
   templateName = 'classic_vertical',
+  frameLabel = '',
   backgroundColor = '#FFFFFF',
   caption = 'SnapBox Studio',
   onBackToComposer,
@@ -20,6 +22,7 @@ export default function FinalStripPreview({
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [stripDims, setStripDims] = useState({ w: 0, h: 0 });
 
   const handleDownload = () => {
     if (!stripDataUrl) return;
@@ -40,9 +43,10 @@ export default function FinalStripPreview({
     setErrorMsg('');
 
     try {
+      const safeBackendTemplate = resolveBackendTemplate(templateName);
       const payload = {
         session_name: caption || 'Sesi Photobooth SnapBox',
-        template_name: templateName,
+        template_name: safeBackendTemplate,
         background_color: backgroundColor,
         original_photos: originalPhotos,
         edited_photos: editedPhotos.length > 0 ? editedPhotos : originalPhotos,
@@ -58,163 +62,138 @@ export default function FinalStripPreview({
     }
   };
 
+  const displayFrameName = (frameLabel || templateName || 'classic_vertical').toUpperCase();
+  const resText = stripDims.w && stripDims.h ? `${stripDims.w}×${stripDims.h} PX` : 'HIGH-DPI';
+
   return (
-    <div style={{ width: '100%', maxWidth: 740, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Title Header */}
-      <div style={{ textAlign: 'center' }}>
-        <h2 style={{ fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
-          Pratinjau akhir
-        </h2>
-        <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0, lineHeight: 1.5 }}>
-          {isGuest
-            ? 'Unduh berkas photo strip langsung ke perangkat Anda. Masuk untuk menyimpan sesi ke galeri akun.'
-            : 'Simpan sesi ke galeri akun atau unduh berkas photo strip.'}
-        </p>
-      </div>
+    <div className="sb-final-reveal-shell">
+      <div className="sb-final-reveal-grid">
+        {/* Left Column: Gallery Exhibition Artwork Mat */}
+        <div className="sb-final-artwork-card">
+          <div className="sb-final-artwork-mat">
+            <img
+              src={stripDataUrl}
+              alt="SnapBox Photo Strip Final"
+              className="sb-final-strip-img"
+              onLoad={(e) => {
+                const im = e.currentTarget;
+                if (im.naturalWidth && im.naturalHeight) {
+                  setStripDims({ w: im.naturalWidth, h: im.naturalHeight });
+                }
+              }}
+            />
+          </div>
 
-      {/* Guest Mode Info Banner */}
-      {isGuest && (
-        <div className="sb-status-line" style={{ justifyContent: 'center' }}>
-          <Icon name="alert" size={16} style={{ color: 'var(--accent)' }} />
-          <span>
-            Mode Tamu aktif — photo strip hanya dapat diunduh langsung dan tidak tersimpan ke galeri akun.
-          </span>
-        </div>
-      )}
-
-      {/* Status Line */}
-      {saveSuccess && (
-        <div className="sb-status-line" style={{ justifyContent: 'center' }}>
-          <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
-          <span>
-            Sesi berhasil disimpan. Kode sesi: <strong>{saveSuccess.session_code}</strong>.
-          </span>
-          <button
-            type="button"
-            className="sb-btn-secondary"
-            onClick={() => navigate('/gallery')}
-            style={{ height: 32, padding: '0 14px', fontSize: 12, marginLeft: 8 }}
-          >
-            Buka galeri
-          </button>
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="sb-status-line error" style={{ justifyContent: 'center' }}>
-          <Icon name="alert" size={16} />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {/* Main Preview Card */}
-      <div
-        style={{
-          width: '100%',
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--line)',
-          borderRadius: 'var(--r-card)',
-          padding: '28px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 22,
-        }}
-      >
-        <div
-          style={{
-            backgroundColor: 'var(--canvas)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--r-img)',
-            padding: 16,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            maxWidth: '100%',
-          }}
-        >
-          <img
-            src={stripDataUrl}
-            alt="SnapBox Photo Strip Final"
-            style={{
-              maxWidth: '100%',
-              maxHeight: '60vh',
-              objectFit: 'contain',
-              borderRadius: 'var(--r-img)',
-            }}
-          />
+          <div className="sb-final-artwork-meta">
+            <span className="sb-mono-label">PNG · FULL-RES · {resText}</span>
+            <span className="sb-mono-label sb-final-frame-tag">{displayFrameName}</span>
+          </div>
         </div>
 
-        {/* Primary Action Buttons: Save & Download */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-          {isGuest ? (
-            <>
+        {/* Right Column: Editorial Actions Panel */}
+        <div className="sb-final-action-panel">
+          <div className="sb-final-head">
+            <span className="sb-mono-label sb-final-eyebrow">FOUR MOMENTS · ONE PRINT</span>
+            <h2 className="sb-final-title">
+              Hasil cetak <em className="sb-serif-italic">siap disimpan.</em>
+            </h2>
+            <p className="sb-final-desc">
+              {isGuest
+                ? 'Unduh berkas photo strip resolusi penuh langsung ke perangkat Anda. Masuk untuk menyimpan ke galeri akun.'
+                : 'Simpan hasil cetak ke galeri akun SnapBox atau unduh file PNG beresolusi penuh.'}
+            </p>
+          </div>
+
+          {/* Guest Mode Info Banner */}
+          {isGuest && (
+            <div className="sb-final-banner">
+              <Icon name="alert" size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <span>
+                Mode Tamu aktif — photo strip hanya dapat diunduh langsung dan tidak tersimpan ke galeri akun.
+              </span>
+            </div>
+          )}
+
+          {/* Save Success Banner */}
+          {saveSuccess && (
+            <div className="sb-final-banner is-success">
+              <Icon name="check" size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <div className="sb-final-success-body">
+                <span>
+                  Sesi berhasil disimpan. Kode sesi: <strong>{saveSuccess.session_code}</strong>.
+                </span>
+                <button
+                  type="button"
+                  className="sb-btn-secondary sb-final-gallery-btn"
+                  onClick={() => navigate('/gallery')}
+                >
+                  Buka galeri
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Error Banner */}
+          {errorMsg && (
+            <div className="sb-final-banner is-error">
+              <Icon name="alert" size={16} style={{ flexShrink: 0 }} />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Primary Action CTAs */}
+          <div className="sb-final-cta-stack">
+            <button
+              type="button"
+              className="sb-btn-primary sb-btn-vermilion sb-final-btn-full"
+              onClick={handleDownload}
+            >
+              <Icon name="download" size={16} />
+              <span>Unduh file PNG</span>
+            </button>
+
+            {isGuest ? (
               <button
                 type="button"
-                className="sb-btn-primary"
-                onClick={handleDownload}
-              >
-                <Icon name="download" size={16} />
-                <span>Unduh file PNG</span>
-              </button>
-
-              <button
-                type="button"
-                className="sb-btn-secondary"
+                className="sb-btn-secondary sb-final-btn-full"
                 onClick={() => navigate('/login')}
               >
                 <Icon name="lock" size={16} />
                 <span>Masuk untuk simpan galeri</span>
               </button>
-            </>
-          ) : (
-            <>
-              {!saveSuccess ? (
-                <button
-                  type="button"
-                  className="sb-btn-primary"
-                  onClick={handleSaveSession}
-                  disabled={saving}
-                >
-                  <Icon name="save" size={16} />
-                  <span>{saving ? 'Menyimpan...' : 'Simpan sesi'}</span>
-                </button>
-              ) : (
-                <div
-                  className="sb-btn-secondary"
-                  style={{ cursor: 'default', opacity: 0.9 }}
-                >
-                  <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
-                  <span>Sesi sudah tersimpan</span>
-                </div>
-              )}
-
+            ) : !saveSuccess ? (
               <button
                 type="button"
-                className="sb-btn-secondary"
-                onClick={handleDownload}
+                className="sb-btn-secondary sb-final-btn-full"
+                onClick={handleSaveSession}
+                disabled={saving}
               >
-                <Icon name="download" size={16} />
-                <span>Unduh file PNG</span>
+                <Icon name="save" size={16} />
+                <span>{saving ? 'Menyimpan...' : 'Simpan ke galeri'}</span>
               </button>
-            </>
-          )}
+            ) : (
+              <div className="sb-btn-secondary sb-final-btn-full sb-final-saved-pill">
+                <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
+                <span>Sesi sudah tersimpan</span>
+              </div>
+            )}
+          </div>
+
+          {/* Secondary Studio Navigation */}
+          <div className="sb-final-secondary-nav">
+            <button type="button" className="sb-btn-secondary" onClick={onBackToComposer}>
+              Ubah desain strip
+            </button>
+
+            <button type="button" className="sb-btn-secondary" onClick={onBackToEditor}>
+              Edit filter foto
+            </button>
+
+            <button type="button" className="sb-btn-secondary sb-final-new-session" onClick={onNewSession}>
+              Mulai sesi baru
+            </button>
+          </div>
         </div>
-      </div>
-
-      {/* Bottom Navigation Options */}
-      <div className="sb-actions-bar" style={{ justifyContent: 'center', gap: 12 }}>
-        <button type="button" className="sb-btn-secondary" onClick={onBackToComposer}>
-          Ubah desain strip
-        </button>
-
-        <button type="button" className="sb-btn-secondary" onClick={onBackToEditor}>
-          Edit filter foto
-        </button>
-
-        <button type="button" className="sb-btn-secondary" onClick={onNewSession}>
-          Mulai sesi baru
-        </button>
       </div>
     </div>
   );

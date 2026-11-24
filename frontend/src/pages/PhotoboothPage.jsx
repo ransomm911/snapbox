@@ -39,6 +39,7 @@ export default function PhotoboothPage({ navigate }) {
   const [stripDataUrl, setStripDataUrl] = useState('');
   const [composerMetadata, setComposerMetadata] = useState({
     template: 'classic_vertical',
+    frameLabel: 'Klasik Editorial',
     bgColor: '#FFFFFF',
     caption: 'SnapBox Studio',
   });
@@ -483,6 +484,7 @@ export default function PhotoboothPage({ navigate }) {
             originalPhotos={photos}
             editedPhotos={editedPhotos}
             templateName={composerMetadata.template}
+            frameLabel={composerMetadata.frameLabel}
             backgroundColor={composerMetadata.bgColor}
             caption={composerMetadata.caption}
             onBackToComposer={() => setSessionState('composer')}
