@@ -1,15 +1,18 @@
 # CURRENT TASK — Handoff Gemini → Antigravity
 
-- **Task ID:** `SB-P3-001` (Batch 03-01 — Branch Kickoff, `PHASE_03.md` & Raw Evidence Pull)
+- **Task ID:** `SB-P3-002` (Batch 03-02 — Perbaikan `BUG-10` + Automated UI QA + Pre-Pull `FR-11`)
 - **Fase:** `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`
-- **Prioritas:** `P0`
-- **Status:** `COMPLETED — READY FOR BATCH 03-02` *(Menunggu QC Mandor atas bukti mentah Batch 03-01)*
+- **Prioritas:** `P1`
+- **Status:** `COMPLETED — READY FOR BATCH 03-03` *(Menunggu QC Mandor sebelum implementasi `FR-11` Guest / Quick Booth Mode)*
 
 ## 1. Kondisi Saat Ini
-- **Branch / Baseline:** `phase-03/guest-mode-and-hardening` bercabang dari `master` @ `40a057c`.
-- **Dokumen Fase:** `docs/phases/PHASE_03.md` telah dibuat lengkap mengikuti 15 bagian `PHASE_TEMPLATE.md` (`STATUS FASE: IN PROGRESS`).
-- **Ruang Lingkup FASE 03 (IN):** `BUG-10` (Batch 03-02), `FR-11` Guest Mode (Batch 03-03), Studio Auth & n8n `INT-01`/`FR-10` Hardening (Batch 03-04), serta Regresi & Closure (Batch 03-05).
-- **Ruang Lingkup OUT:** `SEC-03` & Public HTTPS Deploy (FASE 04), serta fitur hapus sesi Admin (di luar scope FASE 03).
+- **Branch / Baseline:** `phase-03/guest-mode-and-hardening` (di atas `c1c2a0a` / `master` @ `40a057c`).
+- **`SB-P3-001` (Batch 03-01):** `VERIFIED` (QC PASS).
+- **`SB-P3-002` (Batch 03-02 — `BUG-10`):** `VERIFIED`:
+  - `PhotoEditor.jsx` menggunakan `previewImgCacheRef` ter-downscale maks lebar `480px` + debounce `45ms` untuk pratinjau slider real-time, serta re-render ulang resolusi penuh dari `imgCacheRef` saat klik **"Lanjut ke susun strip"**.
+  - `PhotoStripComposer.jsx` merender dekorasi `sparkles` (`✨`) dan `hearts` (`💖`) pada template `vintage_film` di zona aman margin film (`x = 92` / `W - 92` di header dan `x = 96` / `W - 96` di footer polaroid), kontras untuk latar terang & gelap, dan `none` tidak menggambar dekorasi.
+  - Build produksi `vite build` lulus (exit 0) dan automated browser UI QA (fake camera `1280×720`) lulus 100% (`consoleErrors=0`, `pageExceptions=0`), dengan baseline DB & `/app/uploads` 100% utuh pasca cleanup.
+- **Pre-Pull `FR-11`:** Isi lengkap bernomor baris dari `App.jsx`, `ProtectedRoute.jsx`, `LoginPage.jsx`, `PhotoboothPage.jsx`, dan `FinalStripPreview.jsx` ditarik read-only untuk desain Batch 03-03.
 
 ## 2. Langkah Berikutnya
-- Setelah QC Mandor pada bukti mentah Batch 03-01 selesai, lanjutkan ke **Batch 03-02 (`SB-P3-002`)** untuk perbaikan `BUG-10` dan automated browser UI QA (`console error = 0`).
+- Menunggu QC Mandor atas Batch 03-02 dan bukti mentah 5 file target `FR-11`, lalu melanjutkan ke **Batch 03-03 (`SB-P3-003`: Implementasi `FR-11` Guest / Quick Booth Mode + Automated UI QA)**.
