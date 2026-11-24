@@ -1,0 +1,99 @@
+# PHASE 03.5 — UI/UX Polish & Mobile Fix
+
+> **STATUS FASE:** `IN PROGRESS` — **Dibuka pada branch `phase-3.5/ui-ux-polish` dari baseline `master` @ `1d80577` (baseline `16/17 VERIFIED`, `1/17 NOT IMPLEMENTED`; hasil audit visual 11/11 layar `UI-AUDIT-01` PASS DENGAN CATATAN)**  
+> **BATASAN RUANG LINGKUP MUTLAK:** 100% fokus pada **polesan UI/UX & responsivitas mobile (`390px`) di `frontend/src/theme.css` dan komponen React eksisting (TANPA Tailwind, TANPA dependency baru)**. **DILARANG menyentuh `backend/`, `docker-compose.yml`, `kong.yml`, `.env`, `n8n/`, skema SQL DB, logika DIP, `SEC-03`, maupun Public HTTPS Deployment.**
+
+## 1. Nama Fase
+`PHASE 03.5 — UI/UX Polish & Mobile Fix`
+
+## 2. Tujuan
+Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390px`) berbasis hasil audit visual 11/11 layar (`UI-AUDIT-01`) tanpa mengubah backend, DB, logika DIP, maupun keamanan FASE 02–03:
+1. **First-Impression & Dashboard Polish** (`LoginPage.jsx`, `RegisterPage.jsx`, `UserDashboard.jsx`): Mengganti strip dekoratif abu-abu kosong ala wireframe menjadi visual photo strip estetik yang hidup (pure CSS/SVG ringan, dua strip miring bergaya Classic & Vintage Film dengan variasi tone filter dan tagline singkat), serta mengubah `UserDashboard` menjadi layout 2 kolom proporsional dengan 1 tombol CTA utama photobooth (menghapus duplikasi tombol "Buka photobooth" vs "Mulai sesi foto").
+2. **Studio Header, Stepper & Mobile Fix** (`Navbar.jsx`, `PhotoboothPage.jsx`, `theme.css`): Menghapus duplikasi badge "Mode Tamu" atas-bawah (cukup 1 chip anti-wrap di `Navbar`), mengubah indikator "Langkah X dari 4" menjadi visual stepper progress 4 tahap (`1 Kamera` - `2 Edit` - `3 Strip` - `4 Unduh`, kompak di mobile `390px` tanpa teks patah 2 baris), dan merapikan tombol kontrol kamera mobile menjadi CTA "Mulai sesi foto" full-width di atas + 2 tombol sekunder (Cermin & Matikan kamera) sejajar 2 kolom di bawahnya.
+3. **Studio Controls & Gallery Card Polish** (`PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `GalleryPage.jsx`, `theme.css`): Menjadikan 6 preset filter `PhotoEditor` simetris (grid 3 kolom x 2 baris di desktop, 2x3 di mobile), menjadikan 3 opsi Hiasan strip di `PhotoStripComposer` sejajar 1 baris 3 kolom, serta menambah kontras latar preview & bayangan halus cetakan strip pada kartu `GalleryPage` agar strip putih tidak menyatu dengan latar.
+4. **Admin Dashboard Polish** (`AdminDashboard.jsx`, `theme.css`): Meratakan 6 metrik KPI menjadi grid 6 kolom proporsional (responsif 2–3 kolom di layar sempit), memberi aksen warna pembeda pada badge peran Admin vs User, dan menambahkan pagination client-side (10–15 baris per halaman) pada tabel daftar akun agar tidak memanjang ekstrem.
+
+## 3. Kondisi Awal
+- Baseline `master` @ `1d80577` (hasil penutupan FASE 03): **`16/17 VERIFIED`**, **`0/17 STATIC VERIFIED`**, **`0/17 UNVERIFIED`**, **`1/17 NOT IMPLEMENTED`** (Public Deployment HTTPS & `SEC-03` tetap ditunda ke FASE 04–05), `0/17 FAILED`, `0/17 BLOCKED`.
+- Audit visual 11/11 layar (`UI-AUDIT-01`) dinyatakan **PASS DENGAN CATATAN** dengan temuan utama pada wireframe strip dekoratif kosong di halaman auth, duplikasi CTA di `UserDashboard`, duplikasi badge "Mode Tamu" atas-bawah, teks stepper yang patah 2 baris dan kontrol kamera mobile di `390px`, grid filter/hiasan yang belum simetris, kontras kartu galeri putih di atas latar terang, serta tabel akun `AdminDashboard` yang memanjang tanpa pagination.
+- Baseline data & penyimpanan lokal: `filters=12`, `photos=177`, `profiles=52`, `sessions=21`, `strips=21`, `user_roles=52`, `/app/uploads=177` file.
+
+## 4. Target Akhir
+- Keempat area polesan UI/UX & Mobile Fix (`SB-P35-002`) terimplementasi bersih menggunakan Custom CSS (`frontend/src/theme.css`) dan komponen React eksisting tanpa Tailwind atau dependency baru.
+- `vite build` sukses (`exit 0`), automated UI QA Desktop & Mobile (`390x844`) lulus dengan `consoleErrors=0`, `pageExceptions=0`, `scrollWidth <= clientWidth`, `0` duplikasi badge Mode Tamu, grid filter/hiasan/KPI simetris, dan pagination Admin bekerja.
+- Tersedia 11 screenshot After di `..\SnapBox-ui-audit-after\` untuk perbandingan Before vs After Owner.
+- Regresi penuh (`tests/e2e_phase2.mjs` + suite FASE 03) lulus 100% tanpa perubahan pada backend, DB, infra, maupun baseline data lokal.
+
+## 5. Task Breakdown
+
+| Task ID | Deskripsi Pekerjaan | Prioritas | Status | Dependency |
+| :--- | :--- | :---: | :---: | :--- |
+| `SB-P35-001` | **Batch 3.5-01 — Branch Kickoff, `PHASE_03_5.md` & Raw UI Evidence Pull:** Buat branch `phase-3.5/ui-ux-polish` dari `master` @ `1d80577`, susun `docs/phases/PHASE_03_5.md`, perbarui handoff docs, commit lokal docs-only, dan tarik bukti mentah read-only file frontend/CSS target. | `P0` | `IN PROGRESS` | Penutupan FASE 03 (`1d80577`) & `UI-AUDIT-01` |
+| `SB-P35-002` | **Batch 3.5-02 — Eksekusi Polesan UI/UX + Mobile Fix & Screenshot After:** Implementasi 4 area polesan UI/UX (`LoginPage`, `RegisterPage`, `UserDashboard`, `Navbar`, `PhotoboothPage`, `PhotoEditor`, `PhotoStripComposer`, `GalleryPage`, `AdminDashboard`, `theme.css`), jalankan `vite build`, Automated UI QA Desktop+Mobile (`390x844`), dan capture 11 screenshot After ke `..\SnapBox-ui-audit-after\`. | `P0` | `PENDING` | `SB-P35-001` |
+| `SB-P35-003` | **Batch 3.5-03 — Penyesuaian Minor, Regresi Penuh, Closure Docs & Phase Gate Merge:** Terapkan penyesuaian minor opsional pasca review Owner, jalankan regresi penuh `tests/e2e_phase2.mjs` + FASE 03, mutakhirkan dokumen penutupan fase, dan lakukan merge lokal (`--no-ff`) ke `master` setelah disetujui Owner. | `P0` | `PENDING` | `SB-P35-002` |
+
+*Status task valid:* `PENDING` | `IN PROGRESS` | `BLOCKED` | `FAILED` | `COMPLETED` | `VERIFIED`  
+*Prioritas valid:* `P0` (Critical) | `P1` (Penting) | `P2` (Penyempurnaan) | `P3` (Opsional)
+
+## 6. Prioritas Pekerjaan
+- **P0 (Critical):** `SB-P35-001`, `SB-P35-002`, `SB-P35-003`.
+- **Di Luar Ruang Lingkup FASE 3.5 (OUT — Eksplisit):**
+  - `0` perubahan pada `backend/`, `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env`, `n8n/`, dan skema SQL database.
+  - `0` perubahan pada logika DIP (`dipAlgorithms.js` / perilaku filter & ekspor strip) serta aturan autentikasi/keamanan FASE 02–03.
+  - `0` penambahan library CSS/UI eksternal (tanpa Tailwind, tanpa npm package baru).
+  - `SEC-03` (rotasi secret produksi) & Public HTTPS Deployment → **Tetap ditunda ke FASE 04**.
+
+## 7. Instruksi Teknis untuk Antigravity
+1. **Peta 3 Batch Kerja:**
+   - **Batch 3.5-01:** Kickoff branch `phase-3.5/ui-ux-polish`, penyusunan `PHASE_03_5.md`, pembaruan handoff docs, dan penarikan bukti mentah read-only file frontend/CSS target.
+   - **Batch 3.5-02:** Eksekusi 4 area polesan UI/UX + Mobile Fix (`theme.css` + komponen React eksisting), `vite build`, Automated UI QA Desktop + Mobile (`390x844`), serta pengambilan 11 screenshot After ke `..\SnapBox-ui-audit-after\`.
+   - **Batch 3.5-03:** Penyesuaian minor opsional (jika ada masukan Owner), regresi penuh `tests/e2e_phase2.mjs` + FASE 03, pembaruan closure docs, dan Phase Gate merge lokal (`--no-ff`, tanpa `git push`) ke `master`.
+2. **Standar Implementasi UI/CSS:**
+   - Gunakan token desain di `frontend/src/theme.css` dan ikon dari `frontend/src/components/Icon.jsx`.
+   - Pastikan seluruh layout mobile diuji pada viewport `390x844` tanpa horizontal overflow (`scrollWidth <= clientWidth`).
+3. **Keselamatan Data & Git:**
+   - DILARANG menjalankan `docker compose down -v`, menyentuh persistent volumes (`postgres_data`, `uploads_data`, `n8n_data`), atau melakukan `git push`.
+
+## 8. File atau Komponen Terdampak
+- **Dokumentasi:** `docs/phases/PHASE_03_5.md` (baru), `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md` (serta `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md` pada Batch 3.5-03).
+- **Frontend & CSS (Batch 3.5-02):** `frontend/src/theme.css`, `frontend/src/components/Navbar.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/RegisterPage.jsx`, `frontend/src/pages/UserDashboard.jsx`, `frontend/src/pages/PhotoboothPage.jsx`, `frontend/src/components/editor/PhotoEditor.jsx`, `frontend/src/components/strip/PhotoStripComposer.jsx`, `frontend/src/pages/GalleryPage.jsx`, `frontend/src/pages/AdminDashboard.jsx`.
+- **Artefak Uji Visual (di luar repo):** `..\SnapBox-ui-audit-after\` (11 screenshot After).
+
+## 9. Dependency
+- FASE 03 berstatus `CLOSED` dan telah di-merge lokal ke `master` @ `1d80577`.
+- Laporan audit visual `UI-AUDIT-01` (11/11 layar) telah selesai dan menjadi acuan target polesan.
+- Layanan Docker lokal SnapBox tersedia saat menjalankan verifikasi runtime, build, dan regresi E2E pada Batch 3.5-02 & 3.5-03.
+
+## 10. Acceptance Criteria
+- [ ] `vite build` di `frontend/` selesai dengan exit code `0` tanpa warning/error fatal.
+- [ ] Automated UI QA Desktop & Mobile (`390x844`) lulus dengan `consoleErrors=0` dan `pageExceptions=0`.
+- [ ] Viewport mobile `390x844` bebas horizontal overflow (`scrollWidth <= clientWidth`) pada seluruh halaman target.
+- [ ] `0` duplikasi badge "Mode Tamu" di `Navbar` / `PhotoboothPage` dan `0` duplikasi CTA photobooth di `UserDashboard`.
+- [ ] Visual stepper 4 tahap (`1 Kamera` - `2 Edit` - `3 Strip` - `4 Unduh`) dan kontrol kamera mobile tampil rapi tanpa teks patah 2 baris.
+- [ ] Grid 6 preset filter `PhotoEditor` simetris (`3x2` desktop, `2x3` mobile), 3 opsi Hiasan strip `PhotoStripComposer` sejajar 1 baris 3 kolom, dan kartu `GalleryPage` memiliki kontras preview + bayangan halus cetakan strip.
+- [ ] `AdminDashboard` menampilkan 6 metrik KPI dalam grid proporsional, badge peran Admin vs User dengan aksen warna pembeda, serta pagination client-side (10–15 baris/halaman) yang berfungsi.
+- [ ] Tersedia 11 screenshot After di `..\SnapBox-ui-audit-after\` untuk perbandingan Before vs After Owner, dan `0` regresi pada suite E2E FASE 02 (`tests/e2e_phase2.mjs`) + FASE 03.
+
+## 11. Testing Checklist
+- [ ] `npm run build` (`vite build`) di `frontend/`.
+- [ ] Automated UI QA Desktop & Mobile (`390x844`) untuk verifikasi layout, stepper, grid, badge, pagination, `consoleErrors=0`, `pageExceptions=0`, dan `scrollWidth <= clientWidth`.
+- [ ] Capture 11 screenshot After ke `..\SnapBox-ui-audit-after\`.
+- [ ] Regresi penuh `node tests/e2e_phase2.mjs` dan automated UI smoke suite FASE 03 (pada Batch 3.5-03).
+
+## 12. Risiko dan Mitigasi
+| Risiko | Dampak | Mitigasi |
+| :--- | :--- | :--- |
+| Perubahan CSS memecahkan tata letak di viewport sempit (`390px`) | Horizontal overflow atau tombol terpotong | Uji otomatis `scrollWidth <= clientWidth` dan inspect screenshot Before vs After di `390x844` |
+| Refactor JSX pada `PhotoboothPage` / `PhotoEditor` / `AdminDashboard` mengganggu state atau selector E2E | Regresi alur Guest Mode atau filter DIP | Pertahankan kontrak state, handler, dan `aria-label`/teks aksi utama; jalankan regresi penuh E2E di Batch 3.5-03 |
+| Penambahan pagination di `AdminDashboard` memengaruhi pencarian/filter akun | Data tersembunyi saat search aktif | Reset halaman aktif ke halaman 1 setiap kali query filter/search berubah |
+
+## 13. Kriteria Kelulusan
+- Seluruh task `P0` (`SB-P35-001` s.d. `SB-P35-003`) berstatus `VERIFIED` berdasarkan bukti aktual.
+- Tidak ada regresi pada fitur FASE 02–03 maupun baseline local Docker (`0` sentuhan backend/DB/infra).
+- Dokumentasi (`PHASE_03_5.md`, `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, `LAST_REPORT.md`, `CURRENT_TASK.md`) mutakhir dan disetujui Owner pada Phase Gate sebelum merge lokal ke `master`.
+
+## 14. Format Laporan
+Antigravity melaporkan hasil per batch task melalui `docs/handoff/LAST_REPORT.md` sesuai standar 9 bagian pada `docs/MASTER_PROMPT_ANTIGRAVITY.md`.
+
+## 15. Status Fase
+`IN PROGRESS` — **FASE 3.5 dibuka pada branch `phase-3.5/ui-ux-polish` dari `master` @ `1d80577` (Batch 3.5-01 aktif).**
