@@ -332,12 +332,14 @@ export default function GalleryPage({ navigate }) {
                     title="Buka detail sesi"
                   >
                     {sess.strip ? (
-                      <AuthenticatedImage
-                        src={sess.strip.download_url}
-                        token={token}
-                        alt={sess.session_name}
-                        className="sb-gallery-thumb-img"
-                      />
+                      <span className="sb-gallery-thumb-stage">
+                        <AuthenticatedImage
+                          src={sess.strip.download_url}
+                          token={token}
+                          alt={sess.session_name}
+                          className="sb-gallery-thumb-img"
+                        />
+                      </span>
                     ) : (
                       <div className="sb-gallery-thumb-empty">
                         <Icon name="film" size={32} style={{ color: 'var(--muted)' }} />

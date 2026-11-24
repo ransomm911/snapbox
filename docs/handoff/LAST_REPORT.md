@@ -1,53 +1,68 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P3-006` (Batch 03-06 — Phase Gate Closure & Local Merge FASE 03 ke `master`)
-- **Fase:** `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`
-- **Status Akhir:** `CLOSED / MERGED LOCALLY`
+- **Task ID Terakhir:** `SB-P35-005B` (Batch 3.5-05B — Clean Brand Copywriting, Closure Docs & Phase Gate Merge Lokal ke `master`)
+- **Fase:** `PHASE 03.5 — UI/UX Polish & Mobile Fix`
+- **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-24 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P3-006` (Batch 03-06):** Finalisasi status penutupan FASE 03 pada 5 dokumen resmi (`PHASE_03.md`, `PROJECT_STATE.md`, `ROADMAP.md`, `CURRENT_TASK.md`, `LAST_REPORT.md`), perapian tabel `PROJECT_STATE.md` agar murni memakai 6 klasifikasi status baku `RULES.md` (`16/17 VERIFIED`, `1/17 NOT IMPLEMENTED`), scan redaksi (`SCAN_HITS=0`), commit lokal penutupan pada branch `phase-03/guest-mode-and-hardening`, dan merge lokal (`--no-ff`, tanpa `git push`) ke `master`.
+- **`SB-P35-005B` (Batch 3.5-05B) — `PHASE 03.5 — UI/UX Polish & Mobile Fix`:** Pembersihan jargon "DIP / Digital Image Processing / citra digital" pada teks antarmuka pengguna, sinkronisasi angka fitur (`12 Efek` & `9 Frame`) dan label `35mm Film`, verifikasi `vite build` & Automated Browser Smoke QA (`DIP_TEXT_HITS=0`), pemutakhiran 5 dokumen penutupan fase, scan redaksi (`SCAN_HITS=0`), commit penutupan pada `phase-3.5/ui-ux-polish`, dan merge lokal `--no-ff` ke `master`.
 
 ## 2. Status Akhir Task
-`CLOSED / MERGED LOCALLY` — Seluruh Batch 03-01 s.d. 03-06 lulus QC PASS, Phase Gate FASE 03 disetujui Owner, branch `phase-03/guest-mode-and-hardening` berhasil di-merge lokal (`--no-ff`) ke `master` tanpa konflik, branch historis tetap terjaga, dan working tree `master` bersih 100%.
+`COMPLETED` — FASE 3.5 resmi ditutup dengan `0` jargon "DIP" pada teks UI (`DIP_TEXT_HITS=0`), `vite build` lulus (`exit 0`), Smoke QA Desktop & Mobile (`390x844`) lulus (`0` overflow, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`), baseline DB (`52/12/186/52/22/22/52`) & `/app/uploads` (`186` file) 100% utuh, `SCAN_HITS=0`, serta merge lokal `--no-ff` ke `master` bersih tanpa konflik dan tanpa `git push`.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Finalisasi Status Penutupan FASE 03 (5 File Dokumen):**
-   - `docs/phases/PHASE_03.md`: Status Fase diperbarui menjadi `CLOSED (QC PASS — Merged locally into master via --no-ff; FASE 04 BELUM DISETUJUI)` dengan catatan persetujuan Phase Gate FASE 03 oleh Owner.
-   - `docs/PROJECT_STATE.md`: Header diperbarui ke `FASE 03 CLOSED` dan baris berlebih `IN PROGRESS (Non-Kode)` dihapus dari tabel Section 1 sehingga hanya memuat tepat 6 klasifikasi status baku `docs/RULES.md` (`16/17 VERIFIED`, `0/17 STATIC VERIFIED`, `0/17 UNVERIFIED`, `1/17 NOT IMPLEMENTED`, `0/17 FAILED`, `0/17 BLOCKED`).
-   - `docs/ROADMAP.md`: FASE 03 ditandai `CLOSED / SELESAI (Merged lokal ke master via --no-ff, QC PASS)` dan FASE 04 tercatat `PENDING` menunggu persetujuan eksplisit Owner.
-   - `docs/handoff/CURRENT_TASK.md` & `docs/handoff/LAST_REPORT.md`: Status diperbarui menjadi `IDLE — FASE 03 CLOSED (Merged lokal ke master)` dan `CLOSED / MERGED LOCALLY`.
-2. **Scan Redaksi & Commit Lokal Penutupan:**
-   - Menjalankan scan kebocoran secret `.env`, email pribadi, dan path lokal pada 5 file target (`SCAN_FILES=5 SCAN_HITS=0`).
-   - Membuat 1 commit lokal docs-only di branch `phase-03/guest-mode-and-hardening`.
-3. **Merge Lokal (`--no-ff`) ke `master`:**
-   - Berpindah ke `master` (dari `40a057c`) dan menjalankan `git merge --no-ff phase-03/guest-mode-and-hardening` tanpa konflik dan tanpa `git push`.
+1. **Clean Brand Copywriting (`frontend/src/`):**
+   - Memperbarui teks tampilan pengguna di `LandingShowcasePage.jsx`, `DecorPhotoStrip.jsx`, `UserDashboard.jsx`, `LoginPage.jsx`, `PhotoEditor.jsx`, dan `stripTemplates.js` agar menggunakan bahasa brand photobooth produk mandiri (`12 Efek`, `9 Frame`, `12 EFEK FOTO`, `01 · KLASIK & STUDIO`, `02 · KREATIF & FILM`, `PRESS: SNAPBOX FILM LAB`, `35mm Film`).
+   - Menjaga 100% utuh nama file (`dipAlgorithms.js`), fungsi/export JS, nama class CSS (`.sb-dip-*`), dan nama 12 preset efek (`Normal`..`Film Grain`).
+2. **Verifikasi Build & Automated Smoke QA (`DIP_TEXT_HITS=0`):**
+   - Menjalankan `vite build` (`53 modules transformed`, `1.47s`, `/app/dist` dibersihkan).
+   - Mengaudit `/`, `/login`, `/camera`, `PhotoEditor`, `PhotoStripComposer`, dan `FinalStripPreview` pada Desktop (`1440x900`) dan Mobile (`390x844`): seluruh layar `DIP_TEXT_HITS=0`, `35mm Film` tampil tanpa elipsis (`fits=true`), `0` horizontal overflow, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`.
+3. **Closure Docs & Phase Gate Merge Lokal ke `master`:**
+   - Memutakhirkan `docs/phases/PHASE_03_5.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, dan `docs/handoff/LAST_REPORT.md` sebelum commit (`SCAN_HITS=0`).
+   - Melakukan commit penutupan di `phase-3.5/ui-ux-polish` lalu `git merge --no-ff phase-3.5/ui-ux-polish` ke `master` (branch `phase-3.5/ui-ux-polish` tetap dipertahankan secara lokal).
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Diubah (hanya 5 file dokumentasi):**
-  - `docs/phases/PHASE_03.md`
+- **Diubah:**
+  - `frontend/src/pages/LandingShowcasePage.jsx`
+  - `frontend/src/components/DecorPhotoStrip.jsx`
+  - `frontend/src/pages/UserDashboard.jsx`
+  - `frontend/src/pages/LoginPage.jsx`
+  - `frontend/src/components/editor/PhotoEditor.jsx`
+  - `frontend/src/utils/stripTemplates.js`
+  - `docs/phases/PHASE_03_5.md`
   - `docs/PROJECT_STATE.md`
-  - `docs/ROADMAP.md`
+  - `docs/CHANGELOG.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `frontend/`, `backend/`, `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env*`, `n8n/workflows/`, database, maupun persistent volumes.
+- **Tidak disentuh:** `backend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `n8n/`, `package.json`, `tests/e2e_phase2.mjs`, SQL schema, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Menutup FASE 03 secara resmi pasca kelulusan Phase Gate QC & persetujuan Owner, menyelaraskan klasifikasi status `PROJECT_STATE.md` sesuai 6 status baku `RULES.md`, dan mengintegrasikan seluruh hasil FASE 03 ke branch `master` secara lokal tanpa mengubah kode aplikasi atau konfigurasi runtime.
+Menindaklanjuti syarat persetujuan Phase Gate Owner pasca review 12 screenshot After v2 untuk menghapus jargon kuliah "DIP / Digital Image Processing / citra digital" dari copywriting antarmuka pengguna, sekaligus menutup dokumentasi FASE 3.5 dan mengintegrasikan hasil kerja `phase-3.5/ui-ux-polish` ke `master` secara lokal.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Pre-Flight:** `phase-03/guest-mode-and-hardening` @ `5613252`, `master` @ `40a057c`, working tree bersih.
-- **Scan Redaksi:** `SCAN_FILES=5 SCAN_HITS=0`.
-- **Merge Lokal & Verifikasi Akhir:** `git merge --no-ff phase-03/guest-mode-and-hardening` selesai bersih tanpa konflik; `git status --short --branch --untracked-files=all` hanya menampilkan `## master`.
+- **Production Build (`snapbox-frontend`):** `vite v5.4.21 building for production... 53 modules transformed... built in 1.47s` (`exit 0`, `/app/dist` dibersihkan).
+- **Automated Smoke QA (`DIP_TEXT_HITS=0`, Desktop `1440x900` & Mobile `390x844`):**
+  - `[PASS] LANDING_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 copyVerified=true`
+  - `[PASS] LANDING_MOBILE DIP_TEXT_HITS=0 overflow=390/390`
+  - `[PASS] LOGIN_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
+  - `[PASS] CAMERA_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
+  - `[PASS] PHOTO_EDITOR_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 labelsVerified=true`
+  - `[PASS] PHOTO_EDITOR_MOBILE DIP_TEXT_HITS=0 overflow=390/390`
+  - `[PASS] COMPOSER_DESKTOP DIP_TEXT_HITS=0 overflow=1425/1425 card="35mm Film"(fits=true)`
+  - `[PASS] FINAL_REVEAL_DESKTOP DIP_TEXT_HITS=0 overflow=1440/1440`
+  - `DIP_TEXT_HITS=0`, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`
+- **Baseline DB & Uploads:** `auth.users=52`, `public.filters=12`, `public.photos=186`, `public.profiles=52`, `public.sessions=22`, `public.strips=22`, `public.user_roles=52`, `/app/uploads=186`.
+- **Scan Redaksi:** `SCAN_HITS=0`.
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Batch ini murni Git/docs-only; seluruh uji regresi FASE 02 + FASE 03 telah lulus pada Batch 03-05 (`5613252`).
+- Seluruh layar utama dan alur photobooth bebas jargon "DIP" pada teks UI (`DIP_TEXT_HITS=0`), bebas error konsol/exception, bebas horizontal overflow di Desktop (`1440x900`) dan Mobile (`390x844`), serta meneruskan kelulusan regresi `tests/e2e_phase2.mjs` (`12/12 PASS`) dari Batch 3.5-05A.
 
 ## 8. Git Status & Diff Summary
-- Branch aktif: `master` (commit merge `--no-ff` di atas `40a057c` dan commit penutupan docs pada `phase-03/guest-mode-and-hardening`).
-- Working tree bersih 100% (`## master`); `.env` tetap ignored; `0` `git push`.
+- Merge lokal `--no-ff` dari `phase-3.5/ui-ux-polish` ke `master` berhasil tanpa konflik.
+- Working tree pada `master` bersih 100% (`## master`), `0` file untracked/dist/temp, `0` `git push`.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala/blocker. **FASE 03 resmi ditutup**; menunggu verifikasi akhir Mandor dan persetujuan eksplisit Owner untuk memulai **FASE 04 (`SEC-03` & Public HTTPS Deployment)**.
+- Tidak ada kendala/blocker pada FASE 3.5. `SEC-03` (rotasi secret produksi) & Public HTTPS Deployment tetap dijadwalkan untuk **FASE 04** menunggu arahan Owner.

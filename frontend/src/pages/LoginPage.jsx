@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import DecorPhotoStrip from '../components/DecorPhotoStrip';
 
 export default function LoginPage({ navigate }) {
   const { login, isAuthenticated, isAdmin, loading: authLoading } = useAuth();
@@ -166,7 +167,7 @@ export default function LoginPage({ navigate }) {
                   lineHeight: 1.5,
                 }}
               >
-                Ambil 4 pose, edit filter DIP, dan unduh PNG langsung tanpa login. Menyimpan sesi ke galeri memerlukan akun.
+                Ambil 4 pose, kreasikan 12 efek & 9 frame, lalu unduh PNG langsung tanpa login. Menyimpan sesi ke galeri memerlukan akun.
               </p>
             </div>
 
@@ -184,15 +185,9 @@ export default function LoginPage({ navigate }) {
           </div>
         </div>
 
-        {/* Right Pane: Decorative Photo Strip (Pure CSS) */}
+        {/* Right Pane: Editorial Photo Strip Showcase */}
         <div className="sb-auth-strip-pane" aria-hidden="true">
-          <div className="sb-decor-strip">
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-strip-footer">snapbox</div>
-          </div>
+          <DecorPhotoStrip variant="auth" />
         </div>
       </div>
     </div>

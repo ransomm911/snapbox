@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import DecorPhotoStrip from '../components/DecorPhotoStrip';
 
 export default function UserDashboard({ navigate }) {
   const { user } = useAuth();
@@ -12,70 +13,71 @@ export default function UserDashboard({ navigate }) {
   return (
     <div className="sb-dash-page">
       <div className="sb-dash-container">
-        {/* Header: Greeting & Quick Action */}
+        {/* Header: Greeting */}
         <div className="sb-dash-header">
           <div>
             <h1 className="sb-dash-greeting">Halo, {firstName}</h1>
             <p className="sb-dash-subgreeting">
-              Mulai sesi foto baru atau lihat hasil sebelumnya.
+              Selamat datang kembali di studio photobooth pribadi Anda.
             </p>
           </div>
-          <button
-            type="button"
-            className="sb-btn-primary"
-            onClick={() => navigate('/camera')}
-          >
-            <Icon name="camera" size={18} />
-            <span>Mulai sesi foto</span>
-          </button>
         </div>
 
-        {/* Photobooth Panel (Full width, max 1040px) */}
+        {/* Main Studio Photobooth Hero Card (2-Column Desktop, 1-Column Mobile, Single CTA) */}
         <div className="sb-booth-card">
-          <div>
-            <h2 className="sb-booth-title">Photobooth</h2>
-            <p className="sb-booth-desc" style={{ marginTop: 4 }}>
-              Ambil 4 foto, pilih filter, lalu simpan sebagai strip.
+          <div className="sb-booth-copy">
+            <span className="sb-booth-eyebrow">
+              <Icon name="sparkle" size={13} />
+              <span>ANALOG PHOTO STUDIO</span>
+            </span>
+
+            <h2 className="sb-booth-title">Studio Photobooth</h2>
+            <p className="sb-booth-desc">
+              Abadikan momen dalam rangkaian 4 pose otomatis, kreasikan 12 efek foto serta 9 frame artistik, lalu cetak photo strip beresolusi penuh.
             </p>
+
+            <ol className="sb-booth-steps">
+              <li className="sb-booth-step">
+                <span className="sb-booth-step-num">1</span>
+                <span>
+                  <strong>Ambil 4 pose</strong> dengan countdown otomatis 3 detik
+                </span>
+              </li>
+              <li className="sb-booth-step">
+                <span className="sb-booth-step-num">2</span>
+                <span>
+                  <strong>Eksplorasi 12 efek foto</strong> serta atur kecerahan &amp; kontras
+                </span>
+              </li>
+              <li className="sb-booth-step">
+                <span className="sb-booth-step-num">3</span>
+                <span>
+                  <strong>Unduh &amp; simpan strip</strong> ke koleksi galeri pribadi Anda
+                </span>
+              </li>
+            </ol>
+
+            <div className="sb-booth-cta-row">
+              <button
+                type="button"
+                className="sb-btn-primary"
+                onClick={() => navigate('/camera')}
+              >
+                <Icon name="camera" size={18} />
+                <span>Mulai sesi foto</span>
+              </button>
+            </div>
           </div>
 
-          {/* Two tilted CSS-only decorative photo strips */}
-          <div className="sb-booth-strip-container" aria-hidden="true">
-            <div className="sb-decor-strip tilt-left">
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-strip-footer">snapbox</div>
-            </div>
-
-            <div className="sb-decor-strip tilt-right">
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-frame" />
-              <div className="sb-decor-strip-footer">snapbox</div>
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="button"
-              className="sb-btn-secondary"
-              onClick={() => navigate('/camera')}
-            >
-              <Icon name="camera" size={18} />
-              <span>Buka photobooth</span>
-            </button>
+          <div className="sb-booth-visual">
+            <DecorPhotoStrip variant="dashboard" />
           </div>
         </div>
 
         {/* Gallery Section */}
         <div className="sb-gallery-section">
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', margin: '0 0 4px' }}>
-              Galeri foto
-            </h3>
+            <h3 className="sb-gallery-section-title">Galeri foto</h3>
             <p className="sb-gallery-desc">
               Lihat dan unduh koleksi hasil cetak photo strip sesi terdahulu Anda.
             </p>

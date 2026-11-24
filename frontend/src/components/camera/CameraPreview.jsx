@@ -9,6 +9,7 @@ const CameraPreview = forwardRef(function CameraPreview(
     onStopCamera,
     isMirrored = true,
     flashActive = false,
+    hud = null,
     children, // Overlays such as Countdown
   },
   ref
@@ -131,6 +132,9 @@ const CameraPreview = forwardRef(function CameraPreview(
         <div className="sb-cam-corner" style={{ top: 12, right: 12, borderTop: '2px solid var(--accent)', borderRight: '2px solid var(--accent)' }} />
         <div className="sb-cam-corner" style={{ bottom: 12, left: 12, borderBottom: '2px solid var(--accent)', borderLeft: '2px solid var(--accent)' }} />
         <div className="sb-cam-corner" style={{ bottom: 12, right: 12, borderBottom: '2px solid var(--accent)', borderRight: '2px solid var(--accent)' }} />
+
+        {/* Analog Viewfinder HUD */}
+        {hud}
 
         {/* Video Element */}
         <video

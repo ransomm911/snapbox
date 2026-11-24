@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import DecorPhotoStrip from '../components/DecorPhotoStrip';
 
 export default function RegisterPage({ navigate }) {
   const { register } = useAuth();
@@ -213,15 +214,9 @@ export default function RegisterPage({ navigate }) {
           </div>
         </div>
 
-        {/* Right Pane: Decorative Photo Strip (Pure CSS) */}
+        {/* Right Pane: Editorial Photo Strip Showcase */}
         <div className="sb-auth-strip-pane" aria-hidden="true">
-          <div className="sb-decor-strip">
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-frame" />
-            <div className="sb-decor-strip-footer">snapbox</div>
-          </div>
+          <DecorPhotoStrip variant="auth" />
         </div>
       </div>
     </div>
