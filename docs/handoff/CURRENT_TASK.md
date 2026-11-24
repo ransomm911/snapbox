@@ -1,58 +1,21 @@
 # CURRENT TASK — Handoff Gemini → Antigravity
 
-- **Task ID:** `SB-P1-003`
-- **Fase:** `PHASE 01 — Closure & Pre-Commit Staging`
-- **Prioritas:** `P0` (Critical)
-- **Status:** `COMPLETED — AWAITING OWNER FINAL COMMIT APPROVAL` *(FASE 02 BELUM DISETUJUI OWNER)*
+- **Task ID:** `SB-P2-013` (Batch 4B)
+- **Fase:** `PHASE 02 — Local Stabilization, Security Hardening & Core Fixes`
+- **Prioritas:** `P1`
+- **Status:** `COMPLETED — AWAITING OWNER MANUAL UI CHECK & GATE APPROVAL` *(FASE 03 BELUM DISETUJUI OWNER)*
 
-## 1. Tujuan Pekerjaan
-Menuliskan tepat **15 file dokumentasi resmi** proyek SnapBox (`README.md` + 14 file di dalam `docs/`) sesuai paket handoff final mandiri ke repository lokal, menjalankan seluruh verifikasi pasca-penulisan, lalu memperbarui `docs/handoff/LAST_REPORT.md` dengan hasil aktual — tanpa mengubah source code, database, Docker, maupun konfigurasi aplikasi.
+## 1. Kondisi Saat Ini
+- **Branch / HEAD:** `phase-02/stabilization-core-fixes` @ `f7ef6c7` (`chore(phase-02): checkpoint batch 2-3 security hardening and core fixes`, 21 file Batch 2–3).
+- **QC PASS:** Batch 1 (`SB-P2-001`, `SB-P2-002`), Batch 2 (`SB-P2-003`–`005`), Batch 3 (`SB-P2-006`–`010`), Batch 4A (`SB-P2-011`, `SB-P2-012`), Batch 4A.1 (`tests/e2e_phase2.mjs` `12/12 PASS` + Cleanup PASS, exit `0`).
+- **Cek Manual UI oleh Owner:** `BELUM DILAKUKAN` (perubahan UI frontend FASE 02 berstatus `STATIC VERIFIED / build OK`; `TC-07` di `PHASE_02.md` tetap `[ ]`).
+- **Belum Di-commit (Menunggu Batch 4C setelah Gate Approval Owner):** `tests/e2e_phase2.mjs` dan 5 dokumen penutupan FASE 02 (`PHASE_02.md`, `PROJECT_STATE.md`, `CHANGELOG.md`, `LAST_REPORT.md`, `CURRENT_TASK.md`).
 
-## 2. Konteks & Kondisi Saat Ini
-- `SB-P1-001` telah selesai (`VERIFIED`) dan menghasilkan `docs/audit/RAW_INSPECTION_DUMP.md`.
-- Status Git aktual: tracked files bersih (`git diff` dan `git diff --cached` kosong), terdapat 1 file audit untracked (`docs/audit/RAW_INSPECTION_DUMP.md`), dan `.env` berstatus ignored sesuai `.gitignore`.
-- Owner telah menyetujui eksekusi **`SB-P1-002` saja** (`APPROVED FOR EXECUTION — DOCUMENTATION ONLY`).
-- Owner **BELUM memberikan persetujuan** untuk memulai FASE 02.
+## 2. Item Resmi Ditunda
+- **FASE 03:** Autentikasi Supabase Studio (`DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD`), `BUG-10` (dekorasi `vintage_film` & performa slider DIP), Guest / Quick Booth Mode (`FR-11`), dan hardening webhook n8n.
+- **FASE 04:** `SEC-03` (rotasi penuh secret sensitif produksi pada `.env`).
 
-## 3. Daftar Lengkap 15 File Resmi yang Harus Ditulis
-1. `README.md`
-2. `docs/BLUEPRINT.md`
-3. `docs/PRD.md`
-4. `docs/RULES.md`
-5. `docs/PROJECT_STATE.md`
-6. `docs/ROADMAP.md`
-7. `docs/CHANGELOG.md`
-8. `docs/MASTER_PROMPT_ANTIGRAVITY.md`
-9. `docs/DEPLOYMENT_PLAN.md`
-10. `docs/audit/PROJECT_AUDIT_REPORT.md`
-11. `docs/phases/PHASE_TEMPLATE.md`
-12. `docs/phases/PHASE_01.md`
-13. `docs/phases/PHASE_02.md` *(status tetap `PROPOSED — BELUM DISETUJUI OWNER`)*
-14. `docs/handoff/CURRENT_TASK.md`
-15. `docs/handoff/LAST_REPORT.md` *(diperbarui dengan bukti verifikasi aktual setelah penulisan `SB-P1-002` selesai)*
-
-*`docs/audit/RAW_INSPECTION_DUMP.md` wajib dipertahankan utuh dan tidak dihitung sebagai salah satu dari 15 file baru.*
-
-## 4. Batasan Perubahan (STRICT — WAJIB DIPATUHI)
-- HANYA menulis tepat 15 file dokumentasi di atas dan membuat direktori dokumentasi yang diperlukan.
-- PERTAHANKAN `docs/audit/RAW_INSPECTION_DUMP.md` tetap utuh.
-- DILARANG mengubah file di `frontend/`, `backend/`, `supabase/`, `Dockerfile`, `docker-compose.yml`, `.env`, `.env.example`, atau `.gitignore`.
-- DILARANG menginstal dependency (`npm install`, dll.).
-- DILARANG menjalankan migrasi database, perintah Docker, penghapusan/perubahan volume, atau `git commit` otomatis.
-- **DILARANG KERAS memulai FASE 02.**
-- DILARANG menuliskan atau menampilkan nilai secret sensitif (`POSTGRES_PASSWORD`, `JWT_SECRET`, `SERVICE_ROLE_KEY`, `DASHBOARD_PASSWORD`) maupun token JWT mentah.
-
-## 5. Acceptance Criteria & Verifikasi Pasca-Penulisan
-1. **Kelengkapan File:** Tepat 15 file dokumentasi resmi + 1 `docs/audit/RAW_INSPECTION_DUMP.md` tersedia, non-kosong, dengan laporan path, ukuran byte, dan jumlah baris masing-masing.
-2. **Git Isolation:** Output `git status --short --branch --untracked-files=all`, `git diff --stat`, dan `git diff --cached --stat` membuktikan perubahan hanya berada pada `README.md` dan `docs/` (0 modifikasi pada file tracked aplikasi/konfigurasi).
-3. **Zero Secret Leak:** Scan otomatis terhadap 15 file resmi mengonfirmasi 0 kemunculan nilai secret sensitif `.env` maupun token JWT mentah.
-4. **Content Consistency:**
-   - Automated Test Suite berstatus `NOT IMPLEMENTED` (bukan `FAILED`).
-   - `ANON_KEY` diklasifikasikan sebagai public client key / isu portabilitas (bukan kebocoran credential kritis).
-   - `SEC-03` konsisten sebagai `P0 — PRODUCTION READINESS BLOCKER` target FASE 04.
-   - Status Git akurat (tracked files bersih + 1 file audit untracked + `.env` ignored).
-   - `SB-P1-002` berstatus `PENDING` (`APPROVED FOR EXECUTION — DOCUMENTATION ONLY`) di `PHASE_01.md` dan `CURRENT_TASK.md`.
-   - `PHASE_02.md` berstatus `PROPOSED — BELUM DISETUJUI OWNER`.
-   - Backup konsisten, migrasi eksplisit, audit privilege bersyarat, acceptance test RLS `public.strips` (`200 []` / `401` / `403`) & RPC `set_user_role()`, serta temuan + mitigasi local Docker port binding (`SB-P2-010`) terdokumentasi konsisten.
-   - 0 persentase readiness berbobot buatan, 0 placeholder, dan 0 rujukan ke riwayat percakapan Gemini sebelumnya.
-5. Perbarui `docs/handoff/LAST_REPORT.md` dengan bukti aktual lengkap, lalu **BERHENTI** menunggu review Gemini dan persetujuan Owner.
+## 3. Langkah Berikutnya
+1. QC Mandor (Gemini) & cek manual UI oleh Owner.
+2. Setelah disetujui Owner, eksekusi **Batch 4C** (terpisah): `git add tests/e2e_phase2.mjs` + 5 file dokumen penutupan FASE 02, buat 1 commit lokal (tanpa `git push`).
+3. **FASE 03 belum disetujui** dan tidak boleh dimulai sebelum ada persetujuan eksplisit Owner.

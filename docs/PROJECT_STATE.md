@@ -1,81 +1,84 @@
 # SnapBox — Current Project State
 
 > **Status Dokumen:** Active (Single Source of Truth — Kondisi Terkini)  
-> **Tanggal Audit:** 2026-11-23 (FASE 01 — Final Freeze)  
-> **Fase Aktif:** FASE 01 — Project Audit & Documentation (VERIFIED — Menunggu Persetujuan Final Git Commit; FASE 02 BELUM DISETUJUI)  
-> **Status Git & Working Tree:** Branch `master` @ `994b32b`. Tracked files aplikasi bersih (`git diff` dan `git diff --cached` kosong); 15 dokumen resmi + `docs/audit/RAW_INSPECTION_DUMP.md` disiapkan untuk checkpoint Git dokumentasi FASE 01; file `.env` berstatus ignored sesuai `.gitignore` dan tidak boleh dimasukkan ke Git; `SnapBox_SB-P1-002_Handoff.zip` telah dipindahkan ke backup di luar repo.  
+> **Tanggal Update:** 2026-11-24 (FASE 02 — Batch 4B Closure Documentation)  
+> **Fase Aktif:** FASE 02 — Local Stabilization, Security Hardening & Core Fixes (`COMPLETED` pada API/DB/Docker; menunggu cek manual UI Owner & Gate Approval; **FASE 03 BELUM DISETUJUI**)  
+> **Status Git & Working Tree:** Branch `phase-02/stabilization-core-fixes` @ `f7ef6c7` (`chore(phase-02): checkpoint batch 2-3 security hardening and core fixes`, 21 file). Belum di-commit (Batch 4A/4A.1/4B): `tests/e2e_phase2.mjs` (`??`) dan 5 file dokumen penutupan FASE 02 (`M`). File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
 
 ## 1. Ringkasan Progres Berbasis Bukti (16 Kriteria — Tanpa Skor Bobot Buatan)
 
-Dari **16 kriteria utama proyek** yang dievaluasi pada FASE 01 (audit *read-only*):
+Dari **16 kriteria utama proyek** pasca-verifikasi FASE 02 (Batch 1–4A.1):
 
 | Kategori Status | Jumlah Kriteria | Keterangan Objektif |
 | :--- | :---: | :--- |
-| **`VERIFIED` (Berhasil Diuji pada Runtime)** | **1 / 16** | Dokumentasi resmi 15 file pada FASE 01; 0/15 untuk kriteria aplikasi/runtime karena FASE 01 bersifat read-only |
-| **`STATIC VERIFIED` (Kode/Konfig Ada, Belum Diuji Runtime)** | **12 / 16** | Implementasi kode/konfigurasi lengkap atau substansial telah diperiksa langsung |
-| **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **1 / 16** | Integrasi n8n (backend sender `STATIC VERIFIED`, definisi workflow aktual di volume `n8n_data` belum diperiksa) |
-| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **2 / 16** | Automated Test Suite; Guest/Quick Booth Mode & Public Deployment HTTPS |
-| **`IN PROGRESS` (Non-Kode)** | **0 / 16** | Tidak ada |
-| **`FAILED` (Pengujian Dijalankan & Gagal)** | **0 / 16** | Belum ada pengujian yang dijalankan dan gagal |
-| **`BLOCKED`** | **0 / 16** | Tidak ada blocker teknis aktif untuk eksekusi `SB-P1-002` |
-
-*Catatan: Klaim lama mengenai progres 70% dan 21 test lulus tetap berstatus **`UNVERIFIED`** selama tidak ada bukti pengujian aktual yang mendukung.*
+| **`VERIFIED` (Berhasil Diuji pada Runtime)** | **6 / 16** | Backend Storage & Photos API (`T05`–`T11`), Auth/RBAC (`T02`–`T06`, `T10`), DB Schema `01`–`07` (katalog Batch 2 + `T02`, `T05`, `T06`), Local Docker 9 Services + Port Loopback (`T01`, Langkah 5 Batch 4A), Automated Test Suite `tests/e2e_phase2.mjs` (`12/12 PASS` + Cleanup PASS), Dokumentasi Resmi (`docs/`). |
+| **`STATIC VERIFIED` (Kode/Build OK, UI Manual Belum Diuji)** | **8 / 16** | UI/UX Design System, Kamera, Capture 4 Foto, DIP Editor, Strip Composer, Final Preview/Download/Save, Gallery Pribadi, Admin Dashboard UI *(Frontend `vite build` sukses 0 error; Admin Backend API `VERIFIED` via `T10`; interaksi klik UI menunggu cek manual Owner)*. |
+| **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **1 / 16** | Integrasi n8n: workflow `YeU6pVdlo1ClITqp` (`My workflow`, webhook `snapbox-photo-saved` `POST`, `authentication: null`) aktif & `Started` secara **read-only** (runtime + backup), namun pengiriman webhook aktual dari backend tidak diuji & hardening ditunda ke FASE 03. |
+| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **1 / 16** | Guest / Quick Booth Mode (`FR-11`) & Public Deployment HTTPS (Link RJ23C) — dijadwalkan di FASE 03–05. |
+| **`IN PROGRESS` (Non-Kode)** | **0 / 16** | Tidak ada. |
+| **`FAILED` (Pengujian Dijalankan & Gagal)** | **0 / 16** | Tidak ada. |
+| **`BLOCKED`** | **0 / 16** | Tidak ada blocker teknis aktif. |
 
 ## 2. Status Detail Per Fitur & Komponen (16 Kriteria)
 
 | # | Fitur / Komponen | Dibuat? | Terintegrasi? | Diuji Runtime? | Terbukti Berjalan? | Status Klasifikasi |
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | UI/UX Design System (`theme.css`, `Icon.jsx`, `Navbar`, `ProfileMenu`) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 2 | Akses Kamera (`CameraPreview.jsx`) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 3 | Capture 4 Foto + Countdown + Review | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 4 | DIP Editor (6 Algoritma Piksel Client-Side) | Ya | Parsial* | Belum | Belum | `STATIC VERIFIED` |
-| 5 | Photo Strip Composer (3 Template) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 6 | Final Strip Preview, Download & Save | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 7 | Backend Storage (`/app/uploads` + DB) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 8 | Gallery Pribadi (`GalleryPage.jsx`) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 9 | Auth & RBAC (GoTrue + JWT + RLS) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 10 | Admin Dashboard & Admin API | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 11 | Database Schema & SQL Init (`01`–`06`) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 12 | Local Docker & Docker Compose (Baseline Akademik — 9 Service) | Ya | Ya | Belum | Belum | `STATIC VERIFIED` |
-| 13 | Integrasi n8n (Backend Sender + Workflow Aktual) | Parsial | Parsial | Belum | Belum | `UNVERIFIED` |
-| 14 | Automated Test Suite | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
-| 15 | Guest / Quick Booth Mode & Public Deployment HTTPS (Link RJ23C) | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
-| 16 | Dokumentasi Resmi (`docs/` + `README.md`) | Ya | Ya (Tersimpan di Repo) | Verifikasi QC & Checksum | Ya (Docs) | `VERIFIED` |
+| 1 | UI/UX Design System (`theme.css`, `Icon.jsx`, `Navbar`, `ProfileMenu`) | Ya | Ya | Build OK (UI manual belum) | Belum (UI) | `STATIC VERIFIED` |
+| 2 | Akses Kamera (`CameraPreview.jsx`) | Ya | Ya | Build OK (UI manual belum) | Belum (UI) | `STATIC VERIFIED` |
+| 3 | Capture 4 Foto + Countdown + Review (`PhotoboothPage.jsx`) | Ya | Ya | Build OK (UI manual belum) | Belum (UI) | `STATIC VERIFIED` |
+| 4 | DIP Editor (6 Algoritma Piksel Client-Side) | Ya | Parsial* | Build OK (UI manual belum) | Belum (UI) | `STATIC VERIFIED` |
+| 5 | Photo Strip Composer (3 Template) | Ya | Ya | Build OK (UI manual belum) | Belum (UI) | `STATIC VERIFIED` |
+| 6 | Final Strip Preview, Download & Save | Ya | Ya | Build OK (API `T05`–`T11` Ya) | Parsial (UI belum) | `STATIC VERIFIED` |
+| 7 | Backend Storage (`/app/uploads` + DB) | Ya | Ya | Ya (`T05`, `T07`–`T09`, `T11`) | Ya | `VERIFIED` |
+| 8 | Gallery Pribadi (`GalleryPage.jsx`) | Ya | Ya | Build OK (API `T05`, `T09` Ya) | Parsial (UI belum) | `STATIC VERIFIED` |
+| 9 | Auth & RBAC (GoTrue + JWT + RLS + `07_security_hardening.sql`) | Ya | Ya | Ya (`T02`–`T06`, `T10`) | Ya | `VERIFIED` |
+| 10 | Admin Dashboard UI & Admin API | Ya | Ya | Backend `T10` Ya; UI belum | Parsial (UI belum) | `STATIC VERIFIED` |
+| 11 | Database Schema & SQL Init (`01`–`07`) | Ya | Ya | Ya (Batch 2 + `T02`, `T05`, `T06`) | Ya | `VERIFIED` |
+| 12 | Local Docker & Docker Compose (9 Service, Loopback `127.0.0.1`) | Ya | Ya | Ya (Batch 4A Langkah 3 & 5, `T01`) | Ya | `VERIFIED` |
+| 13 | Integrasi n8n (Backend Sender + Workflow `YeU6pVdlo1ClITqp`) | Parsial | Parsial | Read-only (runtime + backup) | Parsial | `UNVERIFIED` |
+| 14 | Automated Test Suite (`tests/e2e_phase2.mjs`) | Ya | Ya | Ya (`12/12 PASS` + Cleanup PASS) | Ya (belum commit) | `VERIFIED` |
+| 15 | Guest / Quick Booth Mode (`FR-11`) & Public Deployment HTTPS | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
+| 16 | Dokumentasi Resmi (`docs/` + `README.md`) | Ya | Ya | Verifikasi QC Batch 4B | Ya (Docs) | `VERIFIED` |
 
 *\*Catatan #4: DIP bekerja client-side di frontend, namun tabel `public.filters` di DB dan kolom `filter_name`/`filter_params` belum terintegrasi.*
 
-## 3. Keputusan Produk Owner (Final)
+### Baseline Data & Penyimpanan Terverifikasi (Pasca-Cleanup Batch 4A.1)
+- `public.filters`: `12` | `public.photos`: `177` | `public.profiles`: `52` | `public.sessions`: `21` | `public.strips`: `21` | `public.user_roles`: `52`
+- `/app/uploads`: `177` file (`leftover_e2e_users = 0`)
+- Backup eksternal aman di `..\SnapBox-backups\phase02_batch1_20261124_012140` (`SHA256SUMS.txt` & `PRAGMA integrity_check = ok`).
 
-- **Guest / Quick Booth Mode (Option 1):** Pengunjung tanpa akun dapat langsung membuka photobooth, mengambil 4 foto, mengedit dengan 6 algoritma DIP, menyusun photo strip, melihat preview, dan mengunduh PNG langsung. Login hanya diperlukan untuk menyimpan sesi ke Galeri Pribadi. **Dijadwalkan pada FASE 03** (bukan FASE 02).
-- **Baseline Akademik Lokal:** Local Docker Deployment di laptop Owner (RAM 16 GB) dipertahankan penuh sebagai baseline akademik; public deployment adalah target terpisah.
-- **Ruang Lingkup FASE 02:** 100% lokal dan gratis (tidak menyentuh public deployment maupun layanan berbayar).
+## 3. Keputusan Produk Owner (Final)
+- **Guest / Quick Booth Mode (Option 1 / `FR-11`):** Dijadwalkan pada **FASE 03**.
+- **Baseline Akademik Lokal:** Local Docker Deployment (RAM 16 GB) dipertahankan penuh sebagai baseline akademik.
+- **Ruang Lingkup FASE 02:** 100% lokal dan gratis; tidak ada aktivitas public deployment atau layanan berbayar.
+- **Hasil Cek Manual UI oleh Owner (Batch 4B):** `BELUM DILAKUKAN` (perubahan frontend FASE 02 berstatus `STATIC VERIFIED / build OK` sampai cek manual UI selesai).
 
 ## 4. Daftar Temuan Bug, Keamanan, Konfigurasi & Jaringan Lokal
 
-### P0 — Critical (Ruang Lingkup Penanganan FASE 02 — Lokal)
-1. **`SEC-01` [Risiko Audit Statis — Belum Dibuktikan Runtime] Privilege RPC `public.set_user_role` & Audit Privilege Fungsi:** `supabase/volumes/db/init/05_profiles.sql:172-196` mendefinisikan `public.set_user_role(TEXT, public.app_role)` sebagai `SECURITY DEFINER` tanpa pembatasan `EXECUTE` terhadap `PUBLIC`/`anon`/`authenticated`. Penanganan pada FASE 02 (`SB-P2-003`) bersifat bersyarat setelah audit katalog privilege dan pemanggil aktual (`set_user_role()`, `get_user_role()`, `custom_access_token_hook()`, `handle_new_user()`, `sync_profile_role()`) agar jalur sah backend, GoTrue, trigger, dan RLS tidak rusak.
-2. **`SEC-02` [Risiko Audit Statis — Belum Dibuktikan Runtime] Kebijakan RLS `strips_select_public`:** `supabase/volumes/db/init/02_rls.sql:132-135` menetapkan `USING (TRUE)` pada `public.strips`, sehingga secara konfigurasi statis membuka bacaan metadata strip untuk publik/anon. Penanganan di FASE 02 (`SB-P2-003`).
-3. **`SEC-04` [Risiko Audit Statis] Token JWT Admin di URL Query:** `AdminDashboard.jsx:536,566` menaruh `?token=${token}` di `<a href>` yang diterima oleh `backend/src/middleware/auth.js:60-62`. Penanganan di FASE 02 (`SB-P2-004`, `SB-P2-005`).
-4. **`CFG-01` [Konfigurasi & Portabilitas Deployment — Bukan Kebocoran Credential Kritis] Hardcoded URL & Public `ANON_KEY`:** `frontend/src/services/auth.js:6-8` men-hardcode `SUPABASE_AUTH_URL`, `BACKEND_API_URL`, dan public `ANON_KEY` (`ANON_KEY` dirancang untuk browser, bukan credential leak kritis, namun hardcode menghambat portabilitas env); `GalleryPage.jsx:6` & `AdminDashboard.jsx:12` men-hardcode `localhost:3001`; `backend/src/server.js:25-33` men-hardcode CORS `localhost`. Penanganan di FASE 02 (`SB-P2-004`, `SB-P2-005`).
+### P0 — Critical (Lokal FASE 02)
+1. **`SEC-01` — `VERIFIED` (Closed di FASE 02):** `07_security_hardening.sql` membatasi `EXECUTE` pada `set_user_role`, `handle_new_user`, `sync_profile_role`, `custom_access_token_hook`, dan `get_user_role()` + privilege tabel/sequence `public`. Terbukti di katalog pasca-migrasi (Batch 2) dan `T06` (`anonRpc=401`, `userRpc=403`, `dbRole=user`).
+2. **`SEC-02` — `VERIFIED` (Closed di FASE 02):** Policy `strips_select_public` diganti menjadi `strips_select_owner_or_admin`. Terbukti di `T05` (`anonStrips=200 []`, `userBStrips=200 []`, `userBSession=403`).
+3. **`SEC-04` — `VERIFIED` (Backend Closed) / `STATIC VERIFIED / build OK` (Frontend):** `req.query.token` dihapus dari `auth.js` (`T04` `?token=`=`401`). Link `?token=` di `AdminDashboard.jsx` diganti ke `downloadAuthenticatedFile` (`vite build` OK; klik unduh UI menunggu cek manual Owner).
+4. **`CFG-01` — `VERIFIED` (Backend CORS) / `STATIC VERIFIED / build OK` (Frontend `VITE_*`):** `CORS_ORIGINS` berbasis env var + security headers terbukti di `T12` (`evilACAO=null`, `nosniff`, `DENY`). `frontend/src/` bebas hardcode `localhost` & `ANON_KEY` (`git grep` = 0, `vite build` OK).
 
-### P0 — Production Readiness Blocker (Ruang Lingkup Penanganan FASE 04 — Sebelum Publikasi)
-5. **`SEC-03` [P0 — PRODUCTION READINESS BLOCKER — Target FASE 04] Secret Sensitif Default Dev pada `.env` Lokal:** `POSTGRES_PASSWORD`, `JWT_SECRET`, `SERVICE_ROLE_KEY`, dan `DASHBOARD_PASSWORD` pada `.env` lokal identik dengan `.env.example`. Penanganan penuh dilakukan pada **FASE 04** sebelum public deployment melalui rotasi seluruh secret produksi (rotasi secret lokal terpisah bersifat opsional atas persetujuan Owner). Sementara itu, paparan jaringan lokal akibat port Docker ditangani pada FASE 02 (`SEC-06` / `SB-P2-010`).
+### P0 — Production Readiness Blocker (Target FASE 04)
+5. **`SEC-03` — `DITUNDA ke FASE 04`:** Rotasi penuh secret sensitif produksi pada `.env` (`POSTGRES_PASSWORD`, `JWT_SECRET`, `SERVICE_ROLE_KEY`, `DASHBOARD_PASSWORD`) sebelum public deployment.
 
-### P1 — Important (Core Bugs, Security & Local Docker Hygiene — Ruang Lingkup FASE 02)
-6. **`SEC-05` Hardening JWT Middleware:** `backend/src/middleware/auth.js:25-34` belum memakai `crypto.timingSafeEqual` dan belum memvalidasi `header.alg === 'HS256'`.
-7. **`SEC-06` [Risiko Audit Statis — Local Network Exposure] Published Docker Ports Tanpa Loopback Binding (`127.0.0.1`):** `docker-compose.yml` mempublikasikan 6 layanan tanpa prefix host IP (`db:5432`, `kong:8000 & 8443`, `studio:3000`, `backend:3001`, `frontend:5173`, `n8n:5678`), sehingga secara default dapat mengikat seluruh interface host (`0.0.0.0`) dan memaparkan DB, Studio tanpa auth, n8n, serta API ke jaringan lokal (LAN/Wi-Fi). Status *localhost-only* belum terverifikasi. Mitigasi masuk ke **`SB-P2-010` — Local Docker Hygiene**.
-8. **`BUG-01` Rollback Tidak Atomik:** `backend/src/routes/photos.js:232-235` menghapus file saat error, tetapi belum menghapus baris `sessions`/`photos`/`strips` yang sudah ter-insert di DB.
-9. **`BUG-02` Inflasi `download_count`:** `backend/src/routes/photos.js:493-496` menaikkan `download_count` saat preview inline di Gallery (bukan hanya saat `download=1`).
-10. **`BUG-03` Validasi UUID pada `:id`:** `admin.js:59,203-205` dan `photos.js:318,401,459,524` belum memvalidasi format UUID sebelum query PostgREST.
-11. **`BUG-04` Self-Demotion Admin di Backend:** `PATCH /api/admin/users/:id/role` belum memblokir `id === req.user.id` di sisi server.
-12. **`BUG-05` Bug UI & Data Admin Dashboard:** Mapping nama template salah (`classic_white`/`neon_party`/`pastel_dream` vs aktual `classic_vertical`/`modern_grid`/`vintage_film`), bacaan `strip.file_size_bytes` tidak ada di skema DB, dan strip tersimpan ganda di `public.photos`.
-13. **`BUG-06` `ProtectedRoute.jsx`:** Memanggil `navigate('/login')` saat render body (harus di `useEffect`) dan masih memakai inline style tema ungu lama.
-14. **`INT-01` Workflow n8n `UNVERIFIED`:** Tidak ada ekspor JSON di repo (bukan berarti hilang; kemungkinan ada di volume `n8n_data` yang belum diinspeksi); webhook belum memiliki shared secret header. *(Inspeksi read-only di FASE 02; ekspor & hardening di FASE 03).*
-15. **`TST-01` Automated Test Suite (`NOT IMPLEMENTED`):** Belum ada script test aktif di workspace.
+### P1 — Important (Core Bugs, Security & Local Docker Hygiene)
+6. **`SEC-05` — `VERIFIED` (Closed di FASE 02):** `verifySupabaseJWT` memvalidasi `header.alg === 'HS256'`, `crypto.timingSafeEqual`, `exp`/`nbf`. Terbukti di `T04` Batch 4A.1 (kontrol `HS256=200`, `HS512` valid sig=`401`, `none` valid sig=`401`, `none` empty sig=`401`).
+7. **`SEC-06` — `VERIFIED` (Closed di FASE 02):** 6 published port terikat eksklusif ke `127.0.0.1` (`com.docker.backend`), `8443` dihapus. Terbukti di Langkah 5 Batch 4A (`docker port` + `Get-NetTCPConnection`).
+8. **`BUG-01` — `VERIFIED` (Closed di FASE 02):** Magic bytes guard (`storage.js`) + atomic rollback DB & disk (`photos.js`). Terbukti di `T08` Batch 4A.1 (partial write `[valid PNG, invalid magic]` → `400 INVALID_IMAGE_DATA`, semua delta = `0`).
+9. **`BUG-02` — `VERIFIED` (Closed di FASE 02):** `download_count` hanya naik jika `download=1`/`true`. Terbukti di `T09` (`afterPreview=0`, `afterDownload=1`).
+10. **`BUG-03` — `VERIFIED` (Closed di FASE 02):** Validasi UUID `:id` (`validators.js`) pada `admin.js` dan `photos.js`. Terbukti di `T07` & `T10` (`400 INVALID_UUID`).
+11. **`BUG-04` — `VERIFIED` (Closed di FASE 02):** Self-demotion admin diblokir di `admin.js`. Terbukti di `T10` (`400 SELF_ROLE_CHANGE_FORBIDDEN`).
+12. **`BUG-05` / `BUG-05b` — `VERIFIED` (Backend) / `STATIC VERIFIED / build OK` (UI):** `total_photos` mengecualikan `photo_type='strip'` (`157===157`), `strip.file_size_bytes > 0`, `stripInPhotos=0` terbukti di `T10`. Mapping label template & modal UI `AdminDashboard.jsx` menunggu cek manual Owner.
+13. **`BUG-06` — `STATIC VERIFIED / build OK`:** `ProtectedRoute.jsx` memindahkan `navigate('/login')` ke `useEffect` + token `theme.css` (`vite build` OK; menunggu cek manual UI Owner).
+14. **`INT-01` — `Workflow Aktif & Started (Read-Only, Runtime + Backup)`:** Workflow `YeU6pVdlo1ClITqp` (`My workflow`, webhook `snapbox-photo-saved` `POST`, `authentication: null`) terverifikasi read-only. Pengiriman webhook dari backend tidak diuji; hardening webhook **DITUNDA ke FASE 03**.
+15. **`TST-01` — `VERIFIED` (Belum Di-commit):** `tests/e2e_phase2.mjs` lulus `12/12 PASS` + Cleanup PASS (`0` leftover users). Menunggu Batch 4C untuk di-commit.
 
-### P2 — Polish & Hygiene (Target FASE 02/03)
-16. **`BUG-07` CSS Token `--r-img` Tidak Terdefinisi** di `theme.css`.
-17. **`BUG-08` Timer Cleanup & Null Frame di `PhotoboothPage.jsx`:** `timerRef` mencampur `setInterval`/`setTimeout`; belum ada guard `captureFrame() === null`.
-18. **`BUG-09` Penanganan `401` & Refresh Token di `AuthContext.jsx`:** `initAuth` masih fallback ke `localStorage` saat `fetchMyProfile` gagal.
-19. **`BUG-10` Dekorasi `vintage_film` & Performa Slider DIP** di `PhotoStripComposer.jsx` dan `PhotoEditor.jsx`.
-20. **`INF-01` Docker Local Hygiene Lainnya:** Belum ada `package-lock.json`, `studio` belum menggunakan `DASHBOARD_USERNAME`/`PASSWORD`, `kong` belum menunggu `auth: service_healthy`.
+### P2 — Polish & Hygiene
+16. **`BUG-07` — `STATIC VERIFIED / build OK`:** `--r-img: 12px` didefinisikan di `theme.css` (`vite build` OK; menunggu cek manual UI Owner).
+17. **`BUG-08` — `STATIC VERIFIED / build OK`:** `PhotoboothPage.jsx` memisahkan ref interval/timeout + guard `captureFrame()` null (`vite build` OK; menunggu cek manual UI Owner).
+18. **`BUG-09` — `STATIC VERIFIED / build OK`:** `AuthContext.jsx` + `services/auth.js` memanggil `clearSession()` saat backend mengembalikan `401` (`vite build` OK; menunggu cek manual UI Owner).
+19. **`BUG-10` — `DITUNDA ke FASE 03`:** Dekorasi `vintage_film` & performa slider DIP (`PhotoStripComposer.jsx`, `PhotoEditor.jsx`).
+20. **`INF-01` — `VERIFIED` (Kong `depends_on` & Lockfiles) / `DITUNDA ke FASE 03` (Studio Auth):** `kong` menunggu `auth: service_healthy` + `backend/package-lock.json` & `frontend/package-lock.json` dibuat dan lolos `docker compose up --build -d` (Batch 4A Langkah 3). Autentikasi Supabase Studio (`DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD`) **DITUNDA ke FASE 03**.
