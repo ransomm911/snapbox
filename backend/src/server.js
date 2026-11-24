@@ -14,11 +14,25 @@ require('dotenv').config();
 
 const express = require('express');
 const cors    = require('cors');
+const { getStorageDriver } = require('./services/storage');
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
 
 app.disable('x-powered-by');
+
+const rawTrustProxy = (process.env.TRUST_PROXY || '').trim();
+if (rawTrustProxy) {
+  const parsedTrustProxy =
+    rawTrustProxy === 'true'
+      ? 1
+      : rawTrustProxy === 'false'
+        ? false
+        : isNaN(Number(rawTrustProxy))
+          ? rawTrustProxy
+          : Number(rawTrustProxy);
+  app.set('trust proxy', parsedTrustProxy);
+}
 
 // ─── Security Headers ─────────────────────────────────────────────────────────
 app.use((req, res, next) => {
@@ -111,13 +125,14 @@ app.use((req, _res, next) => {
  */
 app.get('/health', (req, res) => {
   res.json({
-    status      : 'ok',
-    service     : 'snapbox-backend',
-    version     : '1.0.0',
-    phase       : 'Phase 2 — Stabilized Local Runtime',
-    timestamp   : new Date().toISOString(),
-    environment : process.env.NODE_ENV || 'development',
-    uptime_sec  : Math.floor(process.uptime()),
+    status        : 'ok',
+    service       : 'snapbox-backend',
+    version       : '1.0.0',
+    phase         : 'Phase 2 — Stabilized Local Runtime',
+    storage_driver: getStorageDriver(),
+    timestamp     : new Date().toISOString(),
+    environment   : process.env.NODE_ENV || 'development',
+    uptime_sec    : Math.floor(process.uptime()),
   });
 });
 

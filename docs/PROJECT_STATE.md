@@ -1,20 +1,20 @@
 # SnapBox — Current Project State
 
 > **Status Dokumen:** Active (Single Source of Truth — Kondisi Terkini)  
-> **Tanggal Update:** 2026-11-24 (FASE 03.5 — Batch 3.5-05B Phase Gate Closure & Local Merge ke `master`)  
-> **Fase Aktif:** FASE 03.5 CLOSED (`QC PASS — Merged locally into master`; **FASE 04 BELUM DISETUJUI**)  
-> **Status Git & Working Tree:** Branch `phase-3.5/ui-ux-polish` (di atas `master` @ `1d80577`; checkpoint commits: `f14a8c2`, `47e3cf3`, `95461c6`, `4d8e9d2`, `2f53661`, `8182c1f`, dan commit penutupan Batch 3.5-05B) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
+> **Tanggal Update:** 2026-11-25 (FASE 04 — Batch 4-05 Phase Gate Closure & Local Merge ke `master`)  
+> **Fase Aktif:** FASE 04 CLOSED (`QC PASS — Merged locally into master`; **FASE 05 Public HTTPS Deployment BELUM DISETUJUI**)  
+> **Status Git & Working Tree:** Branch `phase-4/sec03-deploy-prep` (di atas `master` @ `c55e51a`; commits: `ae4820e` Batch 4-01, `f7e745c` Batch 4-02, `8bae2df` Batch 4-03, `60e71f6` Batch 4-04B, dan commit penutupan Batch 4-05) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
 
 ## 1. Ringkasan Progres Berbasis Bukti (17 Kriteria — Tanpa Skor Bobot Buatan)
 
-Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit antara `FR-11` Guest Mode yang telah `VERIFIED` dan Public HTTPS Deployment + `SEC-03` yang tetap ditunda ke FASE 04–05):
+Dari **17 kriteria utama proyek** pasca-verifikasi FASE 04 (`SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, dan SPA deploy configs telah `VERIFIED`; Public HTTPS Deployment tetap menunggu **FASE 05**):
 
 | Kategori Status | Jumlah Kriteria | Keterangan Objektif |
 | :--- | :---: | :--- |
-| **`VERIFIED` (Berhasil Diuji pada Runtime / Automated Browser QA)** | **16 / 17** | UI/UX Design System, Akses Kamera, Capture 4 Foto + Countdown + Review, DIP Editor (`BUG-10` selesai — `e2014d5`), Photo Strip Composer (`BUG-10` selesai — `e2014d5`), Final Strip Preview/Download/Save, Backend Storage & Photos API (`T05`–`T11`), Gallery Pribadi, Auth/RBAC (`T02`–`T06`, `T10` + login redirect fix `0a3009d`), Admin Dashboard UI & Admin API, DB Schema `01`–`07`, Local Docker 9 Services + Loopback `127.0.0.1` + Autentikasi Supabase Studio Basic Auth via Kong (`401`/`200`, `7c248df`), Integrasi Webhook n8n `INT-01` (`N8N_WEBHOOK_SECRET`, `401`/`200`, E2E `201`->`200`, non-blocking `201`, ekspor bersih `n8n/workflows/snapbox-photo-saved.json`, `7c248df`), Automated Test Suite (`tests/e2e_phase2.mjs` `12/12 PASS` + Automated Browser CDP FASE 03 `consoleErrors=0`), Guest / Quick Booth Mode (`FR-11` Option 1 client-side + proteksi API `401`, `0a3009d`), Dokumentasi Resmi (`docs/`). |
-| **`STATIC VERIFIED` (Kode/Build OK, Belum Runtime Penuh)** | **0 / 17** | Tidak ada (seluruh item `BUG-10` pada #4 & #5 telah naik ke `VERIFIED` pada Batch 03-02 & 03-05). |
-| **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **0 / 17** | Tidak ada (`INT-01` n8n telah terverifikasi penuh end-to-end dan non-blocking pada Batch 03-04 & 03-05). |
-| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **1 / 17** | Public Deployment HTTPS (Link RJ23C) & Rotasi Penuh Secret Produksi (`SEC-03`) — tetap ditunda ke **FASE 04–05**. |
+| **`VERIFIED` (Berhasil Diuji pada Runtime / Automated Browser QA)** | **16 / 17** | UI/UX Design System, Akses Kamera, Capture 4 Foto + Countdown + Review, DIP Editor (`BUG-10` selesai — `e2014d5`), Photo Strip Composer (`BUG-10` selesai — `e2014d5`), Final Strip Preview/Download/Save, Backend Dual-Mode Storage Adapter (`local` default `/app/uploads` + `supabase` mock `6/6 PASS`, `60e71f6`) & Photos API (`T05`–`T11`), Gallery Pribadi, Auth/RBAC (`T02`–`T06`, `T10` + login redirect fix `0a3009d`), Admin Dashboard UI & Admin API, DB Schema `01`–`07`, Local Docker 9 Services + Loopback `127.0.0.1` + Studio Basic Auth (`401`/`200`, `7c248df`) + `SEC-03` rotasi penuh secret lokal (`8bae2df`), Integrasi Webhook n8n `INT-01` (`7c248df`), Automated Test Suite (`tests/e2e_phase2.mjs` `12/12 PASS` + Browser Smoke QA `CONSOLE_ERRORS=0`), Guest / Quick Booth Mode (`FR-11` Option 1, `0a3009d`), SPA Deploy Configs (`vercel.json`, `_redirects`, `60e71f6`), Dokumentasi Resmi (`docs/`). |
+| **`STATIC VERIFIED` (Kode/Build OK, Belum Runtime Penuh)** | **0 / 17** | Tidak ada. |
+| **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **0 / 17** | Tidak ada. |
+| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **1 / 17** | Public Deployment HTTPS live & verifikasi E2E eksternal (kriteria #16 — dijadwalkan untuk **FASE 05**; catatan: `SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, dan SPA deploy configs sudah `VERIFIED` di **FASE 04**). |
 | **`FAILED` (Pengujian Dijalankan & Gagal)** | **0 / 17** | Tidak ada. |
 | **`BLOCKED`** | **0 / 17** | Tidak ada blocker teknis aktif. |
 
@@ -37,15 +37,15 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit 
 | 13 | Integrasi Webhook n8n (`INT-01` / `FR-10` — `N8N_WEBHOOK_SECRET` + `n8n/workflows/snapbox-photo-saved.json`) | Ya | Ya | Ya (`401` tanpa/salah secret, `200` valid, E2E `201`->`200`, non-blocking `201` saat stop — `7c248df`) | Ya | `VERIFIED` |
 | 14 | Automated Test Suite (`tests/e2e_phase2.mjs` + Automated Browser CDP FASE 03) | Ya | Ya | Ya (`12/12 PASS` + Cleanup PASS + Smoke CDP `consoleErrors=0`) | Ya | `VERIFIED` |
 | 15 | Guest / Quick Booth Mode (`FR-11` — Option 1 Client-Side + Isolasi API `401`) | Ya | Ya | Ya (Automated Browser CDP fake camera `0a3009d` + Smoke Batch 03-05, `0` tulisan DB/disk) | Ya | `VERIFIED` |
-| 16 | Public Deployment HTTPS (Link RJ23C) & Rotasi Secret Produksi (`SEC-03`) | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
+| 16 | Public Deployment HTTPS live & uji E2E eksternal *(catatan: `SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, & SPA deploy configs sudah `VERIFIED` di FASE 04)* | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
 | 17 | Dokumentasi Resmi (`docs/` + `README.md`) | Ya | Ya | Ya (Verifikasi QC FASE 01–03 & Scan Redaksi `SCAN_HITS=0`) | Ya (Docs) | `VERIFIED` |
 
 *\*Catatan #4: Seluruh 6 algoritma DIP bekerja 100% client-side di frontend dan telah dioptimasi pada `BUG-10` (`e2014d5`); tabel `public.filters` di DB tetap terjaga utuh (`12` baris) sebagai katalog referensi.*
 
-### Baseline Data & Penyimpanan Terverifikasi (Snapshot Penutupan FASE 3.5)
+### Baseline Data & Penyimpanan Terverifikasi (Snapshot Penutupan FASE 04)
 - `auth.users`: `52` | `public.filters`: `12` | `public.photos`: `186` | `public.profiles`: `52` | `public.sessions`: `22` | `public.strips`: `22` | `public.user_roles`: `52`
 - `/app/uploads`: `186` file (`leftover_e2e_users = 0`, `0` file uji tersisa)
-- Backup eksternal aman tersedia di luar repo (`..\SnapBox-backups\phase02_batch1_20261124_012140` dan `..\SnapBox-backups\phase-03-batch-04`).
+- Backup eksternal aman tersedia di luar repo (`..\SnapBox-backups\phase02_batch1_20261124_012140`, `..\SnapBox-backups\phase-03-batch-04`, dan `..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`).
 
 ## 3. Keputusan Produk Owner (Final)
 - **Guest / Quick Booth Mode (Option 1 / `FR-11`):** Selesai & `VERIFIED` pada **FASE 03** (`0a3009d`).
@@ -61,8 +61,8 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit 
 3. **`SEC-04` — `VERIFIED` (Closed di FASE 02, Regresi PASS di FASE 03):** `req.query.token` dihapus (`T04` `?token=`=`401`) dan frontend memakai `Authorization: Bearer`.
 4. **`CFG-01` — `VERIFIED` (Closed di FASE 02, Regresi PASS di FASE 03):** `CORS_ORIGINS` berbasis env var + security headers (`T12` PASS) & `frontend/src/` berbasis `VITE_*`.
 
-### P0 — Production Readiness Blocker (Target FASE 04)
-5. **`SEC-03` — `NOT IMPLEMENTED / DITUNDA ke FASE 04`:** Rotasi penuh secret sensitif produksi pada `.env` (`POSTGRES_PASSWORD`, `JWT_SECRET`, `SERVICE_ROLE_KEY`, `DASHBOARD_PASSWORD`) sebelum public deployment.
+### P0 — Production Readiness Blocker (Closed Lokal di FASE 04)
+5. **`SEC-03` — `VERIFIED (Lokal — Closed di FASE 04 @ 8bae2df)`:** Seluruh 6 secret lokal di `.env` telah dirotasi (`POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `DASHBOARD_PASSWORD`, `N8N_WEBHOOK_SECRET`), `CORS_ORIGINS` diisi eksplisit, 6 role login DB + `app.settings.jwt_secret` tersinkronisasi, 4-layer auth (OLD ditolak vs NEW diterima) lulus, dan `tests/e2e_phase2.mjs` `12/12 PASS`; rotasi secret produksi terpisah dilakukan saat provisioning cloud di **FASE 05**.
 
 ### P1 — Important (Core Bugs, Security & Local Docker Hygiene)
 6. **`SEC-05` — `VERIFIED` (Closed di FASE 02, Regresi PASS di FASE 03):** Validasi `header.alg === 'HS256'`, `crypto.timingSafeEqual`, `exp`/`nbf` (`T04` PASS).

@@ -2,6 +2,22 @@
 
 Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 
+## [Unreleased — FASE 04] — 2026-11-25
+
+*(Commits lokal pada branch `phase-4/sec03-deploy-prep` di atas `master` @ `c55e51a`: `ae4820e` Batch 4-01 kickoff & sinkronisasi plan, `f7e745c` Batch 4-02 backup konsisten & restore test, `8bae2df` Batch 4-03 `SEC-03` rotasi penuh secret lokal & regresi, `60e71f6` Batch 4-04B Dual-Mode Storage Adapter & SPA configs, serta commit penutupan Batch 4-05 sebelum merge lokal `--no-ff` ke `master`.)*
+
+### Added
+- **Dokumentasi & Sinkronisasi FASE 04 (`SB-P4-001` / `ae4820e`):** Menambahkan `docs/phases/PHASE_04.md` serta menyinkronkan `docs/ROADMAP.md` dan `docs/DEPLOYMENT_PLAN.md` (mengunci arsitektur Opsi A Hybrid Managed Cloud).
+- **Backup Konsisten Pra-`SEC-03` (`SB-P4-002` / `f7e745c`):** Menyimpan backup terverifikasi (`postgres.dump`, `globals.sql`, `uploads_data.tar.gz`, `n8n_data.tar.gz`, `env.backup`, `SHA256SUMS.txt` `5/5 OK`) di `..\SnapBox-backups\phase-04-pre-sec03_20261125_024558` beserta restore test terisolasi (`52/12/186/52/22/22/52`).
+- **Dual-Mode Storage Adapter (`SB-P4-004` / `60e71f6`):** Menambahkan dukungan `STORAGE_DRIVER=supabase` (private bucket via native `fetch` Node 20 tanpa dependency baru) di `backend/src/services/storage.js`, dengan default tetap `local` (`/app/uploads`), serta `readImageFile()` pada `backend/src/routes/photos.js`.
+- **Konfigurasi SPA & Proxy Produksi (`SB-P4-004` / `60e71f6`):** Menambahkan `frontend/vercel.json` (SPA rewrite + security headers), `frontend/public/_redirects` (Netlify fallback), dukungan opsional `TRUST_PROXY`, dan field `storage_driver` pada `GET /health` di `backend/src/server.js`.
+
+### Security
+- **Rotasi Penuh Secret Lokal `SEC-03` (`SB-P4-003` / `8bae2df`):** Merotasi `POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `DASHBOARD_PASSWORD`, dan `N8N_WEBHOOK_SECRET`, mengisi `CORS_ORIGINS` eksplisit di `.env`, serta menyinkronkan 6 role login PostgreSQL dan `app.settings.jwt_secret` (4-layer auth OLD ditolak / NEW diterima `PASS`).
+
+### Verified
+- `SUPABASE_STORAGE_MOCK_TEST=PASS` (6/6 kasus), `vite build` produksi (`exit 0`, `/app/dist` dibersihkan), `GET /health` (`storage_driver="local"`), `node tests/e2e_phase2.mjs` (`12/12 PASS` + `Cleanup: PASS`), Browser Smoke QA (`CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `HTTP_401_COUNT=0`), `SCAN_HITS=0`, serta baseline DB (`52/12/186/52/22/22/52`) & `/app/uploads` (`186` file) 100% utuh.
+
 ## [Unreleased — FASE 03.5] — 2026-11-24
 
 *(Commits lokal pada branch `phase-3.5/ui-ux-polish` di atas `master` @ `1d80577`: `f14a8c2` kickoff, `47e3cf3` UI/UX & Mobile Fix, `95461c6` Visual System Analog Film Lab & Guest-First Showcase, `4d8e9d2` 2-Column Live Contact Sheet Camera, `2f53661` 12 Efek Piksel & Hold-to-Compare, `8182c1f` 9 Frame Artistik Kurasi & 2-Column Exhibition Reveal, serta commit penutupan Batch 3.5-05B sebelum merge lokal `--no-ff` ke `master`.)*
