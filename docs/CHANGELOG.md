@@ -4,7 +4,7 @@ Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 
 ## [Unreleased — FASE 02] — 2026-11-24
 
-*(Checkpoint commit lokal Batch 2–3: `f7ef6c7` pada branch `phase-02/stabilization-core-fixes`. Pekerjaan Batch 4A/4A.1/4B — `tests/e2e_phase2.mjs` dan 5 dokumen penutupan FASE 02 — belum di-commit menunggu Gate Approval Owner di Batch 4C.)*
+*(Commits lokal pada branch `phase-02/stabilization-core-fixes`: `f7ef6c7` untuk 21 file kode/migrasi Batch 2–3, `4aef832` untuk `tests/e2e_phase2.mjs` + 5 dokumen Batch 4C, serta commit lokal Batch 4D untuk finalisasi dokumentasi pasca konfirmasi `UI OK` oleh Owner.)*
 
 ### Added
 - `supabase/volumes/db/init/07_security_hardening.sql` & `supabase/volumes/db/rollback/07_security_hardening_rollback.sql` (`SB-P2-003`)
@@ -18,8 +18,8 @@ Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 - **Loopback Docker Port Binding (`SEC-06`):** Seluruh 6 published host ports di `docker-compose.yml` diikat ke `127.0.0.1` (`3000, 3001, 5173, 5432, 5678, 8000`) dan port `8443` dihapus.
 
 ### Fixed
-- **Backend (`BUG-01` s.d. `BUG-05b`):** Magic bytes guard (PNG/JPEG/WebP) & `path.sep` traversal guard di `storage.js`; atomic rollback file disk + baris `sessions` di `photos.js`; increment `download_count` hanya saat `download=1`/`true`; validasi UUID `:id` & `full_name`; blokir self-demotion admin; pemisahan strip vs photos di `admin.js` (`T03`, `T07`–`T11`).
-- **Frontend (`CFG-01`, `SEC-04`, `BUG-05` s.d. `BUG-09` — `STATIC VERIFIED / build OK`):** Migrasi `VITE_*` & `downloadAuthenticatedFile` via header `Authorization: Bearer` di `services/auth.js`, `GalleryPage.jsx`, `AdminDashboard.jsx`; perbaikan mapping template & ukuran strip di `AdminDashboard.jsx`; pemindahan `navigate('/login')` ke `useEffect` & token `theme.css` di `ProtectedRoute.jsx`; penambahan `--r-img` di `theme.css`; pemisahan timer ref & guard `captureFrame()` di `PhotoboothPage.jsx`; `clearSession()` saat `401` di `AuthContext.jsx`.
+- **Backend (`BUG-01` s.d. `BUG-05b` — `VERIFIED`):** Magic bytes guard (PNG/JPEG/WebP) & `path.sep` traversal guard di `storage.js`; atomic rollback file disk + baris `sessions` di `photos.js`; increment `download_count` hanya saat `download=1`/`true`; validasi UUID `:id` & `full_name`; blokir self-demotion admin; pemisahan strip vs photos di `admin.js` (`T03`, `T07`–`T11`).
+- **Frontend (`CFG-01`, `SEC-04`, `BUG-05` s.d. `BUG-09` — `VERIFIED (manual UI, oleh Owner)` + `vite build` OK):** Migrasi `VITE_*` & `downloadAuthenticatedFile` via header `Authorization: Bearer` di `services/auth.js`, `GalleryPage.jsx`, `AdminDashboard.jsx`; perbaikan mapping template & ukuran strip di `AdminDashboard.jsx`; pemindahan `navigate('/login')` ke `useEffect` & token `theme.css` di `ProtectedRoute.jsx`; penambahan `--r-img` di `theme.css`; pemisahan timer ref & guard `captureFrame()` di `PhotoboothPage.jsx`; `clearSession()` saat `401` di `AuthContext.jsx`.
 
 ### Changed
 - `docker-compose.yml`: Mount `:ro` `07_security_hardening.sql`, penambahan `CORS_ORIGINS`, `kong.depends_on.auth` ke `service_healthy` (`INF-01`).
