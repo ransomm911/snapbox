@@ -1,9 +1,9 @@
 # SnapBox — Current Project State
 
 > **Status Dokumen:** Active (Single Source of Truth — Kondisi Terkini)  
-> **Tanggal Update:** 2026-11-24 (FASE 03 — Batch 03-05 Final Closure Pra-Merge)  
-> **Fase Aktif:** FASE 03 — Feature Completion, Guest Mode & Infra Hardening (`READY FOR PHASE GATE QC & MERGE APPROVAL` pada branch `phase-03/guest-mode-and-hardening`; belum di-merge ke `master`; **FASE 04 BELUM DISETUJUI**)  
-> **Status Git & Working Tree:** Branch `phase-03/guest-mode-and-hardening` di atas `master` @ `40a057c` (checkpoint commits: `c1c2a0a` Batch 03-01 kickoff, `e2014d5` Batch 03-02 `BUG-10`, `0a3009d` Batch 03-03 `FR-11` Guest Mode & login redirect fix, `7c248df` Batch 03-04 Studio Auth via Kong & n8n `INT-01`, serta commit lokal Batch 03-05 untuk finalisasi dokumentasi penutupan). File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
+> **Tanggal Update:** 2026-11-24 (FASE 03 — Batch 03-06 Phase Gate Closure & Local Merge ke `master`)  
+> **Fase Aktif:** FASE 03 CLOSED (`QC PASS — Merged locally into master`; **FASE 04 BELUM DISETUJUI**)  
+> **Status Git & Working Tree:** Branch `phase-03/guest-mode-and-hardening` (di atas `master` @ `40a057c`; checkpoint commits: `c1c2a0a`, `e2014d5`, `0a3009d`, `7c248df`, `5613252`, dan commit penutupan Batch 03-06) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
 
 ## 1. Ringkasan Progres Berbasis Bukti (17 Kriteria — Tanpa Skor Bobot Buatan)
 
@@ -15,7 +15,6 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit 
 | **`STATIC VERIFIED` (Kode/Build OK, Belum Runtime Penuh)** | **0 / 17** | Tidak ada (seluruh item `BUG-10` pada #4 & #5 telah naik ke `VERIFIED` pada Batch 03-02 & 03-05). |
 | **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **0 / 17** | Tidak ada (`INT-01` n8n telah terverifikasi penuh end-to-end dan non-blocking pada Batch 03-04 & 03-05). |
 | **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **1 / 17** | Public Deployment HTTPS (Link RJ23C) & Rotasi Penuh Secret Produksi (`SEC-03`) — tetap ditunda ke **FASE 04–05**. |
-| **`IN PROGRESS` (Non-Kode)** | **0 / 17** | Tidak ada. |
 | **`FAILED` (Pengujian Dijalankan & Gagal)** | **0 / 17** | Tidak ada. |
 | **`BLOCKED`** | **0 / 17** | Tidak ada blocker teknis aktif. |
 
