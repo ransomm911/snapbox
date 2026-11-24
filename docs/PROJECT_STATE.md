@@ -73,7 +73,7 @@ Dari **16 kriteria utama proyek** pasca-verifikasi FASE 02 (Batch 1–4D, termas
 11. **`BUG-04` — `VERIFIED` (Closed di FASE 02):** Self-demotion admin diblokir di `admin.js`. Terbukti di `T10` (`400 SELF_ROLE_CHANGE_FORBIDDEN`).
 12. **`BUG-05` / `BUG-05b` — `VERIFIED` (Closed di FASE 02):** `total_photos` mengecualikan `photo_type='strip'` (`157===157`), `strip.file_size_bytes > 0`, `stripInPhotos=0` terbukti di `T10`; mapping label template & modal UI `AdminDashboard.jsx` `VERIFIED (manual UI, oleh Owner)`.
 13. **`BUG-06` — `VERIFIED (manual UI, oleh Owner)` (Closed di FASE 02):** `ProtectedRoute.jsx` memindahkan `navigate('/login')` ke `useEffect` + token `theme.css` (`vite build` OK + cek manual UI Owner).
-14. **`INT-01` — `Workflow Aktif & Started (Read-Only, Runtime + Backup)` (`UNVERIFIED` full E2E):** Workflow `YeU6pVdlo1ClITqp` (`My workflow`, webhook `snapbox-photo-saved` `POST`, `authentication: null`) terverifikasi read-only. Pengiriman webhook dari backend tidak diuji; hardening webhook **DITUNDA ke FASE 03**.
+14. **`INT-01` — `Workflow Aktif & Started (Read-Only, Runtime + Backup)` (`UNVERIFIED` full E2E):** Workflow `YeU6pVdlo1ClITqp` (`My workflow`, webhook `snapbox-photo-saved` `POST`, `authentication: null`) terkonfirmasi aktif & Started secara read-only. Pengiriman webhook dari backend tidak diuji; hardening webhook **DITUNDA ke FASE 03**.
 15. **`TST-01` — `VERIFIED` (Closed di FASE 02):** `tests/e2e_phase2.mjs` lulus `12/12 PASS` + Cleanup PASS (`0` leftover users), di-commit pada `4aef832`.
 
 ### P2 — Polish & Hygiene
