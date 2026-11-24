@@ -1,6 +1,6 @@
 /**
  * SnapBox — App.jsx
- * Phase 2: Client-side router with Authentication & RBAC
+ * Phase 3: Client-side router with Authentication, RBAC & Guest Quick Booth Mode (FR-11)
  *
  * Routes (no external router lib — uses window.location + history API):
  *   /            → redirect based on auth state
@@ -8,7 +8,7 @@
  *   /register    → RegisterPage
  *   /dashboard   → ProtectedRoute → UserDashboard
  *   /admin       → ProtectedRoute(admin) → AdminDashboard
- *   /camera      → ProtectedRoute → PhotoboothPage
+ *   /camera      → PhotoboothPage (Guest Quick Booth or Authenticated)
  *   /gallery     → ProtectedRoute → GalleryPage
  */
 
@@ -103,9 +103,7 @@ export default function App() {
       )}
 
       {path === '/camera' && (
-        <ProtectedRoute navigate={navigate}>
-          <PhotoboothPage navigate={navigate} />
-        </ProtectedRoute>
+        <PhotoboothPage navigate={navigate} />
       )}
 
       {path === '/gallery' && (
@@ -125,6 +123,8 @@ export default function App() {
 // ─── 404 Page ─────────────────────────────────────────────────────────────────
 
 function NotFound({ navigate }) {
+  const { isAuthenticated } = useAuth();
+
   return (
     <div className="sb-not-found-screen">
       <div className="sb-not-found-card">
@@ -135,9 +135,9 @@ function NotFound({ navigate }) {
         <button
           type="button"
           className="sb-not-found-btn"
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
         >
-          Kembali ke dashboard
+          {isAuthenticated ? 'Kembali ke dashboard' : 'Kembali ke halaman masuk'}
         </button>
       </div>
     </div>

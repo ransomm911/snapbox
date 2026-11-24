@@ -124,7 +124,11 @@ export default function Navbar({ currentPath, navigate }) {
               </div>
             </>
           ) : (
-            <div className="sb-nav-links">
+            <div className="sb-nav-links" style={{ gap: 8 }}>
+              <span className="sb-chip" aria-label="Status mode tamu">
+                <Icon name="user" size={13} />
+                <span>Mode Tamu</span>
+              </span>
               <button
                 className="sb-guest-btn sb-guest-btn-outline"
                 onClick={() => navigate('/login')}
@@ -137,7 +141,7 @@ export default function Navbar({ currentPath, navigate }) {
                 onClick={() => navigate('/register')}
                 type="button"
               >
-                Buat akun
+                Daftar
               </button>
             </div>
           )}

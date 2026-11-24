@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
 import CameraPreview from '../components/camera/CameraPreview';
 import CountdownOverlay from '../components/camera/CountdownOverlay';
 import PhotoReview from '../components/camera/PhotoReview';
@@ -11,6 +12,8 @@ const DEFAULT_TOTAL_PHOTOS = 4;
 const COUNTDOWN_SECONDS = 3;
 
 export default function PhotoboothPage({ navigate }) {
+  const { isAuthenticated } = useAuth();
+  const isGuest = !isAuthenticated;
   const cameraRef = useRef(null);
   const countdownIntervalRef = useRef(null);
   const poseTimeoutRef = useRef(null);
@@ -227,12 +230,20 @@ export default function PhotoboothPage({ navigate }) {
           <button
             type="button"
             className="sb-cam-backlink"
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate(isGuest ? '/login' : '/dashboard')}
           >
-            Kembali ke dashboard
+            {isGuest ? 'Kembali ke halaman masuk' : 'Kembali ke dashboard'}
           </button>
-          <div className="sb-cam-status-pill">
-            <span>{getStatusLabel()}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {isGuest && (
+              <span className="sb-chip">
+                <Icon name="user" size={13} />
+                <span>Mode Tamu</span>
+              </span>
+            )}
+            <div className="sb-cam-status-pill">
+              <span>{getStatusLabel()}</span>
+            </div>
           </div>
         </div>
 

@@ -11,6 +11,32 @@ const DEFAULT_FILTER = {
   sobel: false,
 };
 
+const PREVIEW_MAX_WIDTH = 480;
+const SLIDER_DEBOUNCE_MS = 45;
+
+function createPreviewImage(fullImg) {
+  const naturalW = fullImg.naturalWidth || fullImg.width;
+  const naturalH = fullImg.naturalHeight || fullImg.height;
+  if (!naturalW || naturalW <= PREVIEW_MAX_WIDTH) {
+    return Promise.resolve(fullImg);
+  }
+
+  const targetW = PREVIEW_MAX_WIDTH;
+  const targetH = Math.max(1, Math.round((naturalH * targetW) / naturalW));
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(fullImg, 0, 0, targetW, targetH);
+
+  return new Promise((resolve) => {
+    const previewImg = new Image();
+    previewImg.onload = () => resolve(previewImg);
+    previewImg.onerror = () => resolve(fullImg);
+    previewImg.src = canvas.toDataURL('image/jpeg', 0.92);
+  });
+}
+
 export default function PhotoEditor({
   originalPhotos = [],
   onBack,
@@ -23,13 +49,47 @@ export default function PhotoEditor({
     originalPhotos.map(() => ({ ...DEFAULT_FILTER }))
   );
 
-  // Processed image data URLs for each photo
+  // Processed image data URLs for preview display
   const [processedPhotos, setProcessedPhotos] = useState(() => [...originalPhotos]);
 
-  // Image objects cache for fast real-time canvas processing
+  // Full-resolution image cache (used for lossless export on continue)
   const imgCacheRef = useRef([]);
+  // Downscaled preview image cache (max width 480px for responsive real-time slider updates)
+  const previewImgCacheRef = useRef([]);
+  // Latest filter state mirror to prevent stale closures in debounced callbacks and export
+  const filtersRef = useRef(filters);
+  // Active debounce timer for real-time slider updates
+  const previewTimerRef = useRef(null);
 
-  // Preload original photos into Image objects
+  const cancelPendingPreview = useCallback(() => {
+    if (previewTimerRef.current !== null) {
+      clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
+  }, []);
+
+  // Reprocess a single photo preview using downscaled cache
+  const reprocessSinglePreview = useCallback((index, currentFilters) => {
+    const img = previewImgCacheRef.current[index] || imgCacheRef.current[index];
+    if (!img) return;
+
+    const dataUrl = processImageToDataUrl(img, currentFilters[index] || DEFAULT_FILTER);
+    setProcessedPhotos((prev) => {
+      const next = [...prev];
+      next[index] = dataUrl;
+      return next;
+    });
+  }, []);
+
+  // Reprocess all 4 photo previews using downscaled cache
+  const reprocessAllPreview = useCallback((images, currentFilters) => {
+    const updated = images.map((img, idx) =>
+      processImageToDataUrl(img, currentFilters[idx] || DEFAULT_FILTER)
+    );
+    setProcessedPhotos(updated);
+  }, []);
+
+  // Preload original photos into full-res and downscaled preview Image caches
   useEffect(() => {
     let isMounted = true;
     const promises = originalPhotos.map((src) => {
@@ -40,50 +100,41 @@ export default function PhotoEditor({
       });
     });
 
-    Promise.all(promises).then((loadedImages) => {
-      if (isMounted) {
+    Promise.all(promises)
+      .then(async (loadedImages) => {
+        if (!isMounted) return;
         imgCacheRef.current = loadedImages;
-        // Initial render of processed photos
-        reprocessAll(loadedImages, filters);
-      }
-    });
+        const previewImages = await Promise.all(loadedImages.map(createPreviewImage));
+        if (!isMounted) return;
+        previewImgCacheRef.current = previewImages;
+        // Initial render of preview photos
+        reprocessAllPreview(previewImages, filtersRef.current);
+      });
 
     return () => {
       isMounted = false;
+      cancelPendingPreview();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [originalPhotos]);
-
-  // Reprocess a single photo given its index and settings
-  const reprocessSingle = useCallback((index, currentFilters) => {
-    const img = imgCacheRef.current[index];
-    if (!img) return;
-
-    const dataUrl = processImageToDataUrl(img, currentFilters[index]);
-    setProcessedPhotos((prev) => {
-      const next = [...prev];
-      next[index] = dataUrl;
-      return next;
-    });
-  }, []);
-
-  // Reprocess all 4 photos
-  const reprocessAll = (images, currentFilters) => {
-    const updated = images.map((img, idx) => {
-      return processImageToDataUrl(img, currentFilters[idx]);
-    });
-    setProcessedPhotos(updated);
-  };
+  }, [originalPhotos, reprocessAllPreview, cancelPendingPreview]);
 
   // Update filter for currently selected photo
-  const updateCurrentFilter = (patch) => {
-    setFilters((prev) => {
-      const next = [...prev];
-      next[selectedIndex] = { ...next[selectedIndex], ...patch };
-      // Process immediately
-      reprocessSingle(selectedIndex, next);
-      return next;
-    });
+  const updateCurrentFilter = (patch, { debounce = false } = {}) => {
+    const next = [...filtersRef.current];
+    next[selectedIndex] = { ...(next[selectedIndex] || DEFAULT_FILTER), ...patch };
+    filtersRef.current = next;
+    setFilters(next);
+
+    cancelPendingPreview();
+
+    if (debounce) {
+      const targetIndex = selectedIndex;
+      previewTimerRef.current = setTimeout(() => {
+        previewTimerRef.current = null;
+        reprocessSinglePreview(targetIndex, filtersRef.current);
+      }, SLIDER_DEBOUNCE_MS);
+    } else {
+      reprocessSinglePreview(selectedIndex, next);
+    }
   };
 
   // Preset Filters Handlers
@@ -123,20 +174,43 @@ export default function PhotoEditor({
 
   // Reset all 4 photos filters
   const handleResetAll = () => {
+    cancelPendingPreview();
     const resetFilters = originalPhotos.map(() => ({ ...DEFAULT_FILTER }));
+    filtersRef.current = resetFilters;
     setFilters(resetFilters);
-    if (imgCacheRef.current.length > 0) {
-      reprocessAll(imgCacheRef.current, resetFilters);
+    const previewImages = previewImgCacheRef.current.length > 0
+      ? previewImgCacheRef.current
+      : imgCacheRef.current;
+    if (previewImages.length > 0) {
+      reprocessAllPreview(previewImages, resetFilters);
     }
   };
 
   // Apply current photo's settings to all 4 photos
   const handleApplyToAll = () => {
-    const currentSettings = filters[selectedIndex];
+    cancelPendingPreview();
+    const currentSettings = filtersRef.current[selectedIndex] || DEFAULT_FILTER;
     const newFilters = originalPhotos.map(() => ({ ...currentSettings }));
+    filtersRef.current = newFilters;
     setFilters(newFilters);
+    const previewImages = previewImgCacheRef.current.length > 0
+      ? previewImgCacheRef.current
+      : imgCacheRef.current;
+    if (previewImages.length > 0) {
+      reprocessAllPreview(previewImages, newFilters);
+    }
+  };
+
+  // Export all 4 photos at full original resolution before entering PhotoStripComposer
+  const handleContinueToStrip = () => {
+    cancelPendingPreview();
     if (imgCacheRef.current.length > 0) {
-      reprocessAll(imgCacheRef.current, newFilters);
+      const fullResPhotos = imgCacheRef.current.map((img, idx) =>
+        processImageToDataUrl(img, filtersRef.current[idx] || DEFAULT_FILTER)
+      );
+      onContinueToStrip(fullResPhotos);
+    } else {
+      onContinueToStrip(processedPhotos);
     }
   };
 
@@ -319,7 +393,9 @@ export default function PhotoEditor({
                   min="-100"
                   max="100"
                   value={currentSettings.brightness}
-                  onChange={(e) => updateCurrentFilter({ brightness: parseInt(e.target.value, 10) })}
+                  onChange={(e) =>
+                    updateCurrentFilter({ brightness: parseInt(e.target.value, 10) }, { debounce: true })
+                  }
                   className="sb-range-input"
                 />
               </div>
@@ -337,7 +413,9 @@ export default function PhotoEditor({
                   min="-100"
                   max="100"
                   value={currentSettings.contrast}
-                  onChange={(e) => updateCurrentFilter({ contrast: parseInt(e.target.value, 10) })}
+                  onChange={(e) =>
+                    updateCurrentFilter({ contrast: parseInt(e.target.value, 10) }, { debounce: true })
+                  }
                   className="sb-range-input"
                 />
               </div>
@@ -354,7 +432,9 @@ export default function PhotoEditor({
                     min="0"
                     max="255"
                     value={currentSettings.threshold}
-                    onChange={(e) => updateCurrentFilter({ threshold: parseInt(e.target.value, 10) })}
+                    onChange={(e) =>
+                      updateCurrentFilter({ threshold: parseInt(e.target.value, 10) }, { debounce: true })
+                    }
                     className="sb-range-input"
                   />
                   <button
@@ -422,7 +502,7 @@ export default function PhotoEditor({
         <button
           type="button"
           className="sb-btn-primary"
-          onClick={() => onContinueToStrip(processedPhotos)}
+          onClick={handleContinueToStrip}
         >
           <span>Lanjut ke susun strip</span>
           <Icon name="arrow-right" size={16} />

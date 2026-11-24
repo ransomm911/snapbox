@@ -280,6 +280,18 @@ export default function PhotoStripComposer({
       ctx.textAlign = 'center';
       ctx.fillText(caption || 'snapbox', W / 2, 55);
 
+      // Header Decorations (safely inside sprocket margins: x >= 50 and x <= W - 50)
+      if (decoration === 'sparkles' || decoration === 'hearts') {
+        const decorSymbol = decoration === 'sparkles' ? '✨' : '💖';
+        ctx.fillStyle = decoration === 'sparkles'
+          ? (isDarkBg ? '#FDE047' : '#D97706')
+          : (isDarkBg ? '#FB7185' : '#E11D48');
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(decorSymbol, 92, 54);
+        ctx.fillText(decorSymbol, W - 92, 54);
+      }
+
       // 4 Photos
       const photoW = 540;
       const photoH = 405;
@@ -308,6 +320,18 @@ export default function PhotoStripComposer({
       ctx.font = 'italic bold 22px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(caption, W / 2, polaroidY + 50);
+
+      // Polaroid Footer Decorations (safely inside polaroid frame & sprocket margins)
+      if (decoration === 'sparkles' || decoration === 'hearts') {
+        const decorSymbol = decoration === 'sparkles' ? '✨' : '💖';
+        ctx.fillStyle = decoration === 'sparkles'
+          ? (isDarkBg ? '#FDE047' : '#D97706')
+          : (isDarkBg ? '#FB7185' : '#E11D48');
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(decorSymbol, 96, polaroidY + 50);
+        ctx.fillText(decorSymbol, W - 96, polaroidY + 50);
+      }
 
       if (showDate && dateText) {
         ctx.fillStyle = subtextColor;

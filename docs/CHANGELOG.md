@@ -2,6 +2,30 @@
 
 Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 
+## [Unreleased — FASE 03] — 2026-11-24
+
+*(Commits lokal pada branch `phase-03/guest-mode-and-hardening` di atas `master` @ `40a057c`: `c1c2a0a` Batch 03-01 kickoff, `e2014d5` Batch 03-02 `BUG-10`, `0a3009d` Batch 03-03 `FR-11` Guest Mode & login redirect fix, `7c248df` Batch 03-04 Studio Auth via Kong & n8n `INT-01`, serta commit lokal Batch 03-05 penutupan dokumentasi pra-merge.)*
+
+### Added
+- **Guest / Quick Booth Mode (`FR-11` — Option 1, `SB-P3-003` / `0a3009d`):** Membuka rute `/camera` tanpa login melalui CTA **"Coba langsung tanpa akun (Quick Booth)"** di `LoginPage.jsx`, indikator `Mode Tamu` & navigasi kontekstual pada `Navbar.jsx` dan `PhotoboothPage.jsx`, serta unduh PNG 100% client-side + CTA **"Masuk untuk simpan galeri"** di `FinalStripPreview.jsx` tanpa menulis ke DB atau `/app/uploads` (endpoint privat tetap `401`).
+- **Workflow n8n Bersih (`INT-01` / `FR-10`, `SB-P3-004` / `7c248df`):** Menambahkan `n8n/workflows/snapbox-photo-saved.json` (`id: SnapBoxWhSaved01`, `0` secret literal) yang memvalidasi header `X-SnapBox-Webhook-Secret` terhadap `$env.N8N_WEBHOOK_SECRET` dan mengembalikan `200` (`ok: true`) atau `401` (`unauthorized`).
+- **Dokumentasi Fase:** Menambahkan `docs/phases/PHASE_03.md` (`c1c2a0a`) dan placeholder `N8N_WEBHOOK_SECRET=change-me-local-webhook-secret` pada `.env.example` (`7c248df`).
+
+### Security
+- **Autentikasi Supabase Studio via Kong (`INF-01` / `SB-P3-004` / `7c248df`):** Mengaktifkan `_transform: true`, service `dashboard` (`http://studio:3000/`), plugin `basic-auth` (`hide_credentials: true`), dan consumer `DASHBOARD` berbasis `${DASHBOARD_USERNAME}` / `${DASHBOARD_PASSWORD}` pada `supabase/volumes/api/kong.yml`; memetakan `127.0.0.1:3000:3000` melalui `snapbox-kong` (`KONG_PROXY_LISTEN: "0.0.0.0:8000, 0.0.0.0:3000"`), menggunakan substitusi `awk` berbasis `ENVIRON`, serta menutup host port binding langsung pada container `snapbox-studio` (`401` tanpa/salah auth, `200` auth sah).
+- **Hardening Webhook n8n (`INT-01` / `SB-P3-004` / `7c248df`):** Meneruskan `N8N_WEBHOOK_SECRET` ke `backend` dan `n8n` (beserta `N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"` pada `n8n`) di `docker-compose.yml`, serta mengirim header `X-SnapBox-Webhook-Secret` dari `backend/src/services/n8nService.js` secara non-blocking (`5000ms` timeout).
+
+### Fixed
+- **DIP Slider Performance & Dekorasi `vintage_film` (`BUG-10` — `SB-P3-002` / `e2014d5`):** Mengoptimasi pratinjau slider DIP pada `PhotoEditor.jsx` tanpa menurunkan resolusi ekspor penuh dan menambahkan render dekorasi `sparkles` & `hearts` pada template `vintage_film` di `PhotoStripComposer.jsx`.
+- **Login Redirect Bounce (`SB-P3-003` / `0a3009d`):** Memindahkan navigasi pasca-login pada `LoginPage.jsx` ke `useEffect` berbasis `!authLoading && isAuthenticated` agar redirect ke `/dashboard` atau `/admin` mulus tanpa bounce ke `/login`.
+
+### Verified
+- Regresi gabungan FASE 02 + FASE 03 (`SB-P3-005`): `vite build` exit 0, `node tests/e2e_phase2.mjs` (`12/12 PASS` + Cleanup PASS), smoke Studio Auth (`401`/`200`, `studioHostPorts="NONE"`), smoke n8n `INT-01` (`401`/`200`, E2E simpan sesi `201` -> HTTP `200`, non-blocking `201`), automated browser CDP Guest Mode (`consoleErrors=0`, `pageExceptions=0`, `/dashboard` & `/admin` redirect `/login`, `POST /api/photos/sessions` tanpa token `401`), dan baseline DB (`52/12/177/52/21/21/52`) + `/app/uploads` (`177`) 100% utuh.
+
+### Deferred
+- **FASE 04–05:** `SEC-03` (rotasi penuh secret sensitif produksi `.env`) dan Public HTTPS Deployment (Link RJ23C).
+- **Di Luar Scope FASE 03 (Keputusan Owner):** Fitur hapus sesi Admin lintas user.
+
 ## [Unreleased — FASE 02] — 2026-11-24
 
 *(Commits lokal pada branch `phase-02/stabilization-core-fixes`: `f7ef6c7` untuk 21 file kode/migrasi Batch 2–3, `4aef832` untuk `tests/e2e_phase2.mjs` + 5 dokumen Batch 4C, serta commit lokal Batch 4D untuk finalisasi dokumentasi pasca konfirmasi `UI OK` oleh Owner.)*

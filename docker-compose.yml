@@ -119,20 +119,24 @@ services:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
       KONG_DNS_ORDER: LAST,A,CNAME
-      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+      KONG_PROXY_LISTEN: "0.0.0.0:8000, 0.0.0.0:3000"
       KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
       KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
       ANON_KEY: ${ANON_KEY}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
     entrypoint:
       - "sh"
       - "-c"
       - >
-        sed -e 's/\r$$//' -e "s|\$${ANON_KEY}|$${ANON_KEY}|g" -e "s|\$${SERVICE_ROLE_KEY}|$${SERVICE_ROLE_KEY}|g" /home/kong/temp.yml > /home/kong/kong.yml && /docker-entrypoint.sh kong docker-start
+        awk 'function esc(v){gsub(/\\/,"\\\\",v);gsub(/"/,"\\\"",v);return v} function rep(s,k,v,o,i){o="";while((i=index(s,k))>0){o=o substr(s,1,i-1) v;s=substr(s,i+length(k))}return o s} {sub(/\r$$/,""); $$0=rep($$0,"$${ANON_KEY}",ENVIRON["ANON_KEY"]); $$0=rep($$0,"$${SERVICE_ROLE_KEY}",ENVIRON["SERVICE_ROLE_KEY"]); $$0=rep($$0,"$${DASHBOARD_USERNAME}",esc(ENVIRON["DASHBOARD_USERNAME"])); $$0=rep($$0,"$${DASHBOARD_PASSWORD}",esc(ENVIRON["DASHBOARD_PASSWORD"])); print}' /home/kong/temp.yml > /home/kong/kong.yml && /docker-entrypoint.sh kong docker-start
     volumes:
       - ./supabase/volumes/api/kong.yml:/home/kong/temp.yml:ro
     ports:
       - "127.0.0.1:${KONG_HTTP_PORT}:8000"
+      - "127.0.0.1:3000:3000"
     networks:
       - snapbox-network
 
@@ -157,8 +161,6 @@ services:
       AUTH_JWT_SECRET: ${JWT_SECRET}
       DEFAULT_ORGANIZATION_NAME: SnapBox
       DEFAULT_PROJECT_NAME: SnapBox Local
-    ports:
-      - "127.0.0.1:3000:3000"
     networks:
       - snapbox-network
 
@@ -181,6 +183,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/snapbox-photo-saved
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:5678}
     volumes:
       - ./backend/src:/app/src
@@ -226,6 +229,8 @@ services:
       N8N_PORT: 5678
       N8N_PROTOCOL: http
       WEBHOOK_URL: http://localhost:5678/
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
     volumes:
       - n8n_data:/home/node/.n8n
     ports:

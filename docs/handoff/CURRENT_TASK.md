@@ -1,22 +1,15 @@
 # CURRENT TASK — Handoff Gemini → Antigravity
 
-- **Task ID:** `SB-P2-013` (Batch 4D — Finalisasi Penutupan FASE 02)
-- **Fase:** `PHASE 02 — Local Stabilization, Security Hardening & Core Fixes`
-- **Prioritas:** `P1`
-- **Status:** `VERIFIED & COMMITTED LOCALLY — AWAITING OWNER GATE APPROVAL FOR PHASE 03` *(FASE 03 BELUM DISETUJUI OWNER)*
+- **Task ID:** `SB-P3-006` (Batch 03-06 — Phase Gate Closure & Local Merge FASE 03 ke `master`)
+- **Fase:** `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`
+- **Prioritas:** `P0`
+- **Status:** `IDLE — FASE 03 CLOSED (Merged lokal ke master)` *(Menunggu persetujuan eksplisit Owner untuk membuka FASE 04: `SEC-03` & Public HTTPS Deployment)*
 
 ## 1. Kondisi Saat Ini
-- **Branch:** `phase-02/stabilization-core-fixes` (commits FASE 02: `f7ef6c7` untuk 21 file kode/migrasi Batch 2–3, `4aef832` untuk `tests/e2e_phase2.mjs` + 5 dokumen Batch 4C, serta commit Batch 4D untuk finalisasi 5 dokumen pasca `UI OK`).
-- **Verifikasi Runtime & UI:**
-  - Automated E2E Suite (`tests/e2e_phase2.mjs` versi 4A.1): **`12/12 PASS` + `Cleanup: PASS`** (exit code `0`).
-  - Cek Manual UI oleh Owner (`http://localhost:5173`): **`UI OK` (`VERIFIED (manual UI, oleh Owner)`)**.
-  - Baseline Data & Storage: `filters=12`, `photos=177`, `profiles=52`, `sessions=21`, `strips=21`, `user_roles=52`, `/app/uploads=177` file, `leftover_e2e_users=0`.
-  - Seluruh 13 Acceptance Criteria (`AC-01`..`AC-13`) dan 8 Testing Checklist (`TC-01`..`TC-08`) di `docs/phases/PHASE_02.md` telah tercentang `[x]`.
+- **Branch Aktif:** `master` (hasil merge lokal `--no-ff` dari `phase-03/guest-mode-and-hardening`, tanpa `git push`; branch `phase-03/guest-mode-and-hardening` dipertahankan sebagai jejak historis).
+- **Status FASE 03:** `CLOSED (QC PASS — Merged locally into master; FASE 04 BELUM DISETUJUI)`.
+- **Ringkasan Kriteria Proyek (`docs/PROJECT_STATE.md`):** **`16/17 VERIFIED`**, **`1/17 NOT IMPLEMENTED`** (Public Deployment HTTPS & `SEC-03` tetap ditunda ke **FASE 04–05**).
+- **Baseline Lokal:** Seluruh 9 container Docker SnapBox lokal (`127.0.0.1`), database (`52/12/177/52/21/21/52`), dan `/app/uploads` (`177` file) tetap utuh dan terverifikasi bersih.
 
-## 2. Item Resmi Ditunda
-- **FASE 03:** Autentikasi Supabase Studio (`DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD`), `BUG-10` (dekorasi `vintage_film` & performa slider DIP), Guest / Quick Booth Mode (`FR-11`), dan hardening webhook n8n (`INT-01` saat ini berstatus workflow `YeU6pVdlo1ClITqp` aktif & `Started` secara read-only).
-- **FASE 04:** `SEC-03` (rotasi penuh secret sensitif produksi pada `.env`).
-
-## 3. Langkah Berikutnya
-- Menunggu Gate Approval Owner dan instruksi Mandor (Gemini) untuk merge branch FASE 02 / pembukaan resmi **FASE 03**.
-- **DILARANG memulai FASE 03, `git merge`, atau `git push` sebelum ada instruksi dan persetujuan eksplisit Owner.**
+## 2. Langkah Berikutnya
+- **IDLE** — Menunggu verifikasi penutupan akhir dari Mandor dan persetujuan eksplisit Owner sebelum membuka perencanaan **FASE 04 (Deployment Preparation & Production Architecture — termasuk `SEC-03` & Public HTTPS Deployment)**.

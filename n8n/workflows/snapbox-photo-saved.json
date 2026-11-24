@@ -1,0 +1,137 @@
+[
+  {
+    "id": "SnapBoxWhSaved01",
+    "name": "SnapBox - Photo Saved Webhook",
+    "active": true,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "snapbox-photo-saved",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "a1b2c3d4-0001-4000-8000-000000000001",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          260,
+          300
+        ],
+        "webhookId": "snapbox-photo-saved-wh01"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cond-secret-non-empty",
+                "leftValue": "={{ $env.N8N_WEBHOOK_SECRET || '' }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEquals"
+                }
+              },
+              {
+                "id": "cond-secret-matches",
+                "leftValue": "={{ ($json.headers && ($json.headers['x-snapbox-webhook-secret'] || $json.headers['X-SnapBox-Webhook-Secret'])) || '' }}",
+                "rightValue": "={{ $env.N8N_WEBHOOK_SECRET || '' }}",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "a1b2c3d4-0002-4000-8000-000000000002",
+        "name": "IF Secret Valid",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          500,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ ok: true, event: 'photo_saved', source: 'snapbox', session_code: ($json.body && $json.body.session_code) || null }) }}",
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "a1b2c3d4-0003-4000-8000-000000000003",
+        "name": "Respond 200 OK",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          760,
+          200
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ ok: false, error: 'unauthorized' }) }}",
+          "options": {
+            "responseCode": 401
+          }
+        },
+        "id": "a1b2c3d4-0004-4000-8000-000000000004",
+        "name": "Respond 401 Unauthorized",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          760,
+          420
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "IF Secret Valid",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "IF Secret Valid": {
+        "main": [
+          [
+            {
+              "node": "Respond 200 OK",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond 401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    }
+  }
+]
