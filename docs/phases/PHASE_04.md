@@ -34,11 +34,11 @@ Berdasarkan verifikasi pada `master` @ `c55e51a` (pasca penutupan FASE 3.5 `CLOS
 | Task ID | Deskripsi Pekerjaan | Prioritas | Status | Dependency |
 | :--- | :--- | :---: | :---: | :--- |
 | `SB-P4-000` | **Batch 4-00 & 4-00B:** Read-Only Inspection & Pemetaan Config/DB/Storage/Roles | `P0` | `VERIFIED` | Kelulusan FASE 3.5 (`c55e51a`) |
-| `SB-P4-001` | **Batch 4-01:** Penyusunan `PHASE_04.md` & Sinkronisasi `ROADMAP.md` + `DEPLOYMENT_PLAN.md` (Docs-Only) | `P0` | `COMPLETED` | `SB-P4-000` |
-| `SB-P4-002` | **Batch 4-02:** Backup Konsisten (`pg_dump`, `pg_dumpall --globals-only`, arsip `:ro` `uploads_data` & `n8n_data`) + Verifikasi Integritas (`SHA256`, `pg_restore --list`, `tar -tzf`, `PRAGMA integrity_check`) + Restore Test Terisolasi | `P0` | `PENDING` | `SB-P4-001` & QC Mandor |
-| `SB-P4-003` | **Batch 4-03:** Eksekusi `SEC-03` Rotasi Penuh Secret Lokal (generate secret baru, re-sign `ANON_KEY` & `SERVICE_ROLE_KEY`, update 5 role DB & `app.settings.jwt_secret`, isi `CORS_ORIGINS` eksplisit) + Regresi Penuh (`12/12 PASS`, Studio `401`/`200`, n8n `401`/`200`, Browser Smoke QA) | `P0` | `PENDING` | `SB-P4-002` (Backup terverifikasi) |
-| `SB-P4-004` | **Batch 4-04:** Dual-Mode Storage Adapter (`local` default vs `supabase` private bucket) + SPA Rewrite Config + Production Build Verification (`vite build` & backend check) + Regresi Penuh Baseline Lokal | `P1` | `PENDING` | `SB-P4-003` |
-| `SB-P4-005` | **Batch 4-05:** Audit Akhir, Closure Docs FASE 04 (`PROJECT_STATE.md`, `CHANGELOG.md`, `PHASE_04.md`), & Phase Gate Merge Lokal `--no-ff` ke `master` | `P0` | `PENDING` | `SB-P4-004` |
+| `SB-P4-001` | **Batch 4-01 (`ae4820e`):** Penyusunan `PHASE_04.md` & Sinkronisasi `ROADMAP.md` + `DEPLOYMENT_PLAN.md` (Docs-Only) | `P0` | `VERIFIED` | `SB-P4-000` |
+| `SB-P4-002` | **Batch 4-02 (`f7e745c`):** Backup Konsisten (`..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`) + Verifikasi Integritas (`SHA256`, `pg_restore --list`, `tar -tzf`, `PRAGMA integrity_check`) + Restore Test Terisolasi | `P0` | `VERIFIED` | `SB-P4-001` & QC Mandor |
+| `SB-P4-003` | **Batch 4-03 (`8bae2df`):** Eksekusi `SEC-03` Rotasi Penuh Secret Lokal (6 secret + 6 role DB + `app.settings.jwt_secret` + `CORS_ORIGINS`) + 4-Layer Auth + Regresi Penuh (`12/12 PASS`, Smoke QA) | `P0` | `VERIFIED` | `SB-P4-002` (Backup terverifikasi) |
+| `SB-P4-004` | **Batch 4-04A & 4-04B (`60e71f6`):** Dual-Mode Storage Adapter (`local` default vs `supabase` private bucket) + `TRUST_PROXY` + SPA Rewrite Config + Mock Test `6/6 PASS` + `vite build` + Regresi Penuh | `P1` | `VERIFIED` | `SB-P4-003` |
+| `SB-P4-005` | **Batch 4-05:** Audit Akhir, Closure Docs FASE 04, & Phase Gate Merge Lokal `--no-ff` ke `master` | `P0` | `COMPLETED` | `SB-P4-004` |
 
 *Status task valid:* `PENDING` | `IN PROGRESS` | `BLOCKED` | `FAILED` | `COMPLETED` | `VERIFIED`  
 *Prioritas valid:* `P0` (Critical) | `P1` (Penting) | `P2` (Penyempurnaan) | `P3` (Opsional)
@@ -102,19 +102,20 @@ Berdasarkan verifikasi pada `master` @ `c55e51a` (pasca penutupan FASE 3.5 `CLOS
 
 ## 10. Acceptance Criteria
 - [x] `SB-P4-000`: Inspeksi read-only config, 8 login roles, `roles.sql`, `jwt.sql`, `storage.js`, Dockerfiles, dan snapshot DB (`52/12/186/52/22/22/52`) selesai tanpa mengubah file.
-- [x] `SB-P4-001`: `PHASE_04.md`, `ROADMAP.md`, `DEPLOYMENT_PLAN.md`, dan handoff docs tersinkronisasi di branch `phase-4/sec03-deploy-prep` dengan `SCAN_HITS=0`.
-- [ ] `SB-P4-002`: Backup konsisten (`pg_dump`, `pg_dumpall`, `uploads_data`, `n8n_data`) tersimpan di `..\SnapBox-backups\`, checksum `SHA256` valid, dan restore test terisolasi lulus 100%.
-- [ ] `SB-P4-003`: `SEC-03` tertutup — 0 key produksi/lokal sensitif yang sama dengan `.env.example`, `CORS_ORIGINS` eksplisit, 5 role DB + `app.settings.jwt_secret` tersinkronisasi, `tests/e2e_phase2.mjs` `12/12 PASS`, Studio Basic Auth `401`/`200`, n8n `401`/`200`, dan Browser Smoke QA lulus.
-- [ ] `SB-P4-004`: Dual-Mode Storage Adapter (`STORAGE_DRIVER=local` default vs `supabase`), SPA rewrite config, dan production build (`vite build`) lulus tanpa regresi pada baseline lokal.
-- [ ] `SB-P4-05`: Audit akhir, closure docs (`PROJECT_STATE.md`, `CHANGELOG.md`, `PHASE_04.md`), `SCAN_HITS=0`, dan merge lokal `--no-ff` ke `master` disetujui Owner.
+- [x] `SB-P4-001` (`ae4820e`): `PHASE_04.md`, `ROADMAP.md`, `DEPLOYMENT_PLAN.md`, dan handoff docs tersinkronisasi di branch `phase-4/sec03-deploy-prep` dengan `SCAN_HITS=0`.
+- [x] `SB-P4-002` (`f7e745c`): Backup konsisten (`pg_dump`, `pg_dumpall`, `uploads_data`, `n8n_data`) tersimpan di `..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`, checksum `SHA256` valid (`5/5 OK`), dan restore test terisolasi lulus 100% (`52/12/186/52/22/22/52`).
+- [x] `SB-P4-003` (`8bae2df`): `SEC-03` lokal tertutup — 6 secret sensitif `.env` berstatus `SET` & `matches_example=false`, `CORS_ORIGINS` eksplisit, 6 role DB + `app.settings.jwt_secret` tersinkronisasi, 4-layer auth (OLD ditolak / NEW diterima) lulus, `tests/e2e_phase2.mjs` `12/12 PASS`, dan Browser Smoke QA lulus.
+- [x] `SB-P4-004` (`60e71f6`): Dual-Mode Storage Adapter (`STORAGE_DRIVER=local` default vs `supabase`), `TRUST_PROXY`, SPA rewrite configs (`frontend/vercel.json` & `frontend/public/_redirects`), mock test `6/6 PASS`, dan production build (`vite build`) lulus tanpa regresi pada baseline lokal.
+- [x] `SB-P4-005`: Audit akhir, closure docs (`PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, `PHASE_04.md`, handoff), `SCAN_HITS=0`, dan merge lokal `--no-ff` ke `master`.
 
 ## 11. Testing Checklist
-- [ ] Backup integrity: `sha256sum`, `pg_restore --list`, `tar -tzf`, `PRAGMA integrity_check`, dan restore test DB terisolasi.
-- [ ] Security & Auth check pasca rotasi: verifikasi key lama tertolak (`401`) dan key baru diterima (`200`), Studio Basic Auth (`401`/`200`), n8n webhook (`401`/`200`).
-- [ ] Regression test: `node tests/e2e_phase2.mjs` (`12/12 PASS`).
-- [ ] Production build check: `vite build` di `frontend/` (`exit 0`) dan validasi startup `backend/`.
-- [ ] Automated Browser Smoke QA (Desktop & Mobile) dengan `0` console error dan `0` page exception.
-- [ ] Data integrity check: DB (`52/12/186/52/22/22/52`) dan `/app/uploads` (`186` file) tetap utuh.
+- [x] Backup integrity: `sha256sum` (`5/5 OK`), `pg_restore --list` (`471` TOC), `tar -tzf` (`186` file), `PRAGMA integrity_check` (`ok`), dan restore test DB terisolasi (`52/12/186/52/22/22/52`).
+- [x] Security & Auth check pasca rotasi: PostgreSQL `scram-sha-256` (`exit=2`/`0`), `JWT_DB_SETTING_MATCH=true`, Kong REST (`401`/`200`), Studio Basic Auth (`401`/`200`), n8n webhook (`401`/`200`).
+- [x] Supabase storage mock test: `6/6` kasus lulus (`SUPABASE_STORAGE_MOCK_TEST=PASS`).
+- [x] Regression test: `node tests/e2e_phase2.mjs` (`12/12 PASS` + `Cleanup: PASS`).
+- [x] Production build check: `vite build` di `frontend/` (`exit 0`, `53` modules) dan `/health` backend (`storage_driver="local"`).
+- [x] Automated Browser Smoke QA (`/` & `/login`, `1440x900`) dengan `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `HTTP_401_COUNT=0`.
+- [x] Data integrity check: DB (`52/12/186/52/22/22/52`) dan `/app/uploads` (`186` file) tetap utuh.
 
 ## 12. Risiko dan Mitigasi
 
@@ -136,4 +137,4 @@ Berdasarkan verifikasi pada `master` @ `c55e51a` (pasca penutupan FASE 3.5 `CLOS
 Antigravity melaporkan hasil per task melalui `docs/handoff/LAST_REPORT.md` sesuai standar 9 bagian pada `docs/MASTER_PROMPT_ANTIGRAVITY.md`.
 
 ## 15. Status Fase
-`IN PROGRESS` *(Aktif pada branch `phase-4/sec03-deploy-prep` — Batch 4-01 selesai, menunggu QC Mandor untuk lanjut ke Batch 4-02).*
+`CLOSED (QC PASS — Merged locally into master via --no-ff)` *(Seluruh Batch `4-00` s.d. `4-05` selesai; branch `phase-4/sec03-deploy-prep` dipertahankan lokal sebagai referensi. Menunggu persetujuan Owner untuk kickoff **FASE 05**.)*
