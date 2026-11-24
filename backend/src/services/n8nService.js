@@ -15,6 +15,13 @@ function getWebhookUrl() {
 }
 
 /**
+ * Returns the configured n8n webhook shared secret dynamically.
+ */
+function getWebhookSecret() {
+  return (process.env.N8N_WEBHOOK_SECRET || '').trim();
+}
+
+/**
  * Sends a photo_saved event to the n8n webhook (non-blocking, fire-and-forget).
  * Payload contains only non-sensitive metadata — no photos, no JWT, no passwords.
  *
@@ -49,10 +56,20 @@ async function sendPhotoSavedEvent(payload) {
     };
 
     const webhookUrl = getWebhookUrl();
+    const webhookSecret = getWebhookSecret();
+    const headers = { 'Content-Type': 'application/json' };
+
+    if (webhookSecret) {
+      headers['X-SnapBox-Webhook-Secret'] = webhookSecret;
+    } else {
+      console.warn(
+        '[n8n] N8N_WEBHOOK_SECRET is empty; sending webhook without secret header (non-blocking)'
+      );
+    }
 
     const response = await fetch(webhookUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(eventBody),
       signal: controller.signal,
     });
@@ -76,5 +93,6 @@ async function sendPhotoSavedEvent(payload) {
 module.exports = {
   sendPhotoSavedEvent,
   getWebhookUrl,
+  getWebhookSecret,
   DEFAULT_N8N_WEBHOOK_URL,
 };
