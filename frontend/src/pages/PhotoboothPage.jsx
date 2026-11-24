@@ -229,6 +229,41 @@ export default function PhotoboothPage({ navigate }) {
   };
 
   const activeStep = getActiveStep();
+  const capturedCount = photos.length;
+  const activeSlotIndex =
+    sessionState === 'running'
+      ? isIntermission
+        ? Math.min(capturedCount, DEFAULT_TOTAL_PHOTOS - 1)
+        : currentPhotoIndex
+      : -1;
+  const hudFrameNum =
+    sessionState === 'running'
+      ? Math.min(isIntermission ? capturedCount : currentPhotoIndex + 1, DEFAULT_TOTAL_PHOTOS)
+      : capturedCount;
+  const hudFrameLabel = `FRAME 0${hudFrameNum} / 0${DEFAULT_TOTAL_PHOTOS}`;
+
+  const hudOverlay = (
+    <div className="sb-cam-hud" aria-hidden="true">
+      <span className={`sb-cam-hud-badge ${sessionState === 'running' ? 'is-rec' : ''}`.trim()}>
+        {sessionState === 'running' ? (
+          <>
+            <span className="sb-hud-rec-dot" />
+            <span>
+              REC ●{' '}
+              {isIntermission
+                ? 'NEXT'
+                : countdown > 0
+                ? `0${countdown}S`
+                : 'SNAP'}
+            </span>
+          </>
+        ) : (
+          <span>READY · 16:9</span>
+        )}
+      </span>
+      <span className="sb-cam-hud-badge">{hudFrameLabel}</span>
+    </div>
+  );
 
   return (
     <div className="sb-cam-page">
@@ -274,12 +309,14 @@ export default function PhotoboothPage({ navigate }) {
           </div>
         </div>
 
-        {/* ─── Stage 1: LIVE CAMERA & RUNNING CAPTURE ─── */}
+        {/* ─── Stage 1: LIVE CAMERA & RUNNING CAPTURE (2-Column Live Contact Sheet) ─── */}
         {(sessionState === 'ready' || sessionState === 'running') && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Header Title */}
+          <div className="sb-cam-stage-wrap">
+            {/* Editorial Header Title */}
             <div className="sb-cam-header">
-              <h1 className="sb-cam-title">Studio photobooth</h1>
+              <h1 className="sb-cam-title">
+                Studio <em className="sb-serif-italic">photobooth.</em>
+              </h1>
               <p className="sb-cam-desc">
                 {sessionState === 'running'
                   ? 'Sesi otomatis sedang berlangsung. Bersiaplah untuk setiap countdown.'
@@ -287,78 +324,128 @@ export default function PhotoboothPage({ navigate }) {
               </p>
             </div>
 
-            {/* Camera Viewfinder */}
-            <CameraPreview
-              ref={cameraRef}
-              isStreaming={isStreaming}
-              cameraError={cameraError}
-              isMirrored={isMirrored}
-              flashActive={flashActive}
-              onStartCamera={handleStartCamera}
-              onStopCamera={handleStopCamera}
-            >
-              {sessionState === 'running' && (
-                <CountdownOverlay
-                  countdown={countdown}
-                  currentPhotoIndex={currentPhotoIndex}
-                  totalPhotos={DEFAULT_TOTAL_PHOTOS}
-                  isIntermission={isIntermission}
-                />
-              )}
-            </CameraPreview>
-
-            {/* Camera Control Toolbar (Only in Ready State) */}
-            {sessionState === 'ready' && (
-              <div className="sb-cam-controls">
-                {/* Mirror Toggle Button */}
-                <button
-                  type="button"
-                  className="sb-btn-secondary sb-cam-btn-secondary"
-                  onClick={() => setIsMirrored(!isMirrored)}
-                  title="Cerminkan tampilan kamera"
+            <div className="sb-cam-studio-grid">
+              {/* Left Column: Viewfinder & Controls */}
+              <div className="sb-cam-stage-main">
+                <CameraPreview
+                  ref={cameraRef}
+                  isStreaming={isStreaming}
+                  cameraError={cameraError}
+                  isMirrored={isMirrored}
+                  flashActive={flashActive}
+                  hud={hudOverlay}
+                  onStartCamera={handleStartCamera}
+                  onStopCamera={handleStopCamera}
                 >
-                  <Icon name="refresh" size={16} />
-                  <span>{isMirrored ? 'Cermin: Aktif' : 'Cermin: Mati'}</span>
-                </button>
+                  {sessionState === 'running' && (
+                    <CountdownOverlay
+                      countdown={countdown}
+                      currentPhotoIndex={currentPhotoIndex}
+                      totalPhotos={DEFAULT_TOTAL_PHOTOS}
+                      isIntermission={isIntermission}
+                    />
+                  )}
+                </CameraPreview>
 
-                {/* Primary Start Session Button */}
-                <button
-                  type="button"
-                  className="sb-btn-primary sb-cam-btn-start"
-                  onClick={handleStartSession}
-                  disabled={!isStreaming}
-                >
-                  <Icon name="camera" size={18} />
-                  <span>Mulai sesi foto (4 foto)</span>
-                </button>
+                {/* Camera Control Toolbar (Only in Ready State) */}
+                {sessionState === 'ready' && (
+                  <div className="sb-cam-controls">
+                    {/* Mirror Toggle Button */}
+                    <button
+                      type="button"
+                      className="sb-btn-secondary sb-cam-btn-secondary"
+                      onClick={() => setIsMirrored(!isMirrored)}
+                      title="Cerminkan tampilan kamera"
+                    >
+                      <Icon name="refresh" size={16} />
+                      <span>{isMirrored ? 'Cermin: Aktif' : 'Cermin: Mati'}</span>
+                    </button>
 
-                {/* Camera Power Toggle Button */}
-                <button
-                  type="button"
-                  className="sb-btn-secondary sb-cam-btn-secondary"
-                  onClick={() => {
-                    if (isStreaming) {
-                      cameraRef.current?.stopStream();
-                    } else {
-                      cameraRef.current?.startStream();
-                    }
-                  }}
-                >
-                  <Icon name={isStreaming ? 'x' : 'camera'} size={16} />
-                  <span>{isStreaming ? 'Matikan kamera' : 'Nyalakan kamera'}</span>
-                </button>
+                    {/* Primary Start Session Button */}
+                    <button
+                      type="button"
+                      className="sb-btn-primary sb-btn-vermilion sb-cam-btn-start"
+                      onClick={handleStartSession}
+                      disabled={!isStreaming}
+                    >
+                      <Icon name="camera" size={18} />
+                      <span>Mulai sesi foto (4 foto)</span>
+                    </button>
+
+                    {/* Camera Power Toggle Button */}
+                    <button
+                      type="button"
+                      className="sb-btn-secondary sb-cam-btn-secondary"
+                      onClick={() => {
+                        if (isStreaming) {
+                          cameraRef.current?.stopStream();
+                        } else {
+                          cameraRef.current?.startStream();
+                        }
+                      }}
+                    >
+                      <Icon name={isStreaming ? 'x' : 'camera'} size={16} />
+                      <span>{isStreaming ? 'Matikan kamera' : 'Nyalakan kamera'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
 
-            {/* Pose Tips Card */}
-            {sessionState === 'ready' && (
-              <div className="sb-cam-tips">
-                <Icon name="timer" size={16} style={{ color: 'var(--accent)' }} />
-                <span>
-                  Sesi memotret 4 foto berturut-turut dengan jeda countdown 3 detik.
-                </span>
-              </div>
-            )}
+              {/* Right Column: Live 4-Slot Contact Sheet */}
+              <aside className="sb-contact-sheet" aria-label="Live Contact Sheet">
+                <div className="sb-contact-sheet-head">
+                  <span className="sb-mono-label sb-contact-sheet-title">CONTACT SHEET</span>
+                  <span className="sb-mono-label sb-contact-sheet-count">
+                    {capturedCount} / {DEFAULT_TOTAL_PHOTOS} TERTANGKAP
+                  </span>
+                </div>
+
+                <div className="sb-contact-grid">
+                  {Array.from({ length: DEFAULT_TOTAL_PHOTOS }).map((_, idx) => {
+                    const photoUrl = photos[idx];
+                    const isCaptured = Boolean(photoUrl);
+                    const isRecording = !isCaptured && sessionState === 'running' && idx === activeSlotIndex;
+                    const slotNum = `0${idx + 1}`;
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`sb-contact-slot ${isCaptured ? 'is-captured' : ''} ${
+                          isRecording ? 'is-recording' : ''
+                        }`.trim()}
+                        data-slot-index={idx}
+                      >
+                        <span className="sb-contact-slot-num">{slotNum}</span>
+
+                        {isCaptured ? (
+                          <>
+                            <img
+                              src={photoUrl}
+                              alt={`Pose ${idx + 1}`}
+                              className="sb-contact-slot-img"
+                            />
+                            <span className="sb-contact-slot-check" aria-hidden="true">
+                              <Icon name="check" size={10} strokeWidth={2.5} />
+                            </span>
+                          </>
+                        ) : isRecording ? (
+                          <div className="sb-contact-slot-rec">
+                            <span className="sb-hud-rec-dot" />
+                            <span>MEREKAM...</span>
+                          </div>
+                        ) : (
+                          <Icon name="camera" size={18} className="sb-contact-slot-icon" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="sb-contact-sheet-foot">
+                  <span>COUNTDOWN 3D · 4 POSE AUTO · 1280×720 FULL-RES</span>
+                </div>
+              </aside>
+            </div>
           </div>
         )}
 
