@@ -31,18 +31,19 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
 | `SB-P35-001` | **Batch 3.5-01 (`f14a8c2`) — Branch Kickoff, `PHASE_03_5.md` & Raw UI Evidence Pull:** Buat branch `phase-3.5/ui-ux-polish` dari `master` @ `1d80577`, susun `docs/phases/PHASE_03_5.md`, perbarui handoff docs, commit lokal docs-only, dan tarik bukti mentah read-only file frontend/CSS target. | `P0` | `VERIFIED` | Penutupan FASE 03 (`1d80577`) & `UI-AUDIT-01` |
 | `SB-P35-002` | **Batch 3.5-02 (`47e3cf3`) — Eksekusi Polesan UI/UX + Mobile Fix & Screenshot After:** Implementasi 4 area polesan UI/UX (`DecorPhotoStrip`, `LoginPage`, `RegisterPage`, `UserDashboard`, `Navbar`, `PhotoboothPage`, `PhotoEditor`, `PhotoStripComposer`, `GalleryPage`, `AdminDashboard`, `Icon`, `theme.css`), jalankan `vite build`, Automated UI QA Desktop+Mobile (`390x844`), dan capture 11 screenshot After ke `..\SnapBox-ui-audit-after\`. | `P0` | `VERIFIED` | `SB-P35-001` |
 | `SB-P35-003A` | **Batch 3.5-03A (`95461c6`) — Visual System Analog Film Lab & Guest-First Landing Showcase:** Terapkan Visual System "Analog Film Lab & Editorial Studio" (`#F4F0E8` / `#141312` / `#E04826`, darkroom `#141311`, Instrument Serif Italic + JetBrains Mono) pada `frontend/index.html`, `frontend/src/theme.css`, dan `DecorPhotoStrip.jsx`, bangun `LandingShowcasePage.jsx` pada route `/` untuk tamu, perbarui brand link guest di `Navbar.jsx`, serta verifikasi `vite build` + Automated UI QA Desktop & Mobile (`390x844`). | `P0` | `VERIFIED` | `SB-P35-002` |
-| `SB-P35-003B` | **Batch 3.5-03B — 2-Column Live Contact Sheet Camera & Pre-Pull `dipAlgorithms.js`:** Rombak tata letak kamera menjadi 2-Column Live Contact Sheet (`PhotoboothPage.jsx`, `CameraPreview.jsx`, `theme.css`) dengan Analog Viewfinder HUD + 4 slot horizontal mini mobile `390px`, verifikasi `vite build` + Automated 4-Pose UI QA Desktop & Mobile (`390x844`), dan tarik bukti read-only `dipAlgorithms.js` / Editor / Composer untuk persiapan Batch 3.5-04. | `P0` | `COMPLETED` | `SB-P35-003A` |
-| `SB-P35-004` | **Batch 3.5-04 — Studio Editor & Strip Composer Polish:** Rombak pengalaman editor dan komposer photo strip (`dipAlgorithms.js`, `PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `FinalStripPreview.jsx`) agar selaras dengan Analog Film Lab & Editorial Studio tanpa regresi `BUG-10`. | `P0` | `PENDING` | `SB-P35-003B` |
-| `SB-P35-005` | **Batch 3.5-05 — Penyesuaian Minor, Regresi Penuh, Closure Docs & Phase Gate Merge:** Terapkan penyesuaian minor opsional pasca review Owner, jalankan regresi penuh `tests/e2e_phase2.mjs` + FASE 03, mutakhirkan dokumen penutupan fase, dan lakukan merge lokal (`--no-ff`) ke `master` setelah disetujui Owner. | `P0` | `PENDING` | `SB-P35-004` |
+| `SB-P35-003B` | **Batch 3.5-03B (`4d8e9d2`) — 2-Column Live Contact Sheet Camera & Pre-Pull `dipAlgorithms.js`:** Rombak tata letak kamera menjadi 2-Column Live Contact Sheet (`PhotoboothPage.jsx`, `CameraPreview.jsx`, `theme.css`) dengan Analog Viewfinder HUD + 4 slot horizontal mini mobile `390px`, verifikasi `vite build` + Automated 4-Pose UI QA Desktop & Mobile (`390x844`), dan tarik bukti read-only `dipAlgorithms.js` / Editor / Composer untuk persiapan Batch 3.5-04A. | `P0` | `VERIFIED` | `SB-P35-003A` |
+| `SB-P35-004A` | **Batch 3.5-04A — DIP Pixel Lab (12 Pure-Pixel DIP Effects, Live Photo Thumbnails & Hold-to-Compare):** Tambah 6 algoritma piksel DIP murni (`Sepia Film`, `Duotone`, `Halftone`, `Pixelate`, `Ink Sketch`, `Film Grain`) di `dipAlgorithms.js`, rombak `PhotoEditor.jsx` + `theme.css` menjadi DIP Pixel Lab dengan grid 12 Live Photo Thumbnails ter-cache (`<= 144px`), tombol interaktif Hold-to-Compare (`Tahan untuk lihat asli` + badge `ASLI · ORIGINAL`), serta verifikasi `vite build` + Automated DIP Lab QA Desktop/Mobile (`390x844`) & ekspor full-res `1280x720` (`BUG-10`). | `P0` | `COMPLETED` | `SB-P35-003B` |
+| `SB-P35-004B` | **Batch 3.5-04B — 9 Frame Artistik Kurasi & Final Reveal 2 Kolom:** Rombak `PhotoStripComposer.jsx` & `FinalStripPreview.jsx` dengan 9 frame artistik kurasi dan tata letak Final Reveal 2 kolom yang selaras dengan Darkroom Analog Film Lab. | `P0` | `PENDING` | `SB-P35-004A` |
+| `SB-P35-005` | **Batch 3.5-05 — Penyesuaian Minor, Regresi Penuh, Closure Docs & Phase Gate Merge:** Terapkan penyesuaian minor opsional pasca review Owner, jalankan regresi penuh `tests/e2e_phase2.mjs` + FASE 03, mutakhirkan dokumen penutupan fase, dan lakukan merge lokal (`--no-ff`) ke `master` setelah disetujui Owner. | `P0` | `PENDING` | `SB-P35-004B` |
 
 *Status task valid:* `PENDING` | `IN PROGRESS` | `BLOCKED` | `FAILED` | `COMPLETED` | `VERIFIED`  
 *Prioritas valid:* `P0` (Critical) | `P1` (Penting) | `P2` (Penyempurnaan) | `P3` (Opsional)
 
 ## 6. Prioritas Pekerjaan
-- **P0 (Critical):** `SB-P35-001`, `SB-P35-002`, `SB-P35-003A`, `SB-P35-003B`, `SB-P35-004`, `SB-P35-005`.
+- **P0 (Critical):** `SB-P35-001`, `SB-P35-002`, `SB-P35-003A`, `SB-P35-003B`, `SB-P35-004A`, `SB-P35-004B`, `SB-P35-005`.
 - **Di Luar Ruang Lingkup FASE 3.5 (OUT — Eksplisit):**
   - `0` perubahan pada `backend/`, `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env`, `n8n/`, dan skema SQL database.
-  - `0` perubahan pada logika DIP (`dipAlgorithms.js` / perilaku filter & ekspor strip) serta aturan autentikasi/keamanan FASE 02–03.
+  - `0` regresi pada 6 algoritma wajib DIP lama, perilaku ekspor full-res `BUG-10` (`1280x720`), serta aturan autentikasi/keamanan FASE 02–03 (ekspansi 6 efek piksel baru di `dipAlgorithms.js` pada Batch 3.5-04A bersifat 100% backward-compatible).
   - `0` penambahan library CSS/UI eksternal (tanpa Tailwind, tanpa npm package baru).
   - `SEC-03` (rotasi secret produksi) & Public HTTPS Deployment → **Tetap ditunda ke FASE 04**.
 
@@ -51,8 +52,9 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
    - **Batch 3.5-01 (`f14a8c2`):** Kickoff branch `phase-3.5/ui-ux-polish`, penyusunan `PHASE_03_5.md`, pembaruan handoff docs, dan penarikan bukti mentah read-only file frontend/CSS target.
    - **Batch 3.5-02 (`47e3cf3`):** Eksekusi 4 area polesan UI/UX + Mobile Fix (`theme.css` + komponen React eksisting), `vite build`, Automated UI QA Desktop + Mobile (`390x844`), serta pengambilan 11 screenshot After ke `..\SnapBox-ui-audit-after\`.
    - **Batch 3.5-03A (`95461c6`):** Visual System "Analog Film Lab & Editorial Studio" (`frontend/index.html`, `theme.css`, `DecorPhotoStrip.jsx`) + Guest-First Studio Showcase (`LandingShowcasePage.jsx`, `App.jsx`, `Navbar.jsx`) + `vite build` & Automated UI QA Desktop + Mobile (`390x844`).
-   - **Batch 3.5-03B:** 2-Column Live Contact Sheet Camera (`PhotoboothPage.jsx`, `CameraPreview.jsx`, `theme.css`) + Automated 4-Pose UI QA Desktop/Mobile + pre-pull `dipAlgorithms.js` / Editor / Composer.
-   - **Batch 3.5-04:** Rombak Visual Editor & Strip Composer (`dipAlgorithms.js`, `PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `FinalStripPreview.jsx`).
+   - **Batch 3.5-03B (`4d8e9d2`):** 2-Column Live Contact Sheet Camera (`PhotoboothPage.jsx`, `CameraPreview.jsx`, `theme.css`) + Automated 4-Pose UI QA Desktop/Mobile + pre-pull `dipAlgorithms.js` / Editor / Composer.
+   - **Batch 3.5-04A:** DIP Pixel Lab (`dipAlgorithms.js`, `PhotoEditor.jsx`, `theme.css`) — 12 efek piksel DIP murni (`6 Dasar DIP + 6 Kreatif DIP`), 12 Live Photo Thumbnails ter-cache (`<= 144px`), dan tombol Hold-to-Compare (`Tahan untuk lihat asli` + badge `ASLI · ORIGINAL`).
+   - **Batch 3.5-04B:** Rombak Strip Composer & Final Reveal (`PhotoStripComposer.jsx`, `FinalStripPreview.jsx`, `theme.css`) — 9 Frame Artistik Kurasi + Final Reveal 2 Kolom.
    - **Batch 3.5-05:** Penyesuaian minor opsional (jika ada masukan Owner), regresi penuh `tests/e2e_phase2.mjs` + FASE 03, pembaruan closure docs, dan Phase Gate merge lokal (`--no-ff`, tanpa `git push`) ke `master`.
 2. **Standar Implementasi UI/CSS:**
    - Gunakan token desain di `frontend/src/theme.css` dan ikon dari `frontend/src/components/Icon.jsx`.
@@ -61,14 +63,14 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
    - DILARANG menjalankan `docker compose down -v`, menyentuh persistent volumes (`postgres_data`, `uploads_data`, `n8n_data`), atau melakukan `git push`.
 
 ## 8. File atau Komponen Terdampak
-- **Dokumentasi:** `docs/phases/PHASE_03_5.md` (baru), `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md` (serta `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md` pada Batch 3.5-03).
-- **Frontend & CSS (Batch 3.5-02, 3.5-03A & 3.5-03B):** `frontend/index.html`, `frontend/src/App.jsx`, `frontend/src/theme.css`, `frontend/src/pages/LandingShowcasePage.jsx` (baru), `frontend/src/components/DecorPhotoStrip.jsx`, `frontend/src/components/Icon.jsx`, `frontend/src/components/Navbar.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/RegisterPage.jsx`, `frontend/src/pages/UserDashboard.jsx`, `frontend/src/pages/PhotoboothPage.jsx`, `frontend/src/components/camera/CameraPreview.jsx`, `frontend/src/components/editor/PhotoEditor.jsx`, `frontend/src/components/strip/PhotoStripComposer.jsx`, `frontend/src/pages/GalleryPage.jsx`, `frontend/src/pages/AdminDashboard.jsx`.
+- **Dokumentasi:** `docs/phases/PHASE_03_5.md` (baru), `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md` (serta `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md` pada penutupan fase).
+- **Frontend & CSS (Batch 3.5-02 s.d. 3.5-04A):** `frontend/index.html`, `frontend/src/App.jsx`, `frontend/src/theme.css`, `frontend/src/utils/dipAlgorithms.js`, `frontend/src/pages/LandingShowcasePage.jsx` (baru), `frontend/src/components/DecorPhotoStrip.jsx`, `frontend/src/components/Icon.jsx`, `frontend/src/components/Navbar.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/RegisterPage.jsx`, `frontend/src/pages/UserDashboard.jsx`, `frontend/src/pages/PhotoboothPage.jsx`, `frontend/src/components/camera/CameraPreview.jsx`, `frontend/src/components/editor/PhotoEditor.jsx`, `frontend/src/components/strip/PhotoStripComposer.jsx`, `frontend/src/pages/GalleryPage.jsx`, `frontend/src/pages/AdminDashboard.jsx`.
 - **Artefak Uji Visual (di luar repo):** `..\SnapBox-ui-audit-after\` (11 screenshot After).
 
 ## 9. Dependency
 - FASE 03 berstatus `CLOSED` dan telah di-merge lokal ke `master` @ `1d80577`.
 - Laporan audit visual `UI-AUDIT-01` (11/11 layar) telah selesai dan menjadi acuan target polesan.
-- Layanan Docker lokal SnapBox tersedia saat menjalankan verifikasi runtime, build, dan regresi E2E pada Batch 3.5-02 & 3.5-03.
+- Layanan Docker lokal SnapBox tersedia saat menjalankan verifikasi runtime, build, dan regresi E2E.
 
 ## 10. Acceptance Criteria
 - [x] `vite build` di `frontend/` selesai dengan exit code `0` tanpa warning/error fatal.
@@ -80,12 +82,13 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
 - [x] `AdminDashboard` menampilkan 6 metrik KPI dalam grid proporsional, badge peran Admin vs User dengan aksen warna pembeda, serta pagination client-side (10–15 baris/halaman) yang berfungsi.
 - [x] **Batch 3.5-03A:** Visual System "Analog Film Lab & Editorial Studio" (`#F4F0E8` / `#141312` / `#E04826`, darkroom `#141311`, Instrument Serif Italic + JetBrains Mono) aktif di `frontend/index.html`, `frontend/src/theme.css`, dan `DecorPhotoStrip.jsx`; route `/` menampilkan `LandingShowcasePage.jsx` untuk tamu tanpa redirect ke `/login`, klik brand `snapbox` saat guest mengarah ke `/`, dan `ProtectedRoute` (`/dashboard`, `/gallery`, `/admin`) tetap redirect ke `/login`.
 - [x] **Batch 3.5-03A:** `vite build` exit `0` dan Automated Browser UI QA Desktop (`1440x900`) & Mobile (`390x844`) lulus pada `/`, `/login`, `/register`, `/camera` (`CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `0` horizontal overflow).
-- [x] **Batch 3.5-03B:** Stage 1 kamera menampilkan layout 2 kolom Live Contact Sheet + Analog Viewfinder HUD (`READY · 16:9` / `REC ●` & `FRAME 0X / 04`) di desktop, 4 slot terisi real-time selama sesi countdown (`midFilled >= 1`), serta 1 kolom + 4 slot horizontal sejajar 1 baris di mobile `390px` dengan `navSingleRow=true`, `0` overflow, alur 4 pose hingga `FinalStripPreview` lulus, `CONSOLE_ERRORS=0`, dan `PAGE_EXCEPTIONS=0`.
-- [ ] Tersedia 11 screenshot After di `..\SnapBox-ui-audit-after\` untuk perbandingan Before vs After Owner, Batch 3.5-04 selesai, serta `0` regresi pada suite E2E FASE 02 (`tests/e2e_phase2.mjs`) + FASE 03 (Batch 3.5-05).
+- [x] **Batch 3.5-03B (`4d8e9d2`):** Stage 1 kamera menampilkan layout 2 kolom Live Contact Sheet + Analog Viewfinder HUD (`READY · 16:9` / `REC ●` & `FRAME 0X / 04`) di desktop, 4 slot terisi real-time selama sesi countdown (`midFilled >= 1`), serta 1 kolom + 4 slot horizontal sejajar 1 baris di mobile `390px` dengan `navSingleRow=true`, `0` overflow, alur 4 pose hingga `FinalStripPreview` lulus, `CONSOLE_ERRORS=0`, dan `PAGE_EXCEPTIONS=0`.
+- [x] **Batch 3.5-04A (`SB-P35-004A`):** `dipAlgorithms.js` menambah 6 efek piksel `ImageData` murni (`Sepia Film`, `Duotone`, `Halftone`, `Pixelate`, `Ink Sketch`, `Film Grain`) dengan normalisasi proporsional & backward compatibility `processImageToDataUrl`; `PhotoEditor.jsx` + `theme.css` menampilkan DIP Pixel Lab 12 Live Photo Thumbnails (`144x81`, `12/12` distinct), preview debounced `480x270`, Hold-to-Compare (`Tahan untuk lihat asli` pointer & keyboard + badge `ASLI · ORIGINAL` pada `1280x720`), ekspor full-res `BUG-10` (`4 x 1280x720`), Mobile `390x844` `0` overflow (`390/390`), `CONSOLE_ERRORS=0`, dan `PAGE_EXCEPTIONS=0`.
+- [ ] Tersedia 11 screenshot After di `..\SnapBox-ui-audit-after\` untuk perbandingan Before vs After Owner, **Batch 3.5-04B** (9 Frame Artistik Kurasi + Final Reveal 2 Kolom) selesai, serta `0` regresi pada suite E2E FASE 02 (`tests/e2e_phase2.mjs`) + FASE 03 (Batch 3.5-05).
 
 ## 11. Testing Checklist
-- [x] `npm run build` (`vite build`) di `frontend/` (Batch 3.5-02, 3.5-03A & 3.5-03B).
-- [x] Automated UI QA Desktop & Mobile (`390x844`) untuk verifikasi layout, visual system Analog Film Lab, guest-first landing `/`, 2-Column Live Contact Sheet Camera + 4-pose full flow, stepper, grid, badge, pagination, `ProtectedRoute`, `navSingleRow=true`, `consoleErrors=0`, `pageExceptions=0`, dan `scrollWidth <= clientWidth`.
+- [x] `npm run build` (`vite build`) di `frontend/` (Batch 3.5-02, 3.5-03A, 3.5-03B & 3.5-04A).
+- [x] Automated UI QA Desktop & Mobile (`390x844`) untuk verifikasi layout, visual system Analog Film Lab, guest-first landing `/`, 2-Column Live Contact Sheet Camera + 4-pose full flow, DIP Pixel Lab 12 Live Thumbnails + Hold-to-Compare + `BUG-10` `1280x720` export, stepper, grid, badge, pagination, `ProtectedRoute`, `navSingleRow=true`, `consoleErrors=0`, `pageExceptions=0`, dan `scrollWidth <= clientWidth`.
 - [x] Capture 11 screenshot After ke `..\SnapBox-ui-audit-after\` (Batch 3.5-02).
 - [ ] Regresi penuh `node tests/e2e_phase2.mjs` dan automated UI smoke suite FASE 03 (pada Batch 3.5-05).
 
@@ -93,7 +96,7 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
 | Risiko | Dampak | Mitigasi |
 | :--- | :--- | :--- |
 | Perubahan CSS memecahkan tata letak di viewport sempit (`390px`) | Horizontal overflow atau tombol terpotong | Uji otomatis `scrollWidth <= clientWidth` dan inspect screenshot Before vs After di `390x844` |
-| Refactor JSX pada `PhotoboothPage` / `PhotoEditor` / `AdminDashboard` mengganggu state atau selector E2E | Regresi alur Guest Mode atau filter DIP | Pertahankan kontrak state, handler, dan `aria-label`/teks aksi utama; jalankan regresi penuh E2E di Batch 3.5-03 |
+| Refactor JSX pada `PhotoboothPage` / `PhotoEditor` / `AdminDashboard` mengganggu state atau selector E2E | Regresi alur Guest Mode atau filter DIP | Pertahankan kontrak state, handler, dan `aria-label`/teks aksi utama; jalankan regresi penuh E2E di Batch 3.5-05 |
 | Penambahan pagination di `AdminDashboard` memengaruhi pencarian/filter akun | Data tersembunyi saat search aktif | Reset halaman aktif ke halaman 1 setiap kali query filter/search berubah |
 
 ## 13. Kriteria Kelulusan
@@ -105,4 +108,4 @@ Memoles kualitas visual, hierarki halaman, dan kenyamanan tampilan mobile (`390p
 Antigravity melaporkan hasil per batch task melalui `docs/handoff/LAST_REPORT.md` sesuai standar 9 bagian pada `docs/MASTER_PROMPT_ANTIGRAVITY.md`.
 
 ## 15. Status Fase
-`IN PROGRESS` — **Batch 3.5-01 (`f14a8c2`), Batch 3.5-02 (`47e3cf3`), dan Batch 3.5-03A (`95461c6`) berstatus `VERIFIED`, dan Batch 3.5-03B (`SB-P35-003B`) berstatus `COMPLETED` pada branch `phase-3.5/ui-ux-polish`; menunggu QC Mandor sebelum masuk ke Batch 3.5-04 (DIP Lab 12 Efek + Live Thumbnails + Hold to Compare + 9 Frame Artistik + Final Reveal 2 Kolom).**
+`IN PROGRESS` — **Batch 3.5-01 (`f14a8c2`), Batch 3.5-02 (`47e3cf3`), Batch 3.5-03A (`95461c6`), dan Batch 3.5-03B (`4d8e9d2`) berstatus `VERIFIED`, dan Batch 3.5-04A (`SB-P35-004A`) berstatus `COMPLETED` pada branch `phase-3.5/ui-ux-polish`; menunggu QC Mandor sebelum masuk ke Batch 3.5-04B (`SB-P35-004B`: 9 Frame Artistik Kurasi + Final Reveal 2 Kolom).**
