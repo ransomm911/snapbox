@@ -1,76 +1,61 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P3-004` (Batch 03-04 — Eksekusi Studio Auth via Kong + Hardening & Runtime QA Webhook n8n `INT-01` / `FR-10`)
+- **Task ID Terakhir:** `SB-P3-005` (Batch 03-05 — Regresi E2E Final, Cleanup & Dokumentasi Penutupan FASE 03 Pra-Merge)
 - **Fase:** `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`
-- **Status Akhir:** `COMPLETED — AWAITING MANDOR QC BEFORE BATCH 03-05`
+- **Status Akhir:** `READY FOR FASE 03 PHASE GATE QC & OWNER MERGE APPROVAL`
 - **Waktu Eksekusi:** 2026-11-24 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P3-004` (Batch 03-04):** Pencadangan konfigurasi infra di luar repo, implementasi autentikasi Basic Auth Supabase Studio melalui Kong pada `127.0.0.1:3000` (menutup direct port container `studio`), hardening webhook n8n `INT-01` / `FR-10` dengan shared secret `N8N_WEBHOOK_SECRET` (`n8nService.js`, `docker-compose.yml`, `.env.example`, dan workflow bersih `n8n/workflows/snapbox-photo-saved.json`), uji runtime negatif/positif/end-to-end/non-blocking, cleanup total data uji, dan 1 commit lokal checkpoint pada `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`.
+- **`SB-P3-005` (Batch 03-05):** Eksekusi regresi E2E gabungan FASE 02 + FASE 03 (read-only terhadap source code/infra), verifikasi cleanup total baseline DB dan `/app/uploads`, sinkronisasi 6 dokumen penutupan FASE 03 (`PHASE_03.md`, `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, `CURRENT_TASK.md`, `LAST_REPORT.md`), scan redaksi ketat (`SCAN_HITS=0`), dan 1 commit lokal penutupan pada branch `phase-03/guest-mode-and-hardening` (tanpa `git merge` ke `master` dan tanpa `git push`).
 
 ## 2. Status Akhir Task
-`VERIFIED` — Seluruh 9 container Docker sehat, autentikasi Studio via Kong terverifikasi (`401` tanpa/salah kredensial, `200` dengan kredensial sah, regresi API & login `200`), webhook n8n terverifikasi (`401` tanpa/salah secret, `200` dengan secret sah, `201` simpan sesi -> log backend `HTTP 200`, `201` non-blocking saat `n8n` stop -> `n8n` dipulihkan `healthz=200`), ekspor workflow bebas secret (`SCAN_HITS=0`), dan baseline DB serta `/app/uploads` 100% identik Pre-Flight.
+`VERIFIED` — Seluruh uji regresi lulus 100% (`vite build` exit 0, `tests/e2e_phase2.mjs` `12/12 PASS` + Cleanup PASS, smoke FASE 03 Studio Auth `401`/`200` + n8n `INT-01` `401`/`200` + browser CDP Guest Mode `consoleErrors=0` & `pageExceptions=0`), baseline DB & `/app/uploads` 100% identik Pre-Flight, seluruh 6 dokumen konsisten berbasis bukti (`16/17 VERIFIED`, `1/17 NOT IMPLEMENTED` — Public HTTPS Deployment & `SEC-03` tetap ditunda ke FASE 04–05), dan `SCAN_HITS=0`.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Backup Infra & Inspeksi Workflow n8n Eksisting:**
-   - Mencadangkan `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env`, dan ekspor workflow lama ke `../SnapBox-backups/phase-03-batch-04/`.
-   - Menginspeksi struktur teredaksi workflow eksisting `YeU6pVdlo1ClITqp` (`My workflow`) di `snapbox-n8n` tanpa menampilkan kredensial sensitif.
-2. **Autentikasi Supabase Studio melalui Kong (`supabase/volumes/api/kong.yml`, `docker-compose.yml`):**
-   - Menambahkan `_transform: true` di `kong.yml` (sesuai skema deklaratif Kong 2.8.1 `_format_version: "2.1"`), mempertahankan `auth-v1`, `rest-v1`, `meta`, `anon`, dan `service_role` utuh 100%, serta menambahkan service `dashboard` (`http://studio:3000/`, route `dashboard-all` pada `/`) dengan plugin `basic-auth` (`hide_credentials: true`) dan consumer `DASHBOARD`.
-   - Memperbarui `docker-compose.yml`: menghapus host port `127.0.0.1:3000:3000` pada `studio`, menambahkan `basic-auth` ke `KONG_PLUGINS`, mengatur `KONG_PROXY_LISTEN: "0.0.0.0:8000, 0.0.0.0:3000"`, memetakan `127.0.0.1:3000:3000` di `kong`, dan menggunakan substitusi `awk` berbasis `ENVIRON` yang aman terhadap karakter khusus untuk `ANON_KEY`, `SERVICE_ROLE_KEY`, `DASHBOARD_USERNAME`, dan `DASHBOARD_PASSWORD`.
-3. **Hardening Webhook n8n (`INT-01` / `FR-10`):**
-   - Menambahkan 1 key baru `N8N_WEBHOOK_SECRET` (random 32-byte hex) di `.env` tanpa menyentuh secret eksisting lainnya, serta placeholder `N8N_WEBHOOK_SECRET=change-me-local-webhook-secret` di `.env.example`.
-   - Meneruskan `N8N_WEBHOOK_SECRET` ke service `backend` dan `n8n` (beserta `N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"` pada `n8n`) di `docker-compose.yml`.
-   - Menambahkan helper `getWebhookSecret()` dan header `'X-SnapBox-Webhook-Secret'` pada `backend/src/services/n8nService.js` dengan tetap menjaga timeout `5000ms` dan perilaku fire-and-forget non-blocking.
-   - Menyusun definisi workflow bersih (0 secret literal) pada `n8n/workflows/snapbox-photo-saved.json` (`id: SnapBoxWhSaved01`, `name: "SnapBox - Photo Saved Webhook"`), menonaktifkan workflow lama `YeU6pVdlo1ClITqp` tanpa menghapusnya agar tidak bentrok pada path `snapbox-photo-saved`, lalu mengimpor & mengaktifkan `SnapBoxWhSaved01` di `snapbox-n8n`.
-4. **Runtime QA Penuh & Cleanup Total:**
-   - Menjalankan pengujian negatif, positif, end-to-end simpan sesi foto, dan uji non-blocking saat `snapbox-n8n` dihentikan sementara, diikuti pemulihan `snapbox-n8n` dan penghapusan seluruh sesi uji, file upload uji, akun uji dummy, serta skrip QA sementara.
+1. **Uji Regresi Gabungan FASE 02 + FASE 03 (Read-Only terhadap Kode):**
+   - Menjalankan `npm run build` di `snapbox-frontend` dan membersihkan `/app/dist` (`50 modules transformed`, `✓ built in 1.49s`, exit 0).
+   - Menjalankan `node tests/e2e_phase2.mjs` untuk memverifikasi seluruh baseline FASE 02 (Auth, RBAC, Admin, Gallery, Storage, Health, Security Headers, RLS/API) → `12/12 PASS` + Cleanup PASS (`0` leftover users).
+   - Menjalankan smoke test gabungan FASE 03 (skrip sementara di luar repo yang langsung dihapus): Studio Auth (`401`/`200`, `studioHostPorts="NONE"`), n8n `INT-01` (`401`/`200`), dan automated browser Chrome CDP headless pada mode tamu (`/login` CTA Quick Booth -> `/camera` fake camera `1280x720` + `Mode Tamu`, `/dashboard` & `/admin` redirect `/login`, `POST /api/photos/sessions` tanpa token `401`, `consoleErrors=0`, `pageExceptions=0`, `appNetworkErrors=0`).
+2. **Verifikasi Cleanup Total & Integritas Baseline:**
+   - Memastikan skrip sementara & direktori profil Chrome CDP di luar repo dihapus total serta seluruh 9 container Docker aktif/sehat.
+   - Memverifikasi snapshot seluruh tabel DB (`auth.users=52`, `filters=12`, `photos=177`, `profiles=52`, `sessions=21`, `strips=21`, `user_roles=52`) dan `/app/uploads` (`177` file) 100% identik Pre-Flight.
+3. **Sinkronisasi 6 Dokumen Penutupan FASE 03:**
+   - Memutakhirkan `docs/phases/PHASE_03.md` (`11/11` checkbox `[x]`, `0` `[ ]`, mencatat hash commit `c1c2a0a`, `e2014d5`, `0a3009d`, `7c248df`, status `READY FOR PHASE GATE QC & MERGE APPROVAL`).
+   - Memutakhirkan `docs/PROJECT_STATE.md` (memisahkan `FR-11` Guest Mode vs Public HTTPS Deployment & `SEC-03` menjadi 17 kriteria eksak: `16/17 VERIFIED`, `1/17 NOT IMPLEMENTED`, `0` skor bobot/persentase buatan).
+   - Memutakhirkan `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, dan `docs/handoff/LAST_REPORT.md` secara konsisten.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Ditambahkan:**
-  - `n8n/workflows/snapbox-photo-saved.json`
-- **Diubah:**
-  - `docker-compose.yml`
-  - `supabase/volumes/api/kong.yml`
-  - `.env.example`
-  - `backend/src/services/n8nService.js`
+- **Diubah (hanya 6 file dokumentasi):**
   - `docs/phases/PHASE_03.md`
+  - `docs/PROJECT_STATE.md`
+  - `docs/ROADMAP.md`
+  - `docs/CHANGELOG.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Diubah lokal tidak ter-track Git:** `.env` (penambahan 1 key `N8N_WEBHOOK_SECRET` saja; seluruh secret eksisting utuh).
-- **Tidak disentuh:** `frontend/` dan skema SQL PostgreSQL.
+- **Ditambahkan / Dihapus:** Tidak ada. (`frontend/`, `backend/`, `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env*`, `n8n/workflows/`, dan skema DB tidak disentuh 100%.)
 
 ## 5. Alasan Perubahan
-Menutup celah akses tanpa autentikasi ke dashboard Supabase Studio lokal (`127.0.0.1:3000`) melalui Basic Auth di API Gateway Kong tanpa kemungkinan bypass langsung ke container `studio`, serta mengamankan endpoint webhook n8n (`INT-01` / `FR-10`) menggunakan validasi header shared secret `X-SnapBox-Webhook-Secret` tanpa menyimpan secret literal di repositori Git dan tanpa mengganggu alur simpan sesi apabila layanan `n8n` tidak tersedia.
+Memastikan seluruh regresi FASE 02 dan fitur/hardening FASE 03 berjalan stabil bersama tanpa residu data uji, serta menyelaraskan seluruh dokumen Single Source of Truth agar siap menjalani FASE 03 Phase Gate QC Mandor dan persetujuan merge Owner ke `master`.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Verifikasi Studio Auth & Regresi Baseline API:**
-  - `GET http://127.0.0.1:3000/` tanpa auth -> `[STUDIO_NO_AUTH] status=401 www-authenticate="Basic realm="kong""`
-  - `GET http://127.0.0.1:3000/` salah auth -> `[STUDIO_WRONG_AUTH] status=401`
-  - `GET http://127.0.0.1:3000/` auth sah (`.env`) -> `[STUDIO_VALID_AUTH] finalStatus=200 hops=[307->/project/default, 200]`
-  - Regresi liveness & login: `[BASELINE_HEALTH] auth_v1_health=200 backend_health=200 backend_supabase_health=200 frontend=200`, `[LOGIN_REGRESSION] signup=200 login=200 auth_me=200`, `[LOGIN_REGRESSION_CLEANUP] deleteUser=200`.
-- **Uji Runtime `INT-01` (Negatif, Positif, E2E, Non-Blocking):**
-  - Tanpa header secret: `[4a_NEG_NO_SECRET] status=401 body={"ok":false,"error":"unauthorized"}`
-  - Header secret salah: `[4a_NEG_WRONG_SECRET] status=401 body={"ok":false,"error":"unauthorized"}`
-  - Header secret valid: `[4b_POS_VALID_SECRET] status=200 body={"ok":true,"event":"photo_saved","source":"snapbox","session_code":"DIRECT01"}`
-  - Simpan sesi E2E (`n8n` aktif): `[4c_E2E_SAVE_N8N_UP] status=201 session_code=6WLCNN3X photos_count=4` -> log `snapbox-backend`: `[n8n] Event photo_saved sent → HTTP 200 (session: 6WLCNN3X)`
-  - Simpan sesi saat `n8n` dihentikan (`docker compose stop n8n`): `[4d_NON_BLOCKING_SAVE_N8N_STOPPED] status=201 session_code=WBAM5D5A elapsedMs=28` -> log `snapbox-backend`: `[n8n] Event delivery failed (non-blocking): fetch failed` -> `docker compose start n8n` -> `[4d_N8N_RECOVERED] healthz=200`.
-- **Cleanup & Baseline Akhir:**
-  - 2 sesi uji dihapus (`status=200 deleted_files_count=5` x2) dan user uji dihapus (`status=200`).
-  - Snapshot pasca cleanup: `auth.users=52`, `public.filters=12`, `public.photos=177`, `public.profiles=52`, `public.sessions=21`, `public.strips=21`, `public.user_roles=52`, `/app/uploads=177` file (100% identik Pre-Flight).
+- **Production Build:** `docker exec snapbox-frontend sh -c "npm run build && rm -rf /app/dist"` → `✓ 50 modules transformed`, `dist/assets/index-BKZED4Qs.js 239.28 kB`, `✓ built in 1.49s` (exit 0).
+- **Regresi FASE 02 (`node tests/e2e_phase2.mjs`):** `T01`–`T12` seluruhnya `[PASS]`, `[PASS] Cleanup — 0 leftover e2e_p2_* users (deleted 3 test users)`, `=== E2E SUMMARY: 12/12 tests passed | Cleanup: PASS ===`.
+- **Smoke Test Gabungan FASE 03:**
+  - `[SMOKE_STUDIO_AUTH] noAuth=401 validAuth=200 hops=[307->/project/default, 200] studioHostPorts="NONE"`
+  - `[SMOKE_N8N_INT01] noSecret=401 validSecret=200 ok=true session_code=SMOKEOK`
+  - `[SMOKE_BROWSER_GUEST] cta="Coba langsung tanpa akun (Quick Booth)" camera=1280x720 guestChip=true dashRedirect=/login adminRedirect=/login postSessionNoToken=401 consoleErrors=0 pageExceptions=0 appNetworkErrors=0`
+  - `PHASE3_SMOKE_ALL_PASS`
+- **Verifikasi Baseline DB & Uploads Pasca Cleanup:** `auth.users=52`, `public.filters=12`, `public.photos=177`, `public.profiles=52`, `public.sessions=21`, `public.strips=21`, `public.user_roles=52`, `/app/uploads=177` file (100% identik Pre-Flight).
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Seluruh acceptance criteria `SB-P3-004` (Studio Auth & Webhook n8n `INT-01` / `FR-10`) lulus 100%.
-- Seluruh 9 container Docker aktif dan sehat; tidak ada regresi pada layanan `auth`, `rest`, `meta`, `backend`, maupun `frontend`.
+- Tidak ditemukan regresi pada seluruh 12 skenario E2E FASE 02 maupun pada seluruh 4 target inti FASE 03.
+- `PUBLIC HTTPS DEPLOYMENT` dan `SEC-03` tetap tercatat jujur sebagai `NOT IMPLEMENTED / DITUNDA ke FASE 04–05`.
 
 ## 8. Git Status & Diff Summary
-- Branch aktif: `phase-03/guest-mode-and-hardening` (1 commit lokal baru di atas `0a3009d` mencakup 8 file target; `.env` tidak ter-stage; tanpa `git push` dan tanpa `git merge`).
-- Scan redaksi pada seluruh file target: `SCAN_HITS=0` (`0` secret `.env`, `0` JWT user mentah, `0` email pribadi, `0` path lokal pengguna).
+- Branch aktif: `phase-03/guest-mode-and-hardening` (1 commit lokal penutupan di atas `7c248df` mencakup tepat 6 file dokumen; tanpa `git merge` ke `master` dan tanpa `git push`).
+- Scan redaksi pada seluruh 6 file dokumen: `SCAN_HITS=0` (`0` secret `.env`, `0` JWT user mentah, `0` email pribadi, `0` path lokal pengguna).
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Catatan teknis minor yang langsung terselesaikan saat eksekusi:
-  1. Pada Kong `2.8.1` (`_format_version: "2.1"`), direktif transformasi deklaratif bernama `_transform: true` (dengan garis bawah di depan, bukan `transform: true`); langsung disesuaikan pada `kong.yml` sehingga `snapbox-kong` sehat 100%.
-  2. CLI `n8n import:workflow` pada `n8n:1.60.0` mengharapkan struktur JSON top-level berupa array `[{ ... }]`; `n8n/workflows/snapbox-photo-saved.json` telah disesuaikan ke format array standar ekspor n8n.
-- Tidak ada blocker. Siap menunggu QC Mandor sebelum melanjutkan ke **Batch 03-05 (`SB-P3-005`: Regresi E2E Penuh, Cleanup, Closure Docs & Phase Gate FASE 03)**.
+- Tidak ada blocker. Eksekusi FASE 03 telah tuntas pada branch `phase-03/guest-mode-and-hardening`; menunggu **FASE 03 Phase Gate QC Mandor** dan **persetujuan eksplisit Owner** untuk merge lokal ke `master`.
