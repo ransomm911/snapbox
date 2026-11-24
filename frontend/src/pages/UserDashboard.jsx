@@ -28,12 +28,12 @@ export default function UserDashboard({ navigate }) {
           <div className="sb-booth-copy">
             <span className="sb-booth-eyebrow">
               <Icon name="sparkle" size={13} />
-              <span>Studio Digital Image Processing</span>
+              <span>ANALOG PHOTO STUDIO</span>
             </span>
 
             <h2 className="sb-booth-title">Studio Photobooth</h2>
             <p className="sb-booth-desc">
-              Abadikan momen dalam rangkaian 4 pose otomatis, olah piksel secara langsung dengan algoritma citra digital, lalu cetak photo strip beresolusi penuh.
+              Abadikan momen dalam rangkaian 4 pose otomatis, kreasikan 12 efek foto serta 9 frame artistik, lalu cetak photo strip beresolusi penuh.
             </p>
 
             <ol className="sb-booth-steps">
@@ -46,7 +46,7 @@ export default function UserDashboard({ navigate }) {
               <li className="sb-booth-step">
                 <span className="sb-booth-step-num">2</span>
                 <span>
-                  <strong>Edit 6 filter DIP</strong> serta atur kecerahan &amp; kontras
+                  <strong>Eksplorasi 12 efek foto</strong> serta atur kecerahan &amp; kontras
                 </span>
               </li>
               <li className="sb-booth-step">

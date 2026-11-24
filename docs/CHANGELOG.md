@@ -2,6 +2,23 @@
 
 Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 
+## [Unreleased — FASE 03.5] — 2026-11-24
+
+*(Commits lokal pada branch `phase-3.5/ui-ux-polish` di atas `master` @ `1d80577`: `f14a8c2` kickoff, `47e3cf3` UI/UX & Mobile Fix, `95461c6` Visual System Analog Film Lab & Guest-First Showcase, `4d8e9d2` 2-Column Live Contact Sheet Camera, `2f53661` 12 Efek Piksel & Hold-to-Compare, `8182c1f` 9 Frame Artistik Kurasi & 2-Column Exhibition Reveal, serta commit penutupan Batch 3.5-05B sebelum merge lokal `--no-ff` ke `master`.)*
+
+### Added
+- **Visual System Analog Film Lab & Guest-First Showcase (`95461c6`):** Menerapkan palet editorial (`#F4F0E8`, `#141312`, `#E04826`, darkroom `#141311`, Instrument Serif Italic + JetBrains Mono) serta halaman `LandingShowcasePage.jsx` pada `/` untuk tamu tanpa redirect ke `/login`.
+- **2-Column Live Contact Sheet Camera (`4d8e9d2`):** Menambahkan HUD viewfinder (`READY · 16:9` / `REC ●` & `FRAME 0X / 04`) pada `CameraPreview.jsx` dan panel Contact Sheet 4 slot real-time pada `PhotoboothPage.jsx` (1 baris horizontal di mobile `390px`).
+- **Photo Editor 12 Efek, Live Thumbnails & Hold-to-Compare (`2f53661`):** Menambahkan 6 efek piksel `ImageData` murni (`Sepia Film`, `Duotone`, `Halftone`, `Pixelate`, `Ink Sketch`, `Film Grain`) di `dipAlgorithms.js` dan meng-upgrade `PhotoEditor.jsx` dengan grid 12 Live Photo Thumbnails ter-cache (`<= 144px`) serta tombol `"Tahan untuk lihat asli"` (tetap menjaga `BUG-10` ekspor `1280x720`).
+- **9 Frame Artistik Kurasi & 2-Column Exhibition Reveal (`8182c1f`):** Membuat `frontend/src/utils/stripTemplates.js` (9 frame dalam 3 kategori dengan custom Canvas clip shapes & pemetaan aman ke enum resmi backend), memperbarui `PhotoStripComposer.jsx` dengan filter kategori & mini-preview SVG, serta merombak `FinalStripPreview.jsx` menjadi layout pameran 2 kolom.
+
+### Changed
+- **Mobile `390x844` & Admin Dashboard Polish (`47e3cf3`):** Memperbaiki single-row navbar/stepper, kontrol kamera mobile, kontras kartu `GalleryPage.jsx`, grid KPI 6 kolom, serta pagination client-side pada `AdminDashboard.jsx`.
+- **Clean Brand Copywriting (`SB-P35-005B`):** Menghapus seluruh jargon "DIP / Digital Image Processing / citra digital" dari teks tampilan pengguna, menyinkronkan copywriting `12 Efek` & `9 Frame`, serta menyingkat label kartu `35mm Film`.
+
+### Verified
+- `vite build` exit `0`, `node tests/e2e_phase2.mjs` (`12/12 PASS` + Cleanup PASS), 12 screenshot After v2 di `..\SnapBox-ui-audit-after-v2\` (`CONSOLE_ERRORS=0`, `NON_EXAMPLE_EMAILS=0`), Smoke QA (`DIP_TEXT_HITS=0`, `0` horizontal overflow Desktop & Mobile `390x844`), dan baseline DB (`52/12/186/52/22/22/52`) + `/app/uploads` (`186`) 100% utuh.
+
 ## [Unreleased — FASE 03] — 2026-11-24
 
 *(Commits lokal pada branch `phase-03/guest-mode-and-hardening` di atas `master` @ `40a057c`: `c1c2a0a` Batch 03-01 kickoff, `e2014d5` Batch 03-02 `BUG-10`, `0a3009d` Batch 03-03 `FR-11` Guest Mode & login redirect fix, `7c248df` Batch 03-04 Studio Auth via Kong & n8n `INT-01`, serta commit lokal Batch 03-05 penutupan dokumentasi pra-merge.)*

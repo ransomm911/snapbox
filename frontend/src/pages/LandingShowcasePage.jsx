@@ -33,8 +33,8 @@ const WORKFLOW_STEPS = [
   },
   {
     num: '02',
-    title: 'Olah Piksel DIP',
-    desc: 'Terapkan 6 algoritma citra digital langsung di browser — Grayscale, Histogram EQ, Sobel, hingga Threshold.',
+    title: 'Pilih Efek & Warna',
+    desc: 'Eksplorasi 12 efek foto studio serta atur kecerahan dan kontras langsung di browser—dari film analog, Duotone, Halftone, hingga sketsa tinta.',
   },
   {
     num: '03',
@@ -102,7 +102,7 @@ export default function LandingShowcasePage({ navigate }) {
         <section className="sb-landing-hero" aria-label="Pengenalan Studio SnapBox">
           <div className="sb-landing-hero-copy">
             <span className="sb-mono-label sb-landing-eyebrow">
-              ANALOG FILM LAB · DIGITAL IMAGE PROCESSING
+              ANALOG FILM LAB · PHOTO STUDIO
             </span>
 
             <h1 className="sb-landing-headline">
@@ -111,7 +111,7 @@ export default function LandingShowcasePage({ navigate }) {
             </h1>
 
             <p className="sb-landing-lead">
-              Ambil 4 pose otomatis dari kamera Anda, olah setiap piksel dengan algoritma DIP langsung di browser, lalu unduh photo strip PNG resolusi penuh atau simpan ke galeri.
+              Ambil 4 pose otomatis dari kamera Anda, kreasikan 12 efek foto dan 9 frame artistik langsung di browser, lalu unduh photo strip PNG resolusi penuh atau simpan ke galeri.
             </p>
 
             <div className="sb-landing-cta-row">
@@ -137,7 +137,7 @@ export default function LandingShowcasePage({ navigate }) {
             <div className="sb-landing-specs" aria-label="Spesifikasi Teknis Studio">
               <span>01 · 4 POSE AUTO</span>
               <span className="sb-landing-spec-sep" aria-hidden="true">|</span>
-              <span>02 · DIP PIXEL LAB</span>
+              <span>02 · 12 EFEK &amp; 9 FRAME</span>
               <span className="sb-landing-spec-sep" aria-hidden="true">|</span>
               <span>03 · FULL-RES PNG</span>
             </div>
@@ -162,7 +162,7 @@ export default function LandingShowcasePage({ navigate }) {
               </h2>
             </div>
             <p className="sb-landing-section-sub">
-              Tiga tata letak arsip siap pakai yang dirancang untuk cetak jernih dan proporsional.
+              Sembilan frame artistik kurasi siap pakai yang dirancang untuk cetak jernih dan proporsional.
             </p>
           </div>
 

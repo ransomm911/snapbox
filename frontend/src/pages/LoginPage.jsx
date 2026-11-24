@@ -167,7 +167,7 @@ export default function LoginPage({ navigate }) {
                   lineHeight: 1.5,
                 }}
               >
-                Ambil 4 pose, edit filter DIP, dan unduh PNG langsung tanpa login. Menyimpan sesi ke galeri memerlukan akun.
+                Ambil 4 pose, kreasikan 12 efek & 9 frame, lalu unduh PNG langsung tanpa login. Menyimpan sesi ke galeri memerlukan akun.
               </p>
             </div>
 

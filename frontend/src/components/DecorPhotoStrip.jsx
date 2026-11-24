@@ -149,7 +149,7 @@ export default function DecorPhotoStrip({ variant = 'auth' }) {
 
       <div className="sb-editorial-tagline">
         <span className="sb-editorial-dot" />
-        <span>4 Pose · 6 Filter DIP · Langsung Unduh</span>
+        <span>4 Pose · 12 Efek · 9 Frame</span>
       </div>
     </div>
   );

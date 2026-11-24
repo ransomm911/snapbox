@@ -360,7 +360,7 @@ export default function PhotoEditor({
           Edit <em className="sb-serif-italic">foto.</em>
         </h2>
         <p className="sb-cam-desc">
-          Pilih salah satu dari 12 olahan piksel DIP Lab dan sesuaikan pencahayaan tiap pose.
+          Pilih salah satu dari 12 efek foto studio dan sesuaikan pencahayaan tiap pose.
         </p>
       </div>
 
@@ -442,16 +442,16 @@ export default function PhotoEditor({
           <div className="sb-control-section">
             <div className="sb-dip-lab-head">
               <h3 className="sb-control-section-title">Preset filter</h3>
-              <span className="sb-mono-label sb-dip-lab-badge">12 EFEK DIP</span>
+              <span className="sb-mono-label sb-dip-lab-badge">12 EFEK FOTO</span>
             </div>
 
             <div className="sb-dip-group">
-              <span className="sb-mono-label sb-dip-group-label">01 · DASAR DIP</span>
+              <span className="sb-mono-label sb-dip-group-label">01 · KLASIK &amp; STUDIO</span>
               {renderPresetGrid(BASIC_PRESETS)}
             </div>
 
             <div className="sb-dip-group">
-              <span className="sb-mono-label sb-dip-group-label">02 · KREATIF DIP</span>
+              <span className="sb-mono-label sb-dip-group-label">02 · KREATIF &amp; FILM</span>
               {renderPresetGrid(CREATIVE_PRESETS)}
             </div>
           </div>

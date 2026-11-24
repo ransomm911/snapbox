@@ -1,9 +1,9 @@
 # SnapBox — Current Project State
 
 > **Status Dokumen:** Active (Single Source of Truth — Kondisi Terkini)  
-> **Tanggal Update:** 2026-11-24 (FASE 03 — Batch 03-06 Phase Gate Closure & Local Merge ke `master`)  
-> **Fase Aktif:** FASE 03 CLOSED (`QC PASS — Merged locally into master`; **FASE 04 BELUM DISETUJUI**)  
-> **Status Git & Working Tree:** Branch `phase-03/guest-mode-and-hardening` (di atas `master` @ `40a057c`; checkpoint commits: `c1c2a0a`, `e2014d5`, `0a3009d`, `7c248df`, `5613252`, dan commit penutupan Batch 03-06) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
+> **Tanggal Update:** 2026-11-24 (FASE 03.5 — Batch 3.5-05B Phase Gate Closure & Local Merge ke `master`)  
+> **Fase Aktif:** FASE 03.5 CLOSED (`QC PASS — Merged locally into master`; **FASE 04 BELUM DISETUJUI**)  
+> **Status Git & Working Tree:** Branch `phase-3.5/ui-ux-polish` (di atas `master` @ `1d80577`; checkpoint commits: `f14a8c2`, `47e3cf3`, `95461c6`, `4d8e9d2`, `2f53661`, `8182c1f`, dan commit penutupan Batch 3.5-05B) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
 
 ## 1. Ringkasan Progres Berbasis Bukti (17 Kriteria — Tanpa Skor Bobot Buatan)
 
@@ -22,12 +22,12 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit 
 
 | # | Fitur / Komponen | Dibuat? | Terintegrasi? | Diuji Runtime? | Terbukti Berjalan? | Status Klasifikasi |
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | UI/UX Design System (`theme.css`, `Icon.jsx`, `Navbar`, `ProfileMenu`, `ProtectedRoute.jsx`) | Ya | Ya | Ya (`vite build` + Manual UI Owner + Browser CDP) | Ya | `VERIFIED` |
-| 2 | Akses Kamera (`CameraPreview.jsx`) | Ya | Ya | Ya (Manual UI Owner + Fake Camera CDP `1280x720`) | Ya | `VERIFIED` |
-| 3 | Capture 4 Foto + Countdown + Review (`PhotoboothPage.jsx`) | Ya | Ya | Ya (`vite build` + Manual UI Owner + Browser CDP) | Ya | `VERIFIED` |
-| 4 | DIP Editor (6 Algoritma Piksel Client-Side — `BUG-10` Selesai) | Ya | Ya (Client-Side)* | Ya (Automated Browser CDP `e2014d5`, slider responsif + resolusi penuh terjaga, `consoleErrors=0`) | Ya | `VERIFIED` |
-| 5 | Photo Strip Composer (3 Template + Dekorasi `vintage_film` — `BUG-10` Selesai) | Ya | Ya | Ya (Automated Browser CDP `e2014d5`, dekorasi `sparkles` & `hearts` ter-render, `consoleErrors=0`) | Ya | `VERIFIED` |
-| 6 | Final Strip Preview, Download & Save | Ya | Ya | Ya (API `T05`–`T11` + Manual UI Owner + Browser CDP) | Ya | `VERIFIED` |
+| 1 | UI/UX Design System (`theme.css`, `Icon.jsx`, `Navbar`, `ProfileMenu`, `ProtectedRoute.jsx`, `LandingShowcasePage.jsx`) | Ya | Ya | Ya (`vite build` + Browser CDP Desktop/Mobile `390x844` + 12 Screenshot After v2) | Ya | `VERIFIED` |
+| 2 | Akses Kamera (`CameraPreview.jsx` + Analog HUD) | Ya | Ya | Ya (Manual UI Owner + Fake Camera CDP `1280x720`) | Ya | `VERIFIED` |
+| 3 | Capture 4 Foto + Countdown + Review + 2-Column Live Contact Sheet (`PhotoboothPage.jsx`) | Ya | Ya | Ya (`vite build` + Automated 4-Pose CDP Desktop/Mobile `390x844`) | Ya | `VERIFIED` |
+| 4 | Photo Editor (12 Efek Piksel Pure-Canvas, Live Thumbnails `144px` & Hold-to-Compare — `BUG-10` Utuh) | Ya | Ya (Client-Side)* | Ya (Automated Browser CDP `2f53661` & `DIP_TEXT_HITS=0`, ekspor `1280x720`, `consoleErrors=0`) | Ya | `VERIFIED` |
+| 5 | Photo Strip Composer (9 Frame Artistik Kurasi, Filter Kategori & Backend-Safe Mapping — `BUG-10` Utuh) | Ya | Ya | Ya (Automated 9-Frame CDP `8182c1f`, Save-API `201`, `consoleErrors=0`) | Ya | `VERIFIED` |
+| 6 | Final Strip Preview 2-Column Exhibition Reveal, Download & Save | Ya | Ya | Ya (API `T05`–`T11` + Automated Browser CDP `8182c1f` + Guest `FR-11`) | Ya | `VERIFIED` |
 | 7 | Backend Storage (`/app/uploads` + DB) | Ya | Ya | Ya (`T05`, `T07`–`T09`, `T11`) | Ya | `VERIFIED` |
 | 8 | Gallery Pribadi (`GalleryPage.jsx`) | Ya | Ya | Ya (API `T05`, `T09` + Manual UI Owner) | Ya | `VERIFIED` |
 | 9 | Auth & RBAC (GoTrue + JWT + RLS + `07_security_hardening.sql` + Login Redirect Fix) | Ya | Ya | Ya (`T02`–`T06`, `T10` + Browser CDP `0a3009d`) | Ya | `VERIFIED` |
@@ -42,9 +42,9 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 03 (pemisahan eksplisit 
 
 *\*Catatan #4: Seluruh 6 algoritma DIP bekerja 100% client-side di frontend dan telah dioptimasi pada `BUG-10` (`e2014d5`); tabel `public.filters` di DB tetap terjaga utuh (`12` baris) sebagai katalog referensi.*
 
-### Baseline Data & Penyimpanan Terverifikasi (Snapshot Pasca Regresi Batch 03-05)
-- `auth.users`: `52` | `public.filters`: `12` | `public.photos`: `177` | `public.profiles`: `52` | `public.sessions`: `21` | `public.strips`: `21` | `public.user_roles`: `52`
-- `/app/uploads`: `177` file (`leftover_e2e_users = 0`, `0` file uji tersisa)
+### Baseline Data & Penyimpanan Terverifikasi (Snapshot Penutupan FASE 3.5)
+- `auth.users`: `52` | `public.filters`: `12` | `public.photos`: `186` | `public.profiles`: `52` | `public.sessions`: `22` | `public.strips`: `22` | `public.user_roles`: `52`
+- `/app/uploads`: `186` file (`leftover_e2e_users = 0`, `0` file uji tersisa)
 - Backup eksternal aman tersedia di luar repo (`..\SnapBox-backups\phase02_batch1_20261124_012140` dan `..\SnapBox-backups\phase-03-batch-04`).
 
 ## 3. Keputusan Produk Owner (Final)

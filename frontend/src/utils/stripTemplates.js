@@ -760,7 +760,7 @@ function renderIndieZine(ctx, imgs, { bgColor, caption, showDate, dateText, deco
   ctx.fillStyle = p.textColor;
   ctx.font = '600 15px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('PRESS: SNAPBOX DIP LAB', 76, footRuleY + 40);
+  ctx.fillText('PRESS: SNAPBOX FILM LAB', 76, footRuleY + 40);
 
   if (showDate && dateText) {
     ctx.textAlign = 'right';
@@ -1031,7 +1031,7 @@ export const STRIP_TEMPLATES = [
   },
   {
     id: 'vintage_film',
-    name: '35mm Film Negative',
+    name: '35mm Film',
     category: 'editorial',
     categoryLabel: 'Editorial & Film',
     desc: 'Strip klise film 35mm dengan sprocket kiri-kanan & polaroid footer.',
