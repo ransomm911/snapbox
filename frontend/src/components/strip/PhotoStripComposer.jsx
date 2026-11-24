@@ -371,13 +371,12 @@ export default function PhotoStripComposer({
             {/* Real Canvas element */}
             <canvas
               ref={canvasRef}
+              className="sb-composer-canvas"
               style={{
                 maxWidth: '100%',
                 height: 'auto',
                 maxHeight: template === 'modern_grid' ? 540 : 620,
                 objectFit: 'contain',
-                borderRadius: 'var(--r-img)',
-                border: '1px solid var(--line)',
               }}
             />
             {isComposing && (
@@ -497,16 +496,15 @@ export default function PhotoStripComposer({
           {/* 4. Simple Decoration */}
           <div className="sb-control-section">
             <h3 className="sb-control-section-title">Hiasan strip</h3>
-            <div className="sb-chip-grid">
+            <div className="sb-decor-options-grid">
               {DECORATIONS.map((d) => (
                 <button
                   key={d.id}
                   type="button"
                   className={`sb-filter-chip ${decoration === d.id ? 'active' : ''}`}
                   onClick={() => setDecoration(d.id)}
-                  style={{ gap: 6 }}
                 >
-                  {d.icon && <Icon name={d.icon} size={14} />}
+                  {d.icon && <Icon name={d.icon} size={13} />}
                   <span>{d.label}</span>
                 </button>
               ))}

@@ -10,6 +10,8 @@ import {
 } from '../services/auth';
 import Icon from '../components/Icon';
 
+const PAGE_SIZE = 12;
+
 function formatBytes(bytes) {
   if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return '—';
   const num = Number(bytes);
@@ -43,6 +45,11 @@ export default function AdminDashboard({ navigate }) {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('users'); // 'users' | 'sessions'
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeTab]);
 
   // Admin Session Inspection Modal
   const [inspectSessionId, setInspectSessionId] = useState(null);
@@ -159,6 +166,16 @@ export default function AdminDashboard({ navigate }) {
     return codeMatch || nameMatch || emailMatch || templateMatch;
   });
 
+  const totalUserPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const safeUserPage = Math.min(currentPage, totalUserPages);
+  const userStartIdx = (safeUserPage - 1) * PAGE_SIZE;
+  const paginatedUsers = filteredUsers.slice(userStartIdx, userStartIdx + PAGE_SIZE);
+
+  const totalSessionPages = Math.max(1, Math.ceil(filteredSessions.length / PAGE_SIZE));
+  const safeSessionPage = Math.min(currentPage, totalSessionPages);
+  const sessionStartIdx = (safeSessionPage - 1) * PAGE_SIZE;
+  const paginatedSessions = filteredSessions.slice(sessionStartIdx, sessionStartIdx + PAGE_SIZE);
+
   return (
     <div className="sb-admin-page">
       <div className="sb-admin-container">
@@ -189,34 +206,29 @@ export default function AdminDashboard({ navigate }) {
           </div>
         )}
 
-        {/* Stats Row */}
+        {/* Stats Row (6-Column Proportional KPI Grid) */}
         {stats && (
           <div className="sb-admin-stats-row">
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">{stats.total_accounts ?? users.length}</span>
               <span className="sb-admin-stat-label">Akun terdaftar</span>
             </div>
-            <div className="sb-admin-stat-divider" />
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">{stats.total_sessions ?? sessions.length}</span>
               <span className="sb-admin-stat-label">Sesi photobooth</span>
             </div>
-            <div className="sb-admin-stat-divider" />
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">{stats.total_photos ?? 0}</span>
               <span className="sb-admin-stat-label">File foto</span>
             </div>
-            <div className="sb-admin-stat-divider" />
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">{stats.total_strips ?? 0}</span>
               <span className="sb-admin-stat-label">Photo strip</span>
             </div>
-            <div className="sb-admin-stat-divider" />
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">{formatBytes(stats.storage_bytes ?? 0)}</span>
               <span className="sb-admin-stat-label">Storage terpakai</span>
             </div>
-            <div className="sb-admin-stat-divider" />
             <div className="sb-admin-stat">
               <span className="sb-admin-stat-value">
                 {stats.admin_count ?? 1} / {stats.user_count ?? 0}
@@ -278,91 +290,127 @@ export default function AdminDashboard({ navigate }) {
                 <span>Tidak ada pengguna yang sesuai pencarian.</span>
               </div>
             ) : (
-              <div className="sb-admin-table-wrap">
-                <table className="sb-admin-table">
-                  <thead>
-                    <tr className="sb-admin-thead-row">
-                      <th className="sb-admin-th">Pengguna</th>
-                      <th className="sb-admin-th">Email</th>
-                      <th className="sb-admin-th">Peran</th>
-                      <th className="sb-admin-th">Terdaftar</th>
-                      <th className="sb-admin-th sb-admin-th-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredUsers.map((u) => {
-                      const isSelf = u.id === user.id;
-                      const isAdminUser = u.role === 'admin';
-                      const isUpdating = updatingId === u.id;
+              <>
+                <div className="sb-admin-table-wrap">
+                  <table className="sb-admin-table">
+                    <thead>
+                      <tr className="sb-admin-thead-row">
+                        <th className="sb-admin-th">Pengguna</th>
+                        <th className="sb-admin-th">Email</th>
+                        <th className="sb-admin-th">Peran</th>
+                        <th className="sb-admin-th">Terdaftar</th>
+                        <th className="sb-admin-th sb-admin-th-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedUsers.map((u) => {
+                        const isSelf = u.id === user.id;
+                        const isAdminUser = u.role === 'admin';
+                        const isUpdating = updatingId === u.id;
 
-                      return (
-                        <tr key={u.id} className="sb-admin-tr">
-                          {/* Name & Avatar */}
-                          <td className="sb-admin-td">
-                            <div className="sb-admin-user-cell">
-                              <div className="sb-admin-avatar">
-                                {(u.full_name || u.email || 'U')[0].toUpperCase()}
-                              </div>
-                              <div>
-                                <div className="sb-admin-user-name">
-                                  {u.full_name || 'Tanpa Nama'}
-                                  {isSelf && <span className="sb-admin-self-pill">Anda</span>}
+                        return (
+                          <tr key={u.id} className="sb-admin-tr">
+                            {/* Name & Avatar */}
+                            <td className="sb-admin-td">
+                              <div className="sb-admin-user-cell">
+                                <div className="sb-admin-avatar">
+                                  {(u.full_name || u.email || 'U')[0].toUpperCase()}
                                 </div>
-                                <div className="sb-admin-user-id">ID: {u.id.slice(0, 8)}...</div>
+                                <div>
+                                  <div className="sb-admin-user-name">
+                                    {u.full_name || 'Tanpa Nama'}
+                                    {isSelf && <span className="sb-admin-self-pill">Anda</span>}
+                                  </div>
+                                  <div className="sb-admin-user-id">ID: {u.id.slice(0, 8)}...</div>
+                                </div>
                               </div>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Email */}
-                          <td className="sb-admin-td">
-                            <span className="sb-admin-email">{u.email}</span>
-                          </td>
+                            {/* Email */}
+                            <td className="sb-admin-td">
+                              <span className="sb-admin-email">{u.email}</span>
+                            </td>
 
-                          {/* Role */}
-                          <td className="sb-admin-td">
-                            <span className="sb-admin-role-pill">
-                              {isAdminUser ? 'Admin' : 'User'}
-                            </span>
-                          </td>
-
-                          {/* Date */}
-                          <td className="sb-admin-td sb-admin-td-nowrap">
-                            <span className="sb-admin-date">
-                              {u.created_at
-                                ? new Date(u.created_at).toLocaleDateString('id-ID', {
-                                    year: 'numeric',
-                                    month: 'short',
-                                    day: 'numeric',
-                                  })
-                                : '-'}
-                            </span>
-                          </td>
-
-                          {/* Action */}
-                          <td className="sb-admin-td sb-admin-td-right">
-                            {isSelf ? (
-                              <span className="sb-admin-locked">Akun aktif (terkunci)</span>
-                            ) : (
-                              <button
-                                type="button"
-                                className={`sb-admin-role-btn ${isAdminUser ? 'demote' : ''}`}
-                                onClick={() => handleToggleRole(u)}
-                                disabled={isUpdating}
+                            {/* Role */}
+                            <td className="sb-admin-td">
+                              <span
+                                className={`sb-admin-role-pill ${isAdminUser ? 'is-admin' : ''}`.trim()}
                               >
-                                {isUpdating
-                                  ? 'Memproses...'
-                                  : isAdminUser
-                                  ? 'Ubah ke user'
-                                  : 'Jadikan admin'}
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                                {isAdminUser && <Icon name="shield" size={12} />}
+                                <span>{isAdminUser ? 'Admin' : 'User'}</span>
+                              </span>
+                            </td>
+
+                            {/* Date */}
+                            <td className="sb-admin-td sb-admin-td-nowrap">
+                              <span className="sb-admin-date">
+                                {u.created_at
+                                  ? new Date(u.created_at).toLocaleDateString('id-ID', {
+                                      year: 'numeric',
+                                      month: 'short',
+                                      day: 'numeric',
+                                    })
+                                  : '-'}
+                              </span>
+                            </td>
+
+                            {/* Action */}
+                            <td className="sb-admin-td sb-admin-td-right">
+                              {isSelf ? (
+                                <span className="sb-admin-locked">Akun aktif (terkunci)</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className={`sb-admin-role-btn ${isAdminUser ? 'demote' : ''}`}
+                                  onClick={() => handleToggleRole(u)}
+                                  disabled={isUpdating}
+                                >
+                                  {isUpdating
+                                    ? 'Memproses...'
+                                    : isAdminUser
+                                    ? 'Ubah ke user'
+                                    : 'Jadikan admin'}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="sb-admin-pagination">
+                  <span className="sb-admin-page-info">
+                    Menampilkan {userStartIdx + 1}-
+                    {Math.min(userStartIdx + PAGE_SIZE, filteredUsers.length)} dari{' '}
+                    {filteredUsers.length} akun
+                  </span>
+                  <div className="sb-admin-page-controls">
+                    <button
+                      type="button"
+                      className="sb-admin-page-btn"
+                      onClick={() => setCurrentPage(Math.max(1, safeUserPage - 1))}
+                      disabled={safeUserPage <= 1}
+                    >
+                      <Icon name="chevron-left" size={14} />
+                      <span>Sebelumnya</span>
+                    </button>
+                    <span className="sb-admin-page-indicator">
+                      Halaman {safeUserPage} / {totalUserPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="sb-admin-page-btn"
+                      onClick={() => setCurrentPage(Math.min(totalUserPages, safeUserPage + 1))}
+                      disabled={safeUserPage >= totalUserPages}
+                    >
+                      <span>Berikutnya</span>
+                      <Icon name="chevron-right" size={14} />
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -399,91 +447,124 @@ export default function AdminDashboard({ navigate }) {
                 <span>Belum ada sesi photobooth tersimpan.</span>
               </div>
             ) : (
-              <div className="sb-admin-table-wrap">
-                <table className="sb-admin-table">
-                  <thead>
-                    <tr className="sb-admin-thead-row">
-                      <th className="sb-admin-th">Kode sesi</th>
-                      <th className="sb-admin-th">Nama sesi</th>
-                      <th className="sb-admin-th">Pemilik</th>
-                      <th className="sb-admin-th">Template</th>
-                      <th className="sb-admin-th">Foto</th>
-                      <th className="sb-admin-th">Photo strip</th>
-                      <th className="sb-admin-th">Tanggal</th>
-                      <th className="sb-admin-th sb-admin-th-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredSessions.map((s) => (
-                      <tr key={s.id} className="sb-admin-tr">
-                        {/* Session Code */}
-                        <td className="sb-admin-td sb-admin-td-nowrap">
-                          <span className="sb-admin-code-pill">{s.session_code || '-'}</span>
-                        </td>
-
-                        {/* Session Name */}
-                        <td className="sb-admin-td">
-                          <span className="sb-admin-session-name">
-                            {s.session_name || 'Sesi Photobooth'}
-                          </span>
-                        </td>
-
-                        {/* Owner */}
-                        <td className="sb-admin-td">
-                          <div className="sb-admin-owner-name">{s.user_name || 'Tanpa Nama'}</div>
-                          <div className="sb-admin-owner-email">{s.user_email}</div>
-                        </td>
-
-                        {/* Template */}
-                        <td className="sb-admin-td">
-                          <span className="sb-admin-template-pill">
-                            {formatTemplateName(s.template_name)}
-                          </span>
-                        </td>
-
-                        {/* Photo Count */}
-                        <td className="sb-admin-td sb-admin-td-nowrap">
-                          <span className="sb-admin-count-text">{s.photo_count || 4} foto</span>
-                        </td>
-
-                        {/* Strip Status */}
-                        <td className="sb-admin-td sb-admin-td-nowrap">
-                          <span className={`sb-admin-strip-pill ${s.has_strip ? 'has-strip' : ''}`}>
-                            {s.has_strip ? `PNG (${s.download_count}x unduh)` : 'Belum ada'}
-                          </span>
-                        </td>
-
-                        {/* Created At */}
-                        <td className="sb-admin-td sb-admin-td-nowrap">
-                          <span className="sb-admin-date">
-                            {s.created_at
-                              ? new Date(s.created_at).toLocaleDateString('id-ID', {
-                                  year: 'numeric',
-                                  month: 'short',
-                                  day: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })
-                              : '-'}
-                          </span>
-                        </td>
-
-                        {/* Action: Inspect */}
-                        <td className="sb-admin-td sb-admin-td-right">
-                          <button
-                            type="button"
-                            className="sb-admin-inspect-btn"
-                            onClick={() => handleInspectSession(s.id)}
-                          >
-                            <Icon name="eye" size={14} />
-                            <span>Detail</span>
-                          </button>
-                        </td>
+              <>
+                <div className="sb-admin-table-wrap">
+                  <table className="sb-admin-table">
+                    <thead>
+                      <tr className="sb-admin-thead-row">
+                        <th className="sb-admin-th">Kode sesi</th>
+                        <th className="sb-admin-th">Nama sesi</th>
+                        <th className="sb-admin-th">Pemilik</th>
+                        <th className="sb-admin-th">Template</th>
+                        <th className="sb-admin-th">Foto</th>
+                        <th className="sb-admin-th">Photo strip</th>
+                        <th className="sb-admin-th">Tanggal</th>
+                        <th className="sb-admin-th sb-admin-th-right">Aksi</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {paginatedSessions.map((s) => (
+                        <tr key={s.id} className="sb-admin-tr">
+                          {/* Session Code */}
+                          <td className="sb-admin-td sb-admin-td-nowrap">
+                            <span className="sb-admin-code-pill">{s.session_code || '-'}</span>
+                          </td>
+
+                          {/* Session Name */}
+                          <td className="sb-admin-td">
+                            <span className="sb-admin-session-name">
+                              {s.session_name || 'Sesi Photobooth'}
+                            </span>
+                          </td>
+
+                          {/* Owner */}
+                          <td className="sb-admin-td">
+                            <div className="sb-admin-owner-name">{s.user_name || 'Tanpa Nama'}</div>
+                            <div className="sb-admin-owner-email">{s.user_email}</div>
+                          </td>
+
+                          {/* Template */}
+                          <td className="sb-admin-td">
+                            <span className="sb-admin-template-pill">
+                              {formatTemplateName(s.template_name)}
+                            </span>
+                          </td>
+
+                          {/* Photo Count */}
+                          <td className="sb-admin-td sb-admin-td-nowrap">
+                            <span className="sb-admin-count-text">{s.photo_count || 4} foto</span>
+                          </td>
+
+                          {/* Strip Status */}
+                          <td className="sb-admin-td sb-admin-td-nowrap">
+                            <span className={`sb-admin-strip-pill ${s.has_strip ? 'has-strip' : ''}`}>
+                              {s.has_strip ? `PNG (${s.download_count}x unduh)` : 'Belum ada'}
+                            </span>
+                          </td>
+
+                          {/* Created At */}
+                          <td className="sb-admin-td sb-admin-td-nowrap">
+                            <span className="sb-admin-date">
+                              {s.created_at
+                                ? new Date(s.created_at).toLocaleDateString('id-ID', {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })
+                                : '-'}
+                            </span>
+                          </td>
+
+                          {/* Action: Inspect */}
+                          <td className="sb-admin-td sb-admin-td-right">
+                            <button
+                              type="button"
+                              className="sb-admin-inspect-btn"
+                              onClick={() => handleInspectSession(s.id)}
+                            >
+                              <Icon name="eye" size={14} />
+                              <span>Detail</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="sb-admin-pagination">
+                  <span className="sb-admin-page-info">
+                    Menampilkan {sessionStartIdx + 1}-
+                    {Math.min(sessionStartIdx + PAGE_SIZE, filteredSessions.length)} dari{' '}
+                    {filteredSessions.length} sesi
+                  </span>
+                  <div className="sb-admin-page-controls">
+                    <button
+                      type="button"
+                      className="sb-admin-page-btn"
+                      onClick={() => setCurrentPage(Math.max(1, safeSessionPage - 1))}
+                      disabled={safeSessionPage <= 1}
+                    >
+                      <Icon name="chevron-left" size={14} />
+                      <span>Sebelumnya</span>
+                    </button>
+                    <span className="sb-admin-page-indicator">
+                      Halaman {safeSessionPage} / {totalSessionPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="sb-admin-page-btn"
+                      onClick={() => setCurrentPage(Math.min(totalSessionPages, safeSessionPage + 1))}
+                      disabled={safeSessionPage >= totalSessionPages}
+                    >
+                      <span>Berikutnya</span>
+                      <Icon name="chevron-right" size={14} />
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}

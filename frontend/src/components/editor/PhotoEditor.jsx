@@ -268,13 +268,13 @@ export default function PhotoEditor({
                 position: 'absolute',
                 top: 14,
                 left: 14,
-                backgroundColor: 'rgba(10, 9, 10, 0.72)',
-                color: 'var(--ink)',
+                backgroundColor: 'rgba(18, 17, 19, 0.75)',
+                color: '#FFFFFF',
                 padding: '4px 12px',
                 borderRadius: 'var(--r-pill)',
                 fontSize: 12,
                 fontWeight: 500,
-                border: '1px solid var(--line)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
                 backdropFilter: 'blur(4px)',
               }}
             >
@@ -309,8 +309,8 @@ export default function PhotoEditor({
                     position: 'absolute',
                     bottom: 4,
                     right: 4,
-                    backgroundColor: 'rgba(10, 9, 10, 0.75)',
-                    color: 'var(--ink)',
+                    backgroundColor: 'rgba(18, 17, 19, 0.75)',
+                    color: '#FFFFFF',
                     fontSize: 11,
                     fontWeight: 500,
                     padding: '1px 6px',
@@ -329,7 +329,7 @@ export default function PhotoEditor({
           {/* Section 1: Presets */}
           <div className="sb-control-section">
             <h3 className="sb-control-section-title">Preset filter</h3>
-            <div className="sb-chip-grid">
+            <div className="sb-preset-grid">
               <button
                 type="button"
                 className={`sb-filter-chip ${isNormalActive ? 'active' : ''}`}

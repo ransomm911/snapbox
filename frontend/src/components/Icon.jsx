@@ -111,12 +111,27 @@ export default function Icon({
             <circle cx="12" cy="7" r="4" />
           </>
         );
+      case 'arrow-left':
+        return (
+          <>
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </>
+        );
       case 'arrow-right':
         return (
           <>
             <line x1="5" y1="12" x2="19" y2="12" />
             <polyline points="12 5 19 12 12 19" />
           </>
+        );
+      case 'chevron-left':
+        return (
+          <polyline points="15 18 9 12 15 6" />
+        );
+      case 'chevron-right':
+        return (
+          <polyline points="9 18 15 12 9 6" />
         );
       case 'check':
         return (

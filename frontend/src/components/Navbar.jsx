@@ -124,8 +124,8 @@ export default function Navbar({ currentPath, navigate }) {
               </div>
             </>
           ) : (
-            <div className="sb-nav-links" style={{ gap: 8 }}>
-              <span className="sb-chip" aria-label="Status mode tamu">
+            <div className="sb-nav-links sb-nav-guest-links">
+              <span className="sb-chip sb-nav-guest-chip" aria-label="Status mode tamu">
                 <Icon name="user" size={13} />
                 <span>Mode Tamu</span>
               </span>
