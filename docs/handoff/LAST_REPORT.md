@@ -1,73 +1,66 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P3-002` (Batch 03-02 — Perbaikan `BUG-10` + Automated UI QA + Pre-Pull `FR-11`)
+- **Task ID Terakhir:** `SB-P3-003` (Batch 03-03 — Implementasi `FR-11` Guest / Quick Booth Mode + Perbaikan Login Redirect + Pre-Pull `INT-01`)
 - **Fase:** `PHASE 03 — Feature Completion, Guest Mode & Infra Hardening`
-- **Status Akhir:** `COMPLETED — AWAITING MANDOR QC BEFORE BATCH 03-03`
+- **Status Akhir:** `COMPLETED — AWAITING MANDOR QC BEFORE BATCH 03-04`
 - **Waktu Eksekusi:** 2026-11-24 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P3-002` (Batch 03-02):** Perbaikan `BUG-10` pada `frontend/src/components/editor/PhotoEditor.jsx` dan `frontend/src/components/strip/PhotoStripComposer.jsx`, verifikasi production build & automated browser UI QA (`console error = 0`), cleanup & verifikasi baseline DB/`/app/uploads`, pemutakhiran dokumen FASE 03, 1 commit lokal, dan penarikan bukti mentah 5 file frontend target Batch 03-03 (`FR-11`).
+- **`SB-P3-003` (Batch 03-03):** Implementasi `FR-11` (Guest / Quick Booth Mode) pada frontend (`App.jsx`, `LoginPage.jsx`, `Navbar.jsx`, `PhotoboothPage.jsx`, `FinalStripPreview.jsx`), perbaikan minor redirect bounce saat login, verifikasi `vite build` & automated browser UI/security QA, cleanup & verifikasi baseline DB/`/app/uploads`, 1 commit lokal checkpoint, dan pre-pull read-only target Batch 03-04 (`n8nService.js`, `photos.js`, workflow n8n `YeU6pVdlo1CIITqp`).
 
 ## 2. Status Akhir Task
-`VERIFIED` — Build produksi lulus (`vite build`, exit 0), automated browser UI QA lulus seluruh skenario (`consoleErrors=0`, `pageExceptions=0`), cleanup data uji 100% bersih (baseline DB & `/app/uploads` identik dengan Pre-Flight), 0 sentuhan pada backend/infra/`package.json`/DB.
+`VERIFIED` — Build produksi lulus (`vite build`, exit 0), seluruh suite automated UI & security QA (Suites A, B, C) lulus 100% (`consoleErrors=0`, `pageExceptions=0`, `0` request simpan DB oleh tamu, `HTTP 401` tetap aktif untuk endpoint privat tanpa token), cleanup data uji 100% bersih (baseline DB & `/app/uploads` identik Pre-Flight), dan 0 sentuhan pada backend/infra/`package.json`/DB.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Optimasi Performa Slider DIP (`PhotoEditor.jsx`):**
-   - Menambahkan `PREVIEW_MAX_WIDTH = 480`, `SLIDER_DEBOUNCE_MS = 45`, helper `createPreviewImage(fullImg)` (hanya melakukan downscale jika `naturalWidth > 480`, mempertahankan rasio aspek), serta `previewImgCacheRef`, `filtersRef`, dan `previewTimerRef`.
-   - Saat slider `brightness`, `contrast`, atau `threshold` digeser, state `filters` langsung diperbarui agar angka tampil instan, sedangkan pemrosesan kanvas pratinjau dijadwalkan melalui debounce `45ms` terhadap `previewImgCacheRef` (timer lama selalu dibatalkan saat ada input baru maupun saat unmount).
-   - Menambahkan `handleContinueToStrip()` yang membatalkan timer debounce tertunda dan memproses ulang seluruh 4 foto dari `imgCacheRef` (**resolusi asli penuh**) memakai `filtersRef.current` terbaru via `processImageToDataUrl` sebelum meneruskannya ke `onContinueToStrip(fullResPhotos)`.
-   - Seluruh preset (`Normal`, `Grayscale`, `Thresholding`, `Histogram EQ`, `Sobel Edge`, `Vivid Boost`) serta aksi batch (`Reset foto ini`, `Reset semua`, `Terapkan ke semua foto`) dipertahankan dan tetap berfungsi penuh.
-2. **Dekorasi Template `vintage_film` (`PhotoStripComposer.jsx`):**
-   - Menambahkan render dekorasi `sparkles` (`✨`) dan `hearts` (`💖`) di dalam blok `template === 'vintage_film'` pada zona aman di dalam margin lubang film (`marginFilmW = 44`): header kiri/kanan (`x = 92` & `x = W - 92`, `y = 54`) serta footer polaroid kiri/kanan (`x = 96` & `x = W - 96`, `y = polaroidY + 50`), dengan warna kontras untuk latar terang maupun gelap, serta 0 dekorasi saat `decoration === 'none'`.
-3. **Verifikasi Build & Automated Browser UI QA:**
-   - Menjalankan `npm run build` di container `snapbox-frontend` (exit 0, `/app/dist` dibersihkan).
-   - Menjalankan automated browser UI QA terisolasi (headless Chrome CDP + fake camera `1280×720`, tanpa mengubah `package.json` repo) dengan user uji sementara, menguji 4 pose capture, preview `480×270`, preset, sweep slider Brightness/Contrast/Threshold, ekspor resolusi penuh `1280×720` ke `PhotoStripComposer`, dan uji objektif kanvas `vintage_film` (`none` vs `sparkles` vs `hearts`) pada `#FFFFFF` dan `#18181B`.
+1. **Pembukaan Akses Quick Booth & Perbaikan Login Redirect (`App.jsx`, `LoginPage.jsx`):**
+   - Membuka `/camera` di `App.jsx` tanpa `ProtectedRoute`, sementara `/dashboard`, `/admin`, dan `/gallery` tetap terlindungi. `NotFound` adaptif sesuai status auth.
+   - Menambahkan CTA sekunder **"Coba langsung tanpa akun (Quick Booth)"** beserta keterangan singkat di `LoginPage.jsx`, dan memindahkan redirect pasca-login ke `useEffect` berbasis `!authLoading && isAuthenticated` agar navigasi ke `/dashboard` atau `/admin` terjadi setelah state user ter-commit tanpa bounce ke `/login`.
+2. **UI Adaptif Mode Tamu (`Navbar.jsx`, `PhotoboothPage.jsx`, `FinalStripPreview.jsx`):**
+   - `Navbar.jsx` menampilkan chip `Mode Tamu` + tombol `Masuk` & `Daftar` saat belum login tanpa merusak navbar user login.
+   - `PhotoboothPage.jsx` menampilkan link kembali `/login` (`Kembali ke halaman masuk`) dan chip `Mode Tamu` saat belum login.
+   - `FinalStripPreview.jsx` menampilkan info banner Mode Tamu, menjadikan **"Unduh file PNG"** sebagai tombol utama (`sb-btn-primary`) 100% client-side, menyembunyikan tombol simpan DB, dan menyediakan tombol sekunder **"Masuk untuk simpan galeri"**.
+3. **Verifikasi Build & Automated UI + Security QA:**
+   - Menjalankan `npm run build` di `snapbox-frontend` (exit 0) dan 3 suite automated browser CDP + fake camera `1280×720`:
+     - Suite A: Alur penuh Guest Mode (CTA Quick Booth -> `/camera` -> 4 pose -> `PhotoEditor` Grayscale + Brightness slider -> `PhotoStripComposer` `vintage_film` + `sparkles` -> `FinalStripPreview` -> unduh `SnapBox_PhotoStrip_*.png`), `0` request `POST /api/photos/sessions`, `0` error HTTP/console/exception.
+     - Suite B: Tamu mengakses `/dashboard`, `/gallery`, `/admin` langsung diredirect ke `/login`; `POST /api/photos/sessions` dan `GET /api/auth/me` tanpa token mengembalikan `HTTP 401`.
+     - Suite C: Regresi login user dummy langsung mendarat di `/dashboard` (`navLog=["/dashboard"]`, `0` bounce), dan `/camera` sebagai user login menampilkan `Kembali ke dashboard` tanpa chip `Mode Tamu`.
 4. **Cleanup, Baseline & Dokumen:**
-   - Menghapus user uji sementara via GoTrue Admin API (`HTTP 200`) dan menghapus skrip sementara di luar repo.
-   - Memverifikasi baseline DB & `/app/uploads` identik 100% dengan Pre-Flight.
-   - Memutakhirkan `docs/phases/PHASE_03.md`, `docs/handoff/CURRENT_TASK.md`, dan `docs/handoff/LAST_REPORT.md`, lalu melakukan 1 commit lokal untuk tepat 5 file.
+   - Menghapus user uji dummy (`HTTP 200`) dan skrip sementara; memverifikasi baseline DB & `/app/uploads` identik Pre-Flight.
+   - Memutakhirkan `docs/phases/PHASE_03.md`, `docs/handoff/CURRENT_TASK.md`, dan `docs/handoff/LAST_REPORT.md` sebelum commit lokal.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Diubah (5 file pada commit lokal Batch 03-02):**
-  - `frontend/src/components/editor/PhotoEditor.jsx`
-  - `frontend/src/components/strip/PhotoStripComposer.jsx`
+- **Diubah:**
+  - `frontend/src/App.jsx`
+  - `frontend/src/pages/LoginPage.jsx`
+  - `frontend/src/components/Navbar.jsx`
+  - `frontend/src/pages/PhotoboothPage.jsx`
+  - `frontend/src/components/strip/FinalStripPreview.jsx`
   - `docs/phases/PHASE_03.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Ditambahkan / Dihapus:** Tidak ada. (`package.json`, `backend/`, `docker-compose.yml`, `kong.yml`, `.env*`, dan skema DB tidak disentuh.)
+- **Ditambahkan / Dihapus:** Tidak ada. (`backend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `package.json`, dan skema DB tidak disentuh.)
 
 ## 5. Alasan Perubahan
-Menyelesaikan `BUG-10` sesuai kontrak `SB-P3-002` di `docs/phases/PHASE_03.md` agar slider DIP berjalan halus pada perangkat lokal tanpa mengorbankan ketajaman resolusi hasil strip, sekaligus melengkapi fitur dekorasi yang sebelumnya belum ter-render pada template `vintage_film`.
+Mengimplementasikan fitur `FR-11` (Guest / Quick Booth Mode — Option 1) agar pengunjung tanpa akun dapat mencoba alur photobooth penuh secara client-side hingga mengunduh PNG tanpa melemahkan proteksi API/DB backend, sekaligus memperbaiki redirect bounce saat login user biasa.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Production Build:** `docker exec snapbox-frontend sh -c "npm run build && rm -rf /app/dist"` → `✓ 50 modules transformed`, `dist/assets/index-B39hguGi.js 237.40 kB`, `✓ built in 1.45s` (exit 0).
-- **Automated Browser UI QA (Chrome Headless CDP, fake camera `1280×720`):**
-  - 4 pose tertangkap: `4 × 1280x720`.
-  - Preview `PhotoEditor`: `480x270` (downscaled dari `1280x720`).
-  - Preset (`Grayscale`, `Thresholding`, `Sobel Edge`, `Vivid Boost`, `Normal`): semua `active=true` (~`90ms` termasuk settle 80ms).
-  - Sweep slider:
-    - Brightness (`-40..+40`): `maxDispatchMs=3.5ms`, `finalUiLabel=+40`, `previewUpdated=true`, `previewDims=480x270`.
-    - Contrast (`-20..+35`): `maxDispatchMs=3.9ms`, `finalUiLabel=+35`, `previewUpdated=true`, `previewDims=480x270`.
-    - Threshold (`90..180`): `maxDispatchMs=3.7ms`, `finalUiLabel=180`, `previewUpdated=true`, `previewDims=480x270`.
-  - Ekspor saat klik **"Lanjut ke susun strip"** (`193.8ms`): seluruh gambar yang dimuat `PhotoStripComposer` beresolusi penuh `1280x720` (`allFullRes=true`).
-  - Kanvas `vintage_film` (`680×2120`):
-    - `#FFFFFF` (Putih Bersih): `none` (`hash=9c49ef9e01f133bb`, `nonBg=[0,0,0,0]`), `sparkles` (`hash=ad13319a0495bc86`, `nonBg=[149,149,149,149]`), `hearts` (`hash=dd72f6ca01355aca`, `nonBg=[229,229,229,229]`) → `distinct=true`, `noneClean=true`, `decorDrawn=true`, `sprocketsUntouched=true`.
-    - `#18181B` (Hitam Elegan): `none` (`hash=77ff3b90c83ab089`, `nonBg=[0,0,0,0]`), `sparkles` (`hash=c3b219f04a74f216`, `nonBg=[151,151,151,151]`), `hearts` (`hash=b327189a48f5932a`, `nonBg=[229,229,229,229]`) → `distinct=true`, `noneClean=true`, `decorDrawn=true`, `sprocketsUntouched=true`.
-  - `consoleErrors=0`, `pageExceptions=0`.
+- **Production Build:** `docker exec snapbox-frontend sh -c "npm run build && rm -rf /app/dist"` → `✓ 50 modules transformed`, `dist/assets/index-BKZED4Qs.js 239.28 kB`, `✓ built in 1.41s` (exit 0).
+- **Automated UI & Security QA (Chrome CDP, fake camera `1280×720`):**
+  - Suite A (Guest): Quick Booth CTA -> `/camera` (`Mode Tamu` aktif, tanpa link privat) -> 4 pose -> `PhotoEditor` (`Grayscale` + Brightness `-25..+25`) -> `vintage_film` + `sparkles` -> `FinalStripPreview` (`hasGuestBanner=true`, `downloadIsPrimary=true`, `hasLoginToSaveBtn=true`, `hasIllegalSaveSessionBtn=false`) -> unduh `SnapBox_PhotoStrip_*.png` (`data:image/png;base64,...`, `hrefLen=932438`), `0` `POST /api/photos/sessions`, `0` failedHttp, `0` consoleErrors, `0` pageExceptions.
+  - Suite B (Security): Tamu ke `/dashboard`, `/gallery`, `/admin` -> semua redirect `/login`; `POST /api/photos/sessions` tanpa token -> `401`; `GET /api/auth/me` tanpa token -> `401`.
+  - Suite C (Login Regresi): Submit login user dummy -> langsung `/dashboard` (`navLog=["/dashboard"]`, `0` bounce); `/camera` user login -> `hasBackToDashboard=true`, `hasModeTamu=false`, `0` consoleErrors, `0` pageExceptions.
 - **Cleanup & Baseline DB/Uploads:**
-  - Dummy user dihapus (`HTTP 200`); baseline pasca cleanup: `auth.users=52`, `public.filters=12`, `public.photos=177`, `public.profiles=52`, `public.sessions=21`, `public.strips=21`, `public.user_roles=52`, `/app/uploads=177` file (100% identik Pre-Flight).
+  - User dummy dihapus (`HTTP 200`); baseline pasca cleanup: `auth.users=52`, `public.filters=12`, `public.photos=177`, `public.profiles=52`, `public.sessions=21`, `public.strips=21`, `public.user_roles=52`, `/app/uploads=177` file (100% identik Pre-Flight).
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Seluruh kriteria `SB-P3-002` (`BUG-10`) lulus 100% secara objektif dengan `consoleErrors=0` dan `pageExceptions=0`.
-- Baseline DB, `/app/uploads`, dan 9 container Docker tetap utuh tanpa regresi.
+- Seluruh kriteria `SB-P3-003` (`FR-11`) lulus 100% tanpa error console maupun kebocoran akses API/DB.
+- Regresi login user biasa terkonfirmasi mulus tanpa redirect bounce.
 
 ## 8. Git Status & Diff Summary
-- Branch aktif: `phase-03/guest-mode-and-hardening` (1 commit lokal baru di atas `c1c2a0a`, tanpa `git push` dan tanpa `git merge`).
+- Branch aktif: `phase-03/guest-mode-and-hardening` (1 commit lokal baru di atas `e2014d5`, tanpa `git push` dan tanpa `git merge`).
 - `0` secret `.env`, `0` JWT mentah, `0` email pribadi, `0` path `<REDACTED_USER_PATH>`.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada blocker untuk `SB-P3-002`.
-- **Catatan observasi insidental (di luar scope Batch 03-02, untuk konteks Batch 03-03):** Saat submit form `/login`, `LoginPage.jsx` memanggil `navigate('/dashboard')` segera setelah `await login()`, sementara React 18 memproses `popstate` sebelum state `user` pada `AuthContext` selesai ter-commit sehingga `ProtectedRoute` sempat me-redirect kembali ke `/login` walau `snapbox_session` sudah tersimpan di `localStorage` (pada pengujian QA, navigasi ke `/camera` dengan session terautentikasi bekerja normal melalui `initAuth()`). Tidak disentuh di Batch 03-02 sesuai guardrail; dapat diperhatikan bila relevan saat pengerjaan routing/auth di Batch 03-03.
-- Menunggu QC Mandor sebelum melanjutkan ke **Batch 03-03 (`SB-P3-003`: Implementasi `FR-11` Guest / Quick Booth Mode)**.
+- Tidak ada blocker. Menunggu QC Mandor sebelum melanjutkan ke **Batch 03-04 (`SB-P3-004`: Studio Auth & Hardening Webhook n8n `INT-01` / `FR-10`)**.

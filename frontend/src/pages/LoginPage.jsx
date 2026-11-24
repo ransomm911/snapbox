@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
 
 export default function LoginPage({ navigate }) {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isAdmin, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      navigate(isAdmin ? '/admin' : '/dashboard');
+    }
+  }, [authLoading, isAuthenticated, isAdmin, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,12 +27,7 @@ export default function LoginPage({ navigate }) {
 
     setLoading(true);
     try {
-      const result = await login(email, password);
-      if (result.role === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
-      }
+      await login(email, password);
     } catch (err) {
       setError(err.message || 'Login gagal. Periksa kembali email dan password Anda.');
     } finally {
@@ -138,6 +139,36 @@ export default function LoginPage({ navigate }) {
                 )}
               </button>
             </form>
+
+            {/* Quick Booth Guest Mode CTA */}
+            <div
+              style={{
+                marginTop: 20,
+                paddingTop: 18,
+                borderTop: '1px solid var(--line)',
+              }}
+            >
+              <button
+                type="button"
+                className="sb-btn-secondary"
+                style={{ width: '100%' }}
+                onClick={() => navigate('/camera')}
+              >
+                <Icon name="camera" size={18} />
+                <span>Coba langsung tanpa akun (Quick Booth)</span>
+              </button>
+              <p
+                style={{
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  textAlign: 'center',
+                  margin: '8px 0 0',
+                  lineHeight: 1.5,
+                }}
+              >
+                Ambil 4 pose, edit filter DIP, dan unduh PNG langsung tanpa login. Menyimpan sesi ke galeri memerlukan akun.
+              </p>
+            </div>
 
             {/* Switch to Register */}
             <div className="sb-auth-switch">

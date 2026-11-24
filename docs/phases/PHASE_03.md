@@ -31,7 +31,7 @@ Menyelesaikan 4 target inti FASE 03 pada baseline lokal SnapBox:
 | :--- | :--- | :---: | :---: | :--- |
 | `SB-P3-001` | **Batch 03-01 — Branch Kickoff, `PHASE_03.md` & Raw Evidence Pull:** Buat branch `phase-03/guest-mode-and-hardening` dari `master` @ `40a057c`, susun `docs/phases/PHASE_03.md`, update handoff docs, commit lokal docs, dan tarik bukti mentah kode/konfigurasi target. | `P0` | `VERIFIED` | Penutupan FASE 02 (`40a057c`) |
 | `SB-P3-002` | **Batch 03-02 — Perbaikan `BUG-10` & Automated UI QA:** Optimasi performa slider DIP di `PhotoEditor.jsx` (preview responsif tanpa menurunkan resolusi unduhan/simpan) + tambahkan render dekorasi `sparkles` & `hearts` pada template `vintage_film` di `PhotoStripComposer.jsx`, lalu uji via automated browser UI test (`console error = 0`). | `P1` | `VERIFIED` | `SB-P3-001` |
-| `SB-P3-003` | **Batch 03-03 — Implementasi `FR-11` (Guest / Quick Booth Mode) & Automated UI QA:** Buka akses `/camera` untuk guest tanpa login lewat CTA jelas (landing/login & navbar), izinkan alur 4 pose + 6 filter DIP + susun strip + unduh PNG client-side tanpa login, kunci tombol `Simpan sesi` khusus user login (arahkan/edukasi login tanpa menghapus state atau data server), pastikan API backend tetap `401` tanpa token dan 0 tulisan DB/`/app/uploads` untuk guest, lalu uji via automated browser test (fake camera). | `P0` | `PENDING` | `SB-P3-002` |
+| `SB-P3-003` | **Batch 03-03 — Implementasi `FR-11` (Guest / Quick Booth Mode) & Automated UI QA:** Buka akses `/camera` untuk guest tanpa login lewat CTA jelas (landing/login & navbar), izinkan alur 4 pose + 6 filter DIP + susun strip + unduh PNG client-side tanpa login, kunci tombol `Simpan sesi` khusus user login (arahkan/edukasi login tanpa menghapus state atau data server), pastikan API backend tetap `401` tanpa token dan 0 tulisan DB/`/app/uploads` untuk guest, lalu uji via automated browser test (fake camera). | `P0` | `VERIFIED` | `SB-P3-002` |
 | `SB-P3-004` | **Batch 03-04 — Studio Auth & Hardening Webhook n8n (`INT-01` / `FR-10`) + Runtime QA:** Konfigurasi autentikasi Supabase Studio (`127.0.0.1:3000`) memakai `DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD` dari `.env` (`401` tanpa kredensial, `200` dengan kredensial sah, layanan lain tidak terganggu); tambahkan header `N8N_WEBHOOK_SECRET` pada `n8nService.js` dan validasi pada workflow n8n (tolak tanpa/salah secret, sukses saat simpan sesi), uji non-blocking saat `snapbox-n8n` dihentikan, dan ekspor workflow bersih tanpa secret literal ke `n8n/workflows/`. | `P0` | `PENDING` | `SB-P3-001` |
 | `SB-P3-005` | **Batch 03-05 — Regresi E2E Penuh, Cleanup, Closure Docs & Phase Gate:** Jalankan seluruh regresi API (`tests/e2e_phase2.mjs`) + automated browser UI suite, verifikasi baseline DB (`12/177/52/21/21/52`) & `/app/uploads` (`177`), mutakhirkan `PROJECT_STATE.md`, `CHANGELOG.md`, `PHASE_03.md`, `LAST_REPORT.md`, `CURRENT_TASK.md`, dan siapkan gate approval Owner. | `P0` | `PENDING` | `SB-P3-002`, `SB-P3-003`, `SB-P3-004` |
 
@@ -70,15 +70,15 @@ Menyelesaikan 4 target inti FASE 03 pada baseline lokal SnapBox:
 
 ## 10. Acceptance Criteria
 - [x] `BUG-10` (`SB-P3-002`): Slider DIP di `PhotoEditor.jsx` responsif tanpa mengorbankan resolusi hasil unduhan/simpan; dekorasi `sparkles` & `hearts` ter-render pada `vintage_film` di `PhotoStripComposer.jsx`; automated browser test lulus dengan `console error = 0`.
-- [ ] `FR-11` (`SB-P3-003`): Pengunjung tanpa login dapat mengakses `/camera` via CTA jelas, mengambil 4 foto (fake camera), memakai 6 filter DIP, menyusun strip, dan mengunduh PNG tanpa login.
-- [ ] `FR-11` Isolasi Keamanan: Tombol `Simpan sesi` terkunci bagi guest; endpoint API privat (`/api/photos/*`, `/api/auth/me`) tetap mengembalikan `401` tanpa Bearer token; sesi guest menghasilkan `0` baris baru di DB dan `0` file baru di `/app/uploads`.
+- [x] `FR-11` (`SB-P3-003`): Pengunjung tanpa login dapat mengakses `/camera` via CTA jelas, mengambil 4 foto (fake camera), memakai 6 filter DIP, menyusun strip, dan mengunduh PNG tanpa login.
+- [x] `FR-11` Isolasi Keamanan: Tombol `Simpan sesi` terkunci bagi guest; endpoint API privat (`/api/photos/*`, `/api/auth/me`) tetap mengembalikan `401` tanpa Bearer token; sesi guest menghasilkan `0` baris baru di DB dan `0` file baru di `/app/uploads`.
 - [ ] Studio Auth (`SB-P3-004`): Akses ke `http://127.0.0.1:3000` tanpa kredensial mengembalikan `401`, dan dengan `DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD` dari `.env` mengembalikan `200`, tanpa mengganggu `auth`, `rest`, `frontend`, atau `backend`.
 - [ ] Webhook n8n `INT-01` / `FR-10` (`SB-P3-004`): `n8nService.js` mengirim header `N8N_WEBHOOK_SECRET`; request tanpa/salah secret ditolak; simpan sesi valid memicu eksekusi workflow sukses; saat `snapbox-n8n` berhenti, simpan sesi tetap sukses (non-blocking); definisi workflow bersih (0 secret literal) terekspor ke `n8n/workflows/`.
 - [ ] Regresi & Baseline (`SB-P3-005`): `tests/e2e_phase2.mjs` (`12/12 PASS`) + automated UI suite FASE 03 lulus 100%, baseline DB & `/app/uploads` bersih setelah cleanup, `0` sentuhan pada `SEC-03` maupun Public Deploy.
 
 ## 11. Testing Checklist
 - [x] Automated browser UI test `BUG-10` (slider DIP + dekorasi `vintage_film`, `console error = 0`).
-- [ ] Automated browser UI test `FR-11` (alur Guest Mode dengan fake camera + unduh PNG + guard `Simpan sesi` + cek API `401`).
+- [x] Automated browser UI test `FR-11` (alur Guest Mode dengan fake camera + unduh PNG + guard `Simpan sesi` + cek API `401`).
 - [ ] Uji HTTP autentikasi Supabase Studio (`401` tanpa kredensial vs `200` dengan kredensial `.env`).
 - [ ] Uji webhook n8n: tolak tanpa/salah secret, sukses dengan `N8N_WEBHOOK_SECRET`, uji non-blocking saat `snapbox-n8n` stop, verifikasi ekspor `n8n/workflows/` bebas secret.
 - [ ] Regresi penuh `node tests/e2e_phase2.mjs`, `frontend npm run build`, dan verifikasi baseline DB (`12/177/52/21/21/52`) + `/app/uploads` (`177`).
@@ -100,4 +100,4 @@ Menyelesaikan 4 target inti FASE 03 pada baseline lokal SnapBox:
 Antigravity melaporkan hasil setiap batch task pada `docs/handoff/LAST_REPORT.md` sesuai standar 9 bagian di `docs/MASTER_PROMPT_ANTIGRAVITY.md`.
 
 ## 15. Status Fase
-`IN PROGRESS` — **Batch 03-02 (`SB-P3-002` / `BUG-10`) selesai & terverifikasi; siap Batch 03-03 (`FR-11`) pada branch `phase-03/guest-mode-and-hardening`**
+`IN PROGRESS` — **Batch 03-03 (`SB-P3-003` / `FR-11` Guest Mode) selesai & terverifikasi; siap Batch 03-04 (Studio Auth & n8n `INT-01`) pada branch `phase-03/guest-mode-and-hardening`**

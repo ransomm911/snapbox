@@ -15,7 +15,8 @@ export default function FinalStripPreview({
   onNewSession,
   navigate,
 }) {
-  const { token } = useAuth();
+  const { token, isAuthenticated } = useAuth();
+  const isGuest = !isAuthenticated || !token;
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -65,9 +66,21 @@ export default function FinalStripPreview({
           Pratinjau akhir
         </h2>
         <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0, lineHeight: 1.5 }}>
-          Simpan sesi ke galeri akun atau unduh berkas photo strip.
+          {isGuest
+            ? 'Unduh berkas photo strip langsung ke perangkat Anda. Masuk untuk menyimpan sesi ke galeri akun.'
+            : 'Simpan sesi ke galeri akun atau unduh berkas photo strip.'}
         </p>
       </div>
+
+      {/* Guest Mode Info Banner */}
+      {isGuest && (
+        <div className="sb-status-line" style={{ justifyContent: 'center' }}>
+          <Icon name="alert" size={16} style={{ color: 'var(--accent)' }} />
+          <span>
+            Mode Tamu aktif — photo strip hanya dapat diunduh langsung dan tidak tersimpan ke galeri akun.
+          </span>
+        </div>
+      )}
 
       {/* Status Line */}
       {saveSuccess && (
@@ -134,34 +147,58 @@ export default function FinalStripPreview({
 
         {/* Primary Action Buttons: Save & Download */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-          {!saveSuccess ? (
-            <button
-              type="button"
-              className="sb-btn-primary"
-              onClick={handleSaveSession}
-              disabled={saving}
-            >
-              <Icon name="save" size={16} />
-              <span>{saving ? 'Menyimpan...' : 'Simpan sesi'}</span>
-            </button>
-          ) : (
-            <div
-              className="sb-btn-secondary"
-              style={{ cursor: 'default', opacity: 0.9 }}
-            >
-              <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
-              <span>Sesi sudah tersimpan</span>
-            </div>
-          )}
+          {isGuest ? (
+            <>
+              <button
+                type="button"
+                className="sb-btn-primary"
+                onClick={handleDownload}
+              >
+                <Icon name="download" size={16} />
+                <span>Unduh file PNG</span>
+              </button>
 
-          <button
-            type="button"
-            className="sb-btn-secondary"
-            onClick={handleDownload}
-          >
-            <Icon name="download" size={16} />
-            <span>Unduh file PNG</span>
-          </button>
+              <button
+                type="button"
+                className="sb-btn-secondary"
+                onClick={() => navigate('/login')}
+              >
+                <Icon name="lock" size={16} />
+                <span>Masuk untuk simpan galeri</span>
+              </button>
+            </>
+          ) : (
+            <>
+              {!saveSuccess ? (
+                <button
+                  type="button"
+                  className="sb-btn-primary"
+                  onClick={handleSaveSession}
+                  disabled={saving}
+                >
+                  <Icon name="save" size={16} />
+                  <span>{saving ? 'Menyimpan...' : 'Simpan sesi'}</span>
+                </button>
+              ) : (
+                <div
+                  className="sb-btn-secondary"
+                  style={{ cursor: 'default', opacity: 0.9 }}
+                >
+                  <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
+                  <span>Sesi sudah tersimpan</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="sb-btn-secondary"
+                onClick={handleDownload}
+              >
+                <Icon name="download" size={16} />
+                <span>Unduh file PNG</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
