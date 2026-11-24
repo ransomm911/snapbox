@@ -6,13 +6,12 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
-const fs = require('fs');
 const path = require('path');
 const { requireAuth } = require('../middleware/auth');
 const { supabaseFetch } = require('../services/supabase');
 const {
   saveImageFile,
-  getSafeAbsolutePath,
+  readImageFile,
   deleteImageFile,
   getMimeTypeFromPath,
 } = require('../services/storage');
@@ -474,8 +473,8 @@ router.get('/:id/download', async (req, res) => {
       });
     }
 
-    const fullPath = getSafeAbsolutePath(photo.file_path || photo.filepath);
-    if (!fullPath || !fs.existsSync(fullPath)) {
+    const fileObj = await readImageFile(photo.file_path || photo.filepath);
+    if (!fileObj) {
       return res.status(404).json({
         success: false,
         error: 'FILE_NOT_FOUND_ON_DISK',
@@ -485,9 +484,12 @@ router.get('/:id/download', async (req, res) => {
 
     const isDownload = req.query.download === '1' || req.query.download === 'true';
     const disposition = isDownload ? 'attachment' : 'inline';
-    res.setHeader('Content-Type', photo.mime_type || 'image/jpeg');
+    res.setHeader('Content-Type', photo.mime_type || fileObj.mimeType || 'image/jpeg');
     res.setHeader('Content-Disposition', `${disposition}; filename="${photo.file_name || photo.filename}"`);
-    return res.sendFile(fullPath);
+    if (fileObj.mode === 'local') {
+      return res.sendFile(fileObj.localPath);
+    }
+    return res.send(fileObj.buffer);
   } catch (err) {
     console.error('[Photos] Error downloading photo:', err);
     return res.status(500).json({
@@ -540,8 +542,8 @@ router.get('/strips/:id/download', async (req, res) => {
       });
     }
 
-    const fullPath = getSafeAbsolutePath(strip.filepath);
-    if (!fullPath || !fs.existsSync(fullPath)) {
+    const fileObj = await readImageFile(strip.filepath);
+    if (!fileObj) {
       return res.status(404).json({
         success: false,
         error: 'FILE_NOT_FOUND_ON_DISK',
@@ -569,7 +571,10 @@ router.get('/strips/:id/download', async (req, res) => {
     const downloadFilename = `SnapBox_Strip_${strip.id.slice(0, 8)}${ext}`;
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Disposition', `${disposition}; filename="${downloadFilename}"`);
-    return res.sendFile(fullPath);
+    if (fileObj.mode === 'local') {
+      return res.sendFile(fileObj.localPath);
+    }
+    return res.send(fileObj.buffer);
   } catch (err) {
     console.error('[Photos] Error downloading strip:', err);
     return res.status(500).json({
