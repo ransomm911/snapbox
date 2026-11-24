@@ -19,7 +19,7 @@ export default function Navbar({ currentPath, navigate }) {
   };
 
   const handleBrandClick = () => {
-    navigate(isAuthenticated ? (isAdmin ? '/admin' : '/dashboard') : '/login');
+    navigate(isAuthenticated ? (isAdmin ? '/admin' : '/dashboard') : '/');
   };
 
   return (

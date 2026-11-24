@@ -1,6 +1,6 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P35-002` (Batch 3.5-02 — Eksekusi UI/UX Polish & Mobile Fix + Automated UI QA + Capture 11 Screenshot After)
+- **Task ID Terakhir:** `SB-P35-003A` (Batch 3.5-03A — Visual System Analog Film Lab & Guest-First Landing Showcase)
 - **Fase:** `PHASE 03.5 — UI/UX Polish & Mobile Fix`
 - **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-24 (lokal, +07:00)
@@ -8,65 +8,59 @@
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P35-002` (Batch 3.5-02) — `PHASE 03.5 — UI/UX Polish & Mobile Fix`:** Implementasi 4 area polesan UI/UX dan perbaikan mobile `390px` (murni React + Custom CSS `frontend/src/theme.css` tanpa Tailwind/dependency baru), verifikasi `vite build`, eksekusi Automated Browser UI QA (Desktop `1440x900` & Mobile `390x844`), pengambilan 11 screenshot After ke `..\SnapBox-ui-audit-after\`, cleanup total data uji, scan kebocoran/redaksi, dan commit lokal checkpoint di `phase-3.5/ui-ux-polish`.
+- **`SB-P35-003A` (Batch 3.5-03A) — `PHASE 03.5 — UI/UX Polish & Mobile Fix`:** Implementasi Visual System "Analog Film Lab & Editorial Studio" pada `frontend/index.html`, `frontend/src/theme.css`, dan `frontend/src/components/DecorPhotoStrip.jsx`, pembangunan halaman depan Guest-First `frontend/src/pages/LandingShowcasePage.jsx` pada route `/` (`frontend/src/App.jsx` & `frontend/src/components/Navbar.jsx`), verifikasi `vite build`, Automated Browser UI QA Desktop (`1440x900`) & Mobile (`390x844`) tanpa menyimpan screenshot PNG, verifikasi baseline DB/uploads, scan redaksi, dan 1 commit lokal checkpoint di `phase-3.5/ui-ux-polish`.
 
 ## 2. Status Akhir Task
-`COMPLETED` — Seluruh 4 area polesan UI/UX & Mobile Fix selesai diimplementasikan, `vite build` lulus (`exit 0`), 11/11 assertion Automated UI QA lulus (`CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `NON_EXAMPLE_EMAILS=0`), 11 file PNG After terbentuk di `..\SnapBox-ui-audit-after\`, serta baseline DB (`52/12/177/52/21/21/52`) dan `/app/uploads` (`177` file) kembali 100% identik Pre-Flight.
+`COMPLETED` — Visual System Analog Film Lab & Guest-First Studio Showcase pada `/` selesai diimplementasikan tanpa menyentuh file terlarang (`PhotoboothPage.jsx`, `CameraPreview.jsx`, `dipAlgorithms.js`, `PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `FinalStripPreview.jsx`, `backend/`, `docker-compose.yml`, `.env`, `n8n/`, atau SQL schema). `vite build` lulus (`exit 0`), seluruh assertion Automated UI QA Desktop & Mobile lulus (`CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `0` horizontal overflow), serta baseline DB (`52/12/186/52/22/22/52`) dan `/app/uploads` (`186` file) 100% identik Pre-Flight.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Area 1 — First-Impression & Dashboard Polish (`DecorPhotoStrip.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `UserDashboard.jsx`, `theme.css`):**
-   - Membuat komponen reusable `frontend/src/components/DecorPhotoStrip.jsx` (pure CSS + SVG vektor ringan tanpa gambar eksternal) yang menampilkan 2 strip miring bergaya Classic Light & Vintage Dark 35mm Film (18 lubang klise sprocket, 8 frame bernuansa filter DIP: Normal, B&W, Vivid, Retro, Hist EQ, Sobel, Thresh, Vintage, polaroid note, dan tagline `"4 Pose · 6 Filter DIP · Langsung Unduh"`).
-   - Mengubah `UserDashboard.jsx` menjadi kartu studio 2 kolom proporsional di desktop (`1` kolom di mobile) dengan eyebrow `"Studio Digital Image Processing"`, judul `"Studio Photobooth"`, daftar 3 langkah ringkas, tepat **1** tombol CTA utama `"Mulai sesi foto"` (menghapus duplikasi CTA), serta kartu Galeri yang tetap bersih di bawahnya.
-2. **Area 2 — Studio Header, Stepper & Mobile Fix (`Navbar.jsx`, `PhotoboothPage.jsx`, `Icon.jsx`, `theme.css`):**
-   - Menghapus duplikasi badge `"Mode Tamu"` pada `PhotoboothPage.jsx` sehingga hanya tersisa tepat **1** chip anti-wrap di `Navbar.jsx` (muat 1 baris rapi di mobile `390px`).
-   - Mengganti teks `"Langkah X dari 4"` menjadi Stepper Progress Visual 4 tahap (`1 Kamera` - `2 Edit` - `3 Strip` - `4 Unduh`) dengan indikator `is-active` (`--accent`) dan `is-completed` (ikon centang), kompak 1 baris di mobile `<= 640px`.
-   - Menata `.sb-cam-controls` di mobile `<= 640px` menjadi grid 2 kolom dengan tombol `"Mulai sesi foto (4 foto)"` full-width di atas (`grid-column: 1 / -1; order: -1`) dan tombol `"Cermin"` + `"Matikan kamera"` sejajar 2 kolom di bawahnya.
-3. **Area 3 — Studio Controls & Gallery Card Polish (`PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `GalleryPage.jsx`, `theme.css`):**
-   - Menata 6 preset filter `PhotoEditor.jsx` ke `.sb-preset-grid` simetris `3x2` di desktop (`2x3` di `<= 520px`) tanpa mengubah mekanisme preview `480x270` maupun ekspor full-res `1280x720` (`BUG-10`).
-   - Menata 3 tombol Hiasan strip `PhotoStripComposer.jsx` ke `.sb-decor-options-grid` sejajar `1x3` dalam 1 baris.
-   - Meningkatkan kontras latar `.sb-gallery-thumb-btn` (radial studio hangat `#F5EEF0 -> #EAE0E3` + inner highlight) serta menambahkan bayangan cetakan realistis (`box-shadow`) pada `img.sb-gallery-thumb-img` dan `img.sb-gallery-strip-img`.
-4. **Area 4 — Admin Dashboard Polish (`AdminDashboard.jsx`, `theme.css`):**
-   - Mengubah `.sb-admin-stats-row` menjadi grid 6 kolom proporsional penuh lebar kartu (`repeat(6, minmax(0, 1fr))` desktop, `3` kolom `<= 960px`, `2` kolom `<= 560px`).
-   - Menambahkan aksen pembeda `.sb-admin-role-pill.is-admin` (ikon shield + rose tint + border aksen) untuk membedakan Admin dari User.
-   - Menambahkan client-side pagination (`PAGE_SIZE = 12`) pada tab Daftar akun dan Sesi photobooth lengkap dengan reset otomatis ke halaman 1 saat pencarian/tab berubah, info rentang `"Menampilkan X-Y dari Z akun/sesi"`, tombol `Sebelumnya`/`Berikutnya`, dan indikator `"Halaman X / Y"`.
+1. **Visual System "Analog Film Lab & Editorial Studio" (`frontend/index.html`, `frontend/src/theme.css`, `frontend/src/components/DecorPhotoStrip.jsx`):**
+   - Menambahkan `<html lang="id">`, judul studio, favicon SVG inline, serta preconnect + stylesheet Google Fonts `Instrument Serif` (regular & italic) dan `JetBrains Mono` (400, 500, 600) pada `frontend/index.html` berpadu dengan `Instrument Sans` self-hosted.
+   - Memperbarui token desain Light Editorial (`--canvas: #F4F0E8`, `--surface: #FDFBF7`, `--surface-alt: #ECE6DA`, `--ink: #141312`, `--muted: #665F58`, `--line: #D8D0C2`, `--line-strong: #141312`, `--accent: #E04826`, `--accent-soft: rgba(224, 72, 38, 0.10)`, `--r-card: 14px`, `--r-input: 8px`, `--r-img: 8px`, `--font-serif`, `--font-mono`) dan Darkroom Studio (`.theme-dark`: `--canvas: #141311`, `--surface: #1D1B18`, `--surface-alt: #25221E`, `--ink: #F4F0E8`, `--muted: #9E968C`, `--line: #332F2A`, `--accent: #F05A36`, `--accent-soft: rgba(240, 90, 54, 0.14)`).
+   - Menambahkan tekstur archival paper grain halus pure CSS (`body::after`), utility `.sb-serif-italic` dan `.sb-mono-label`, modifier `.sb-btn-vermilion`, serta menyelaraskan warna strip dekoratif, badge admin, stage galeri, dan seluruh tipografi monospace ke palet archival paper & vermilion.
+   - Menyelaraskan warna vektor SVG pada `frontend/src/components/DecorPhotoStrip.jsx` dengan palet sepia hangat & vermilion tanpa mengubah struktur komponen untuk `LoginPage`, `RegisterPage`, dan `UserDashboard`.
+2. **Guest-First Studio Showcase (`frontend/src/pages/LandingShowcasePage.jsx`, `frontend/src/App.jsx`, `frontend/src/components/Navbar.jsx`):**
+   - Membuat `frontend/src/pages/LandingShowcasePage.jsx` berisi Hero Editorial 2 kolom (eyebrow monospace `ANALOG FILM LAB · DIGITAL IMAGE PROCESSING`, headline dengan aksen italic serif, deskripsi singkat, CTA vermilion `"Mulai Photobooth"` → `/camera` & `"Masuk / Simpan Galeri"` → `/login`, baris spesifikasi monospace, dan showcase `DecorPhotoStrip`), seksi `"Koleksi Frame Studio"` (3 kartu pratinjau pure CSS/SVG: Klasik Vertikal, Grid 2x2 Editorial, 35mm Vintage Film + CTA `"Coba di Kamera"`), serta seksi `"Cara Kerja"` 3 langkah bernomor monospace dan bottom CTA bar.
+   - Memperbarui `RootRedirect` pada `frontend/src/App.jsx` agar merender `<LandingShowcasePage navigate={navigate} />` secara langsung pada `/` bagi pengunjung tamu (`!isAuthenticated`) tanpa redirect ke `/login`, sembari mempertahankan redirect `/admin` atau `/dashboard` bagi user login dan mempertahankan seluruh `ProtectedRoute` (`/dashboard`, `/gallery`, `/admin`) serta `/login`, `/register`, `/camera`.
+   - Memperbarui `handleBrandClick` di `frontend/src/components/Navbar.jsx` agar klik wordmark `snapbox` saat belum login mengarah ke `/`.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
 - **Ditambahkan:**
-  - `frontend/src/components/DecorPhotoStrip.jsx`
+  - `frontend/src/pages/LandingShowcasePage.jsx`
 - **Diubah:**
-  - `frontend/src/components/Icon.jsx`
-  - `frontend/src/components/Navbar.jsx`
-  - `frontend/src/pages/LoginPage.jsx`
-  - `frontend/src/pages/RegisterPage.jsx`
-  - `frontend/src/pages/UserDashboard.jsx`
-  - `frontend/src/pages/PhotoboothPage.jsx`
-  - `frontend/src/components/editor/PhotoEditor.jsx`
-  - `frontend/src/components/strip/PhotoStripComposer.jsx`
-  - `frontend/src/pages/GalleryPage.jsx`
-  - `frontend/src/pages/AdminDashboard.jsx`
+  - `frontend/index.html`
   - `frontend/src/theme.css`
+  - `frontend/src/components/DecorPhotoStrip.jsx`
+  - `frontend/src/App.jsx`
+  - `frontend/src/components/Navbar.jsx`
   - `docs/phases/PHASE_03_5.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Artefak Eksternal (di luar repo Git):** `..\SnapBox-ui-audit-after\01_login_desktop.png` s.d. `11_admin_dashboard_desktop.png` (11 file PNG).
-- **Tidak disentuh:** `backend/`, `docker-compose.yml`, `supabase/volumes/api/kong.yml`, `.env*`, `n8n/`, `package.json`, database schema, dan persistent volumes.
+- **Tidak disentuh:** `PhotoboothPage.jsx`, `CameraPreview.jsx`, `dipAlgorithms.js`, `PhotoEditor.jsx`, `PhotoStripComposer.jsx`, `FinalStripPreview.jsx`, `backend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `n8n/`, `package.json`, database schema, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Menindaklanjuti seluruh catatan visual dan mobile `390px` dari `UI-AUDIT-01` secara terukur tanpa menambah dependency eksternal dan tanpa mengganggu stabilitas maupun keamanan FASE 02–03.
+Menjalankan tahap pertama dari perombakan visual 5 pilar FASE 3.5 (`SB-P35-003A`) untuk membangun identitas visual "Analog Film Lab & Editorial Studio" secara konsisten dan menghadirkan halaman depan Guest-First `/` sebelum lanjut ke perombakan kamera (`Batch 3.5-03B`) dan editor (`Batch 3.5-04`).
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Production Build (`snapbox-frontend`):** `vite v5.4.21 building for production... 51 modules transformed... built in 1.58s` (exit `0`, `/app/dist` dibersihkan).
-- **Automated Browser UI QA & 11 Screenshot After:**
-  - `A01`–`A11` seluruhnya `[PASS]`: `scrollWidth <= innerWidth` di `1440x900` & `390x844`, `modeTamuCount=1`, `stepperTopSpread=0px`, `startBtnW=362px > mirrorW=176px` (`mirrorY=568===powerY=568`), `presetGrid=3x2` (`preview=480x270`, `fullResExports=4x(1280x720)`), `decorGrid=1x3` (`tops=980,980,980`), `photoboothCtaCount=1`, `printBoxShadow=true`, `kpiCols=6`, `page1Rows=12`, `NON_EXAMPLE_EMAILS=0`, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`.
-- **Verifikasi Cleanup Baseline:** `auth.users=52`, `filters=12`, `photos=177`, `profiles=52`, `sessions=21`, `strips=21`, `user_roles=52`, `/app/uploads=177` file (identik 100% dengan Pre-Flight).
-- **Scan Redaksi:** `SCAN_HITS=0` pada seluruh file frontend & dokumentasi yang diubah.
+- **Production Build (`snapbox-frontend`):** `vite v5.4.21 building for production... 52 modules transformed... built in 1.55s` (`exit 0`, `/app/dist` dibersihkan).
+- **Automated Browser UI QA (Desktop `1440x900` & Mobile `390x844`, tanpa screenshot PNG):**
+  - `[PASS] GUEST_LANDING_DESKTOP path=/ overflow=1425/1440 bg=rgb(244, 240, 232) cards=3 steps=3`
+  - `[PASS] GUEST_LANDING_MOBILE path=/ overflow=390/390 bg=rgb(244, 240, 232) cards=3 steps=3`
+  - `[PASS] LANDING_NAVIGATION ctaTo=/camera brandTo=/`
+  - `[PASS] ROUTE_LOGIN_DESKTOP` & `MOBILE`: `overflow <= innerWidth`, `bg=rgb(244, 240, 232)`
+  - `[PASS] ROUTE_REGISTER_DESKTOP` & `MOBILE`: `overflow <= innerWidth`, `bg=rgb(244, 240, 232)`
+  - `[PASS] ROUTE_CAMERA_DESKTOP` & `MOBILE`: `overflow <= innerWidth`, `bg=rgb(20, 19, 17)` (navbar & stepper mobile 1 baris)
+  - `[PASS] PROTECTED_ROUTE_DASHBOARD`, `PROTECTED_ROUTE_GALLERY`, `PROTECTED_ROUTE_ADMIN`: semua `redirectedTo=/login`
+  - `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`
+- **Verifikasi Baseline DB & Uploads:** `auth.users=52`, `public.filters=12`, `public.photos=186`, `public.profiles=52`, `public.sessions=22`, `public.strips=22`, `public.user_roles=52`, `/app/uploads=186` (identik 100% dengan Pre-Flight).
+- **Scan Redaksi:** `SCAN_HITS=0`.
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Seluruh fitur FASE 02–03 yang diuji dalam alur QA (Guest Mode `FR-11`, `BUG-10` downscaled preview `480x270` + full-res `1280x720` export, dekorasi `vintage_film` + `sparkles`, simpan & hapus sesi galeri, autentikasi Bearer image, dan inspeksi tabel admin) berjalan normal tanpa error. Regresi penuh `tests/e2e_phase2.mjs` dijadwalkan pada Batch 3.5-03.
+- Guest-first landing `/`, navigasi CTA `/camera`, klik wordmark guest `/`, login/register form + Quick Booth CTA, palet light archival `#F4F0E8` dan darkroom `#141311`, serta `ProtectedRoute` (`/dashboard`, `/gallery`, `/admin`) lulus seluruhnya tanpa console error maupun page exception. Regresi lengkap `tests/e2e_phase2.mjs` + FASE 03 tetap dijadwalkan pada `Batch 3.5-05`.
 
 ## 8. Git Status & Diff Summary
-- Branch aktif: `phase-3.5/ui-ux-polish` (1 commit checkpoint lokal di atas `f14a8c2`).
-- Working tree bersih 100% (`## phase-3.5/ui-ux-polish`), `0` file untracked/screenshot di dalam repo, `0` `git push`.
+- Branch aktif: `phase-3.5/ui-ux-polish` (1 commit checkpoint lokal di atas `47e3cf3`).
+- Working tree bersih 100% (`## phase-3.5/ui-ux-polish`), `0` file untracked/dist/screenshot di dalam repo, `0` `git push`.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala/blocker. Menunggu QC Mandor dan review visual Before vs After oleh Owner sebelum melanjutkan ke **Batch 3.5-03 (`SB-P35-003`)**.
+- Tidak ada kendala/blocker. Menunggu hasil QC Mandor sebelum masuk **Batch 3.5-03B (`SB-P35-003B`: 2-Column Live Contact Sheet Camera + pre-pull `dipAlgorithms.js`)**.

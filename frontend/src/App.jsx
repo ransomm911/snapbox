@@ -18,6 +18,7 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import LandingShowcasePage from './pages/LandingShowcasePage';
 import UserDashboard from './pages/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import PhotoboothPage from './pages/PhotoboothPage';
@@ -34,28 +35,30 @@ function navigate(path) {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-// ─── Root redirect based on auth state ───────────────────────────────────────
+// ─── Root route: Guest-First Studio Showcase or Auth Dashboard Redirect ──────
 
-function RootRedirect() {
+function RootRedirect({ navigate }) {
   const { isAuthenticated, isAdmin, loading } = useAuth();
 
   useEffect(() => {
-    if (loading) return;
-    if (!isAuthenticated) {
-      navigate('/login');
-    } else if (isAdmin) {
+    if (loading || !isAuthenticated) return;
+    if (isAdmin) {
       navigate('/admin');
     } else {
       navigate('/dashboard');
     }
-  }, [isAuthenticated, isAdmin, loading]);
+  }, [isAuthenticated, isAdmin, loading, navigate]);
 
-  return (
-    <div className="sb-loading-screen">
-      <div className="sb-spinner" />
-      <div className="sb-loading-text">Memuat…</div>
-    </div>
-  );
+  if (loading || isAuthenticated) {
+    return (
+      <div className="sb-loading-screen">
+        <div className="sb-spinner" />
+        <div className="sb-loading-text">Memuat…</div>
+      </div>
+    );
+  }
+
+  return <LandingShowcasePage navigate={navigate} />;
 }
 
 // ─── Main App ─────────────────────────────────────────────────────────────────
@@ -80,7 +83,7 @@ export default function App() {
     >
       {!hideNavbar && <Navbar navigate={navigate} currentPath={path} />}
 
-      {path === '/' && <RootRedirect />}
+      {path === '/' && <RootRedirect navigate={navigate} />}
 
       {path === '/login' && (
         <LoginPage navigate={navigate} />
