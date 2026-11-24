@@ -1,7 +1,7 @@
 # SnapBox — Local & Public Deployment Plan
 
-> **Status Dokumen:** Active (FASE 04 — **Opsi A: Hybrid Managed Cloud Dikunci Owner**; verifikasi harga/kuota live dan provisioning dilakukan pada FASE 05)  
-> **Terakhir Diperbarui:** 2026-11-25 (FASE 04 — Batch 4-01)
+> **Status Dokumen:** Active (FASE 05 — **Opsi A: Hybrid Managed Cloud Dikunci Owner**; kuota free tier live terverifikasi 25 Nov 2026; provisioning menunggu persetujuan eksplisit Owner pada Batch 5-02)  
+> **Terakhir Diperbarui:** 2026-11-25 (FASE 05 — Batch 5-01)
 
 ## 1. Pemisahan Tegas Dua Target Lingkungan
 
@@ -41,10 +41,16 @@ SnapBox dikelola dengan **dua target lingkungan terpisah** yang tidak boleh sali
 | **n8n Automation** | Container `snapbox-n8n` (`127.0.0.1:5678:5678`) | Opsional: non-blocking webhook tetap aman; n8n Cloud / Railway / VPS kecil (editor terlindungi, shared secret) atau dinonaktifkan di demo publik bila tidak diperlukan | Container n8n di VPS |
 | **Domain & HTTPS** | `http://localhost:*` | Subdomain platform (`*.vercel.app`, dll.) + Auto-HTTPS | Subdomain/domain + Let's Encrypt |
 
-## 4. Catatan Evaluasi Biaya & Hosting (Menunggu Verifikasi Live FASE 05)
+## 4. Evaluasi Biaya & Kuota Free Tier Cloud (Terverifikasi Live 25 Nov 2026)
 
-- Sesuai `RULES.md`, **tidak ada asumsi atau karangan harga/kuota free tier** (`[BELUM DIVERIFIKASI LIVE]`) pada FASE 04.
-- Verifikasi harga terkini dan kuota free tier aktual dari **Vercel/Netlify**, **Render/Railway**, dan **Supabase Cloud** dilakukan secara live pada **FASE 05**, dan setiap pengeluaran biaya atau provisioning layanan wajib disetujui Owner terlebih dahulu.
+- **Kombinasi Rekomendasi Rp 0 (Tanpa Kartu Kredit):**
+  - **Vercel Hobby (`$0`):** Bandwidth `100 GB/bln`, auto-HTTPS, SPA rewrite melalui `frontend/vercel.json`.
+  - **Render Free (`$0`):** `750 jam/bln`, `512 MB` RAM, auto-HTTPS, spin down setelah `15 menit` idle (cold start wake `~1 menit`).
+  - **Supabase Cloud Free (`$0`):** `500 MB` PostgreSQL DB, `1 GB` File Storage (`snapbox-media` Private Bucket), `5 GB` egress + `5 GB` cached egress, `50.000` MAU, auto-pause setelah `7 hari` idle.
+- **Alternatif Free Tier Terverifikasi:**
+  - **Netlify Free (`$0`):** `300 kredit/bln` untuk frontend SPA (`frontend/public/_redirects`).
+  - **Railway Free (`$0`):** Trial `30 hari` dengan `$5` kredit lalu `$1/bln` untuk backend Node.js.
+- **Gerbang Persetujuan:** Meskipun seluruh komponen target utama berbiaya `$0`, pembuatan akun/proyek cloud dan provisioning publik (**Batch 5-02**) baru dieksekusi setelah persetujuan eksplisit Owner.
 - Opsi **Local Tunnel (ngrok / Cloudflare Tunnel)** tidak digunakan sebagai URL publik final karena bergantung pada mesin lokal dan tidak stabil 24/7.
 
 ## 5. Backup, Recovery & Pre-Deployment Checklist (FASE 04–05)
@@ -54,8 +60,9 @@ SnapBox dikelola dengan **dua target lingkungan terpisah** yang tidak boleh sali
 - **Checklist Gate Publikasi:**
   - [x] Baseline local Docker 100% `VERIFIED` (termasuk loopback port binding & FASE 3.5).
   - [x] Seluruh temuan P0 lokal, P1 inti, dan Guest / Quick Booth Mode (`FR-11` Option 1) `VERIFIED`.
-  - [ ] Backup konsisten + restore test lulus sebelum rotasi secret (`SB-P4-002`).
-  - [ ] `SEC-03` selesai: seluruh secret sensitif dirotasi & `CORS_ORIGINS` eksplisit (`SB-P4-03`).
-  - [ ] Dual-Mode Storage Adapter (`local` default vs `supabase`), SPA rewrite, & production build `VERIFIED` (`SB-P4-004`).
-  - [ ] Verifikasi live kuota/harga cloud & provisioning disetujui Owner (FASE 05).
-  - [ ] Uji E2E HTTPS (kamera, pixel lab, strip, Guest download, Login save gallery, Admin RBAC) berhasil di desktop & mobile jaringan eksternal (FASE 05).
+  - [x] Backup konsisten + restore test lulus sebelum rotasi secret (`SB-P4-002`, `f7e745c`).
+  - [x] `SEC-03` selesai: seluruh secret sensitif dirotasi & `CORS_ORIGINS` eksplisit (`SB-P4-003`, `8bae2df`).
+  - [x] Dual-Mode Storage Adapter (`local` default vs `supabase`), `TRUST_PROXY`, SPA rewrite, & production build `VERIFIED` (`SB-P4-004`, `60e71f6`).
+  - [x] Verifikasi live kuota/harga free tier cloud (25 Nov 2026) & penyiapan `supabase/cloud_init.sql` + optional JWKS auth (`SB-P5-001`).
+  - [ ] Persetujuan Owner & provisioning Supabase Cloud (termasuk Auth Hook `public.custom_access_token_hook`), Render Free, dan Vercel Hobby (Batch 5-02).
+  - [ ] Uji E2E HTTPS (kamera, pixel lab, strip, Guest download, Login save gallery, Admin RBAC) berhasil di desktop & mobile jaringan eksternal (Batch 5-03).

@@ -1,53 +1,57 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P4-005` (Batch 4-05 — Closure Docs & Phase Gate Merge Lokal FASE 04 ke `master`)
-- **Fase:** `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`
+- **Task ID Terakhir:** `SB-P5-001` (Batch 5-01 — `PHASE_05.md`, `supabase/cloud_init.sql`, & Optional JWKS Auth)
+- **Fase:** `PHASE 05 — Public HTTPS Deployment & Final E2E Testing (Opsi A: Hybrid Managed Cloud)`
 - **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-25 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P4-005` (Batch 4-05) — `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`:** Pemutakhiran 6 dokumen penutupan FASE 04 (`docs/phases/PHASE_04.md`, `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md`), scan redaksi (`SCAN_HITS=0`), commit penutupan pada `phase-4/sec03-deploy-prep`, dan merge lokal `--no-ff` ke `master`.
+- **`SB-P5-001` (Batch 5-01) — `PHASE 05 — Public HTTPS Deployment & Final E2E Testing (Opsi A: Hybrid Managed Cloud)`:** Pembuatan branch `phase-5/public-https-deploy` dari `master` @ `1907355`, penyusunan `docs/phases/PHASE_05.md` (15 bagian), sinkronisasi `docs/ROADMAP.md` & `docs/DEPLOYMENT_PLAN.md` (kuota free tier live 25 Nov 2026), pembuatan paket SQL cloud idempoten `supabase/cloud_init.sql`, penambahan dukungan opsional JWKS (`ES256`/`RS256`) di `backend/src/middleware/auth.js`, unit test mock JWKS, serta regresi penuh baseline lokal.
 
 ## 2. Status Akhir Task
-`COMPLETED` — FASE 04 resmi berstatus `CLOSED (QC PASS — Merged locally into master via --no-ff)` dengan `SCAN_HITS=0`, `0` perubahan pada kode aplikasi/config/SQL/container, branch `phase-4/sec03-deploy-prep` tetap tersimpan lokal, working tree `master` bersih 100%, serta baseline runtime lokal (`9` container `Up`/`healthy`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file) tetap 100% utuh.
+`COMPLETED` — Seluruh target Batch `5-01` lulus penuh: `9/9` kasus unit test mock auth (`JWKS_AUTH_MOCK_TEST=PASS`), restart aman backend (`/health` `storage_driver="local"`), `node tests/e2e_phase2.mjs` (`12/12 PASS` + `Cleanup: PASS`), Automated Browser Smoke QA (`CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `HTTP_401_COUNT=0`), `SCAN_HITS=0`, working tree bersih 100%, serta baseline lokal (`9` container `Up`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file) tetap utuh.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Penutupan Dokumentasi FASE 04 (6 File Docs):**
-   - Menutup `docs/phases/PHASE_04.md` (`SB-P4-000` s.d. `SB-P4-005` selesai, status `CLOSED`).
-   - Memutakhirkan `docs/PROJECT_STATE.md` (menjaga `16/17 VERIFIED` & `1/17 NOT IMPLEMENTED` untuk URL publik HTTPS FASE 05, serta menaikkan `SEC-03` lokal menjadi `VERIFIED` @ `8bae2df`).
-   - Memperbarui `docs/ROADMAP.md` (FASE 04 `CLOSED / SELESAI`, FASE 05 `PENDING`) dan `docs/CHANGELOG.md` (entri lengkap FASE 04).
-   - Memutakhirkan `docs/handoff/CURRENT_TASK.md` dan `docs/handoff/LAST_REPORT.md` sebelum commit.
-2. **Scan Redaksi & Merge Lokal `--no-ff` ke `master`:**
-   - Memastikan `SCAN_HITS=0` lintas ke-6 dokumen.
-   - Melakukan commit penutupan di `phase-4/sec03-deploy-prep`, checkout `master`, dan `git merge --no-ff phase-4/sec03-deploy-prep` tanpa `git push`.
-3. **Verifikasi Akhir Runtime Lokal:**
-   - Memastikan `9` container Docker `Up`/`healthy`, DB `52/12/186/52/22/22/52`, dan `/app/uploads` `186` file tetap utuh.
+1. **Branching & Dokumentasi FASE 05:**
+   - Membuat branch `phase-5/public-https-deploy` dari `master` @ `1907355`.
+   - Menyusun `docs/phases/PHASE_05.md` (15 bagian) dan memutakhirkan `docs/ROADMAP.md` (FASE 05 `IN PROGRESS`) serta `docs/DEPLOYMENT_PLAN.md` dengan angka kuota gratis live 25 Nov 2026 (Vercel Hobby `$0` `100 GB/bln`, Netlify Free `$0` `300 kredit/bln`, Render Free `$0` `750 jam/bln` `512 MB` idle `15m`/wake `~1m`, Railway Free `$0` trial 30 hari `$5` lalu `$1/bln`, Supabase Cloud Free `$0` `500 MB` DB / `1 GB` Storage / `5 GB` egress / `50.000` MAU / auto-pause `7 hari`).
+2. **Paket SQL Cloud Idempoten (`supabase/cloud_init.sql`):**
+   - Menggabungkan fungsi skema, RLS, RBAC, seed filter (`ON CONFLICT (name) DO NOTHING`), profil/trigger, peningkatan storage/kolom, security hardening (`REVOKE`/`GRANT`), dan pembuatan Private Bucket `snapbox-media` secara idempoten tanpa menyentuh file SQL lokal `01`–`07`.
+3. **Dukungan Opsional JWKS pada `backend/src/middleware/auth.js`:**
+   - Menambahkan `verifySupabaseTokenAsync` dan `clearJwksCache` berbasis native Node `crypto` + `fetch` (`0` dependency baru): `ES256` (`dsaEncoding='ieee-p1363'`) dan `RS256` hanya aktif jika `AUTH_ALLOW_JWKS=true`, menggunakan `SUPABASE_JWKS_URL` atau `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` dengan cache 10 menit + 1x force refresh saat `kid` tidak ditemukan, sementara mode lokal default (`AUTH_ALLOW_JWKS` unset/`false`) tetap hanya menerima `HS256`.
+4. **Pengujian & Verifikasi Baseline Lokal:**
+   - Menjalankan unit test mock JWKS (`CASE_1`..`CASE_9` = `PASS`), `docker compose restart backend` (tanpa `-v`), `node tests/e2e_phase2.mjs` (`12/12 PASS` + `Cleanup: PASS`), dan Chrome headless CDP Smoke QA (`/` & `/login`).
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
+- **Ditambahkan:**
+  - `docs/phases/PHASE_05.md`
+  - `supabase/cloud_init.sql`
 - **Diubah:**
-  - `docs/phases/PHASE_04.md`
-  - `docs/PROJECT_STATE.md`
   - `docs/ROADMAP.md`
-  - `docs/CHANGELOG.md`
+  - `docs/DEPLOYMENT_PLAN.md`
+  - `backend/src/middleware/auth.js`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `backend/`, `frontend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `supabase/`, `n8n/`, `tests/`, dan persistent volumes.
+- **Tidak disentuh:** `supabase/volumes/db/init/*`, `.env*`, `docker-compose.yml`, `kong.yml`, `backend/package*.json`, `frontend/*`, `tests/e2e_phase2.mjs`, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Menutup dokumentasi FASE 04 secara konsisten berbasis bukti dan mengintegrasikan seluruh hasil kerja `phase-4/sec03-deploy-prep` (`ae4820e`, `f7e745c`, `8bae2df`, `60e71f6`, dan commit penutupan) ke `master` secara lokal sebelum masuk ke **FASE 05**.
+Menyiapkan kompatibilitas database, storage bucket privat, dokumentasi fase, dan verifikasi JWT asymmetric (`ES256`/`RS256` via JWKS) untuk target Supabase Cloud + Render + Vercel pada FASE 05 secara opsional tanpa mengubah perilaku keamanan maupun runtime baseline Docker lokal.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Scan Redaksi (6 File Docs):** `SCAN_HITS=0`.
-- **Merge & Git Status:** `merge(phase-4)` bersih tanpa konflik pada `master`, `## master` (`0` modified, `0` untracked), `0` `git push`.
-- **Runtime Baseline Post-Merge:** `9` container `Up`/`healthy`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file.
+- **Mock Unit Test `auth.js`:** `CASE_1=PASS` .. `CASE_9=PASS`, `JWKS_AUTH_MOCK_TEST=PASS`.
+- **Health Check Post-Restart:** `{"status":"ok","service":"snapbox-backend",...,"storage_driver":"local",...}`.
+- **Regresi E2E:** `=== E2E SUMMARY: 12/12 tests passed | Cleanup: PASS ===`.
+- **Automated Browser Smoke QA (`/` & `/login`, `1440x900`):** `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `HTTP_401_COUNT=0`, `SMOKE_QA=PASS`.
+- **Baseline Docker & Data:** `9` container `Up`/`healthy`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file.
+- **Scan Redaksi:** `SCAN_HITS=0`.
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Batch ini bersifat **Docs-Only & Merge Lokal**. Seluruh hasil pengujian kode/keamanan dari Batch `4-02`, `4-03`, dan `4-04B` tetap berlaku penuh dan baseline lokal tetap 100% utuh pasca-merge.
+- Seluruh pengujian keamanan, unit test JWKS, regresi `tests/e2e_phase2.mjs` (termasuk `T04`), dan Smoke QA frontend lulus 100% tanpa regresi pada baseline lokal.
 
 ## 8. Git Status & Diff Summary
-- Commit penutupan pada `phase-4/sec03-deploy-prep` dan merge commit `--no-ff` pada `master` tersimpan bersih; branch `phase-4/sec03-deploy-prep` dipertahankan lokal.
+- Disimpan dalam 1 commit lokal pada branch `phase-5/public-https-deploy` dengan tepat 7 file target di atas, working tree bersih (`## phase-5/public-https-deploy`), `0` `git push`, `0` `git merge`.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala/blocker pada FASE 04. Menunggu QC final dari Mandor dan arahan Owner untuk kickoff **FASE 05 (Public HTTPS Deployment & Final E2E Testing)**.
+- Tidak ada blocker teknis. Batch `5-02` (provisioning akun/layanan cloud, eksekusi `supabase/cloud_init.sql` di Supabase Cloud, aktivasi Custom Access Token Hook `public.custom_access_token_hook`, serta deploy Render Free & Vercel Hobby) menunggu QC Mandor dan persetujuan eksplisit Owner.
