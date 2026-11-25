@@ -1,7 +1,7 @@
 # SnapBox — Local & Public Deployment Plan
 
-> **Status Dokumen:** Active (FASE 05 — **Opsi A: Hybrid Managed Cloud Dikunci Owner**; kuota free tier live terverifikasi 25 Nov 2026; provisioning menunggu persetujuan eksplisit Owner pada Batch 5-02)  
-> **Terakhir Diperbarui:** 2026-11-25 (FASE 05 — Batch 5-01)
+> **Status Dokumen:** Active (FASE 05 **CLOSED / VERIFIED** — Live pada **Full Vercel Hobby `$0` + Supabase Cloud Free `$0`**)  
+> **Terakhir Diperbarui:** 2026-11-25 (FASE 05 — Batch 5-04 Closure)
 
 ## 1. Pemisahan Tegas Dua Target Lingkungan
 
@@ -34,23 +34,20 @@ SnapBox dikelola dengan **dua target lingkungan terpisah** yang tidak boleh sali
 
 | Komponen | Local Baseline (Docker Compose) | Public — **Opsi A: Hybrid Managed Cloud (PILIHAN FINAL OWNER)** | Catatan Opsi B (Tidak Dipilih) |
 | :--- | :--- | :--- | :--- |
-| **Frontend SPA** | Vite container (`127.0.0.1:5173:5173`) | **Vercel** / **Netlify** (static `vite build`, auto-HTTPS, SPA rewrite) | Nginx/Caddy static build di VPS |
-| **Backend API** | Express container (`127.0.0.1:3001:3001`) | **Render** / **Railway** (Node.js service, auto-HTTPS, `CORS_ORIGINS` eksplisit) | Express container di VPS |
-| **Database & Auth** | Supabase self-hosted (5 container di `snapbox-network`) | **Supabase Cloud** (Managed PostgreSQL + GoTrue + RLS + Hook) | Supabase self-hosted di VPS |
+| **Frontend SPA** | Vite container (`127.0.0.1:5173:5173`) | **Vercel Hobby (`$0`)** (`https://snapbox-eight.vercel.app` — static `vite build`, auto-HTTPS, SPA rewrite `frontend/vercel.json`) | Nginx/Caddy static build di VPS |
+| **Backend API** | Express container (`127.0.0.1:3001:3001`) | **Vercel Hobby Serverless (`$0`)** (`https://snapbox-backend.vercel.app` — adapter `backend/api/index.js` + `backend/vercel.json`, chunked upload anti-4,5 MB, `CORS_ORIGINS` eksplisit) | Express container di VPS |
+| **Database & Auth** | Supabase self-hosted (5 container di `snapbox-network`) | **Supabase Cloud Free (`$0`)** (`snapbox-prod` — Managed PostgreSQL + GoTrue + RLS + Hook `public.custom_access_token_hook`) | Supabase self-hosted di VPS |
 | **Photo Storage** | Docker volume `/app/uploads` (`STORAGE_DRIVER=local` default) | **Supabase Storage** (Private Bucket — bebas *ephemeral disk* PaaS) via Dual-Mode Storage Adapter | Disk persisten VPS |
 | **n8n Automation** | Container `snapbox-n8n` (`127.0.0.1:5678:5678`) | Opsional: non-blocking webhook tetap aman; n8n Cloud / Railway / VPS kecil (editor terlindungi, shared secret) atau dinonaktifkan di demo publik bila tidak diperlukan | Container n8n di VPS |
 | **Domain & HTTPS** | `http://localhost:*` | Subdomain platform (`*.vercel.app`, dll.) + Auto-HTTPS | Subdomain/domain + Let's Encrypt |
 
 ## 4. Evaluasi Biaya & Kuota Free Tier Cloud (Terverifikasi Live 25 Nov 2026)
 
-- **Kombinasi Rekomendasi Rp 0 (Tanpa Kartu Kredit):**
-  - **Vercel Hobby (`$0`):** Bandwidth `100 GB/bln`, auto-HTTPS, SPA rewrite melalui `frontend/vercel.json`.
-  - **Render Free (`$0`):** `750 jam/bln`, `512 MB` RAM, auto-HTTPS, spin down setelah `15 menit` idle (cold start wake `~1 menit`).
-  - **Supabase Cloud Free (`$0`):** `500 MB` PostgreSQL DB, `1 GB` File Storage (`snapbox-media` Private Bucket), `5 GB` egress + `5 GB` cached egress, `50.000` MAU, auto-pause setelah `7 hari` idle.
-- **Alternatif Free Tier Terverifikasi:**
-  - **Netlify Free (`$0`):** `300 kredit/bln` untuk frontend SPA (`frontend/public/_redirects`).
-  - **Railway Free (`$0`):** Trial `30 hari` dengan `$5` kredit lalu `$1/bln` untuk backend Node.js.
-- **Gerbang Persetujuan:** Meskipun seluruh komponen target utama berbiaya `$0`, pembuatan akun/proyek cloud dan provisioning publik (**Batch 5-02**) baru dieksekusi setelah persetujuan eksplisit Owner.
+- **Arsitektur Aktual Live Rp 0 (Tanpa Kartu Kredit):**
+  - **Vercel Hobby (`$0`) — Frontend & Backend Serverless:** Bandwidth `100 GB/bln`, auto-HTTPS, SPA rewrite `frontend/vercel.json` (`https://snapbox-eight.vercel.app`) + Serverless Functions `backend/api/index.js` (`https://snapbox-backend.vercel.app`, beralih dari Render Free karena Render mewajibkan verifikasi kartu kredit; dilengkapi chunked upload agar setiap request tetap `< 4,5 MB`).
+  - **Supabase Cloud Free (`$0`):** `500 MB` PostgreSQL DB, `1 GB` File Storage (`snapbox-media` Private Bucket), `5 GB` egress + `5 GB` cached egress, `50.000` MAU, auto-pause setelah `7 hari` idle (`snapbox-prod`).
+- **Alternatif Free Tier Terverifikasi (Tidak Dipilih pada Deploy Final):**
+  - **Netlify Free (`$0`):** `300 kredit/bln`; **Render Free (`$0`):** `750 jam/bln`, `512 MB` RAM (memerlukan kartu kredit saat provisioning); **Railway Free (`$0`):** Trial `30 hari` dengan `$5` kredit lalu `$1/bln`.
 - Opsi **Local Tunnel (ngrok / Cloudflare Tunnel)** tidak digunakan sebagai URL publik final karena bergantung pada mesin lokal dan tidak stabil 24/7.
 
 ## 5. Backup, Recovery & Pre-Deployment Checklist (FASE 04–05)
@@ -63,6 +60,6 @@ SnapBox dikelola dengan **dua target lingkungan terpisah** yang tidak boleh sali
   - [x] Backup konsisten + restore test lulus sebelum rotasi secret (`SB-P4-002`, `f7e745c`).
   - [x] `SEC-03` selesai: seluruh secret sensitif dirotasi & `CORS_ORIGINS` eksplisit (`SB-P4-003`, `8bae2df`).
   - [x] Dual-Mode Storage Adapter (`local` default vs `supabase`), `TRUST_PROXY`, SPA rewrite, & production build `VERIFIED` (`SB-P4-004`, `60e71f6`).
-  - [x] Verifikasi live kuota/harga free tier cloud (25 Nov 2026) & penyiapan `supabase/cloud_init.sql` + optional JWKS auth (`SB-P5-001`).
-  - [ ] Persetujuan Owner & provisioning Supabase Cloud (termasuk Auth Hook `public.custom_access_token_hook`), Render Free, dan Vercel Hobby (Batch 5-02).
-  - [ ] Uji E2E HTTPS (kamera, pixel lab, strip, Guest download, Login save gallery, Admin RBAC) berhasil di desktop & mobile jaringan eksternal (Batch 5-03).
+  - [x] Verifikasi live kuota/harga free tier cloud (25 Nov 2026) & penyiapan `supabase/cloud_init.sql` + optional JWKS auth (`SB-P5-001`, `0da711a`).
+  - [x] Provisioning & deploy Supabase Cloud (`snapbox-prod` + Auth Hook `public.custom_access_token_hook`), Vercel Hobby Backend (`https://snapbox-backend.vercel.app`, chunked upload `0340634`), dan Vercel Hobby Frontend (`https://snapbox-eight.vercel.app`).
+  - [x] Uji E2E HTTPS (`LIVE_HTTPS_E2E=PASS` — Landing, ProtectedRoute, Guest Mode, Authenticated Cloud Chunked Upload, Gallery, Download, Delete cleanup, `CONSOLE_ERRORS=0`) lulus di Batch 5-03.

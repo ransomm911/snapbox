@@ -34,8 +34,8 @@ Berdasarkan kondisi `master` @ `1907355` (FASE 04 `CLOSED`, `QC PASS`) dan hasil
 | :--- | :--- | :---: | :---: | :--- |
 | `SB-P5-000` | **Batch 5-00 / 5-00B / 5-00C:** Audit Read-Only Git Remote, `auth.js` Backend/Frontend, `import.meta.env` & `localhost` Scan, dan SQL `01`–`07` | `P0` | `VERIFIED` | Kelulusan FASE 04 (`1907355`) |
 | `SB-P5-001` | **Batch 5-01:** Penyusunan `PHASE_05.md`, sinkronisasi `ROADMAP.md` & `DEPLOYMENT_PLAN.md`, `supabase/cloud_init.sql` idempoten, dukungan opsional JWKS (`ES256`/`RS256`) di `backend/src/middleware/auth.js`, mock unit test, & regresi lokal | `P0` | `VERIFIED` | `SB-P5-000` |
-| `SB-P5-002` | **Batch 5-02:** Provisioning & Deploy HTTPS Publik Opsi A (Vercel Hobby + Render Free + Supabase Cloud Free), eksekusi `cloud_init.sql`, aktivasi Custom Access Token Hook `public.custom_access_token_hook`, & pengaturan Confirm Email | `P0` | `PENDING` | `SB-P5-001` & Persetujuan Eksplisit Owner |
-| `SB-P5-003` | **Batch 5-03:** Automated E2E HTTPS Eksternal (Desktop & Mobile), verifikasi baseline lokal tetap utuh, closure `17/17 VERIFIED`, & Phase Gate Merge ke `master` | `P0` | `PENDING` | `SB-P5-002` |
+| `SB-P5-002` | **Batch 5-02 (`0340634`):** Provisioning & Deploy HTTPS Publik Full Vercel Hobby (`$0`, Frontend `snapbox-eight.vercel.app` + Backend Serverless `snapbox-backend.vercel.app`, chunked upload anti-4,5 MB) + Supabase Cloud Free (`$0` `snapbox-prod`, `cloud_init.sql`, Auth Hook `public.custom_access_token_hook`, Private Bucket `snapbox-media`) | `P0` | `VERIFIED` | `SB-P5-001` & Persetujuan Eksplisit Owner |
+| `SB-P5-003` | **Batch 5-03 & 5-04:** Automated E2E HTTPS Eksternal (`LIVE_HTTPS_E2E=PASS`), verifikasi baseline lokal tetap utuh, closure `17/17 VERIFIED`, & Phase Gate Merge `--no-ff` ke `master` + Push GitHub | `P0` | `VERIFIED` | `SB-P5-002` |
 
 *Status task valid:* `PENDING` | `IN PROGRESS` | `BLOCKED` | `FAILED` | `COMPLETED` | `VERIFIED`  
 *Prioritas valid:* `P0` (Critical) | `P1` (Penting) | `P2` (Penyempurnaan) | `P3` (Opsional)
@@ -81,15 +81,15 @@ Berdasarkan kondisi `master` @ `1907355` (FASE 04 `CLOSED`, `QC PASS`) dan hasil
 ## 10. Acceptance Criteria
 - [x] `SB-P5-000`: Audit read-only Git remote, `auth.js` backend/frontend, scan `import.meta.env`/`localhost`, dan SQL `01`–`07` selesai tanpa perubahan file.
 - [x] `SB-P5-001`: `PHASE_05.md`, `ROADMAP.md`, `DEPLOYMENT_PLAN.md`, `supabase/cloud_init.sql`, dan optional JWKS di `backend/src/middleware/auth.js` selesai, lulus 9 kasus unit test mock JWKS, `node tests/e2e_phase2.mjs` (`12/12 PASS`), Smoke QA (`CONSOLE_ERRORS=0`), dan `SCAN_HITS=0`.
-- [ ] `SB-P5-002`: Proyek Supabase Cloud, Render Free, dan Vercel Hobby aktif ber-HTTPS, `cloud_init.sql` & Auth Hook `public.custom_access_token_hook` berjalan, dan `/health` publik mengembalikan `storage_driver="supabase"`.
-- [ ] `SB-P5-003`: Automated E2E HTTPS eksternal Desktop & Mobile lulus penuh, baseline Docker lokal (`52/12/186/52/22/22/52` & `186` file) tetap utuh, `17/17 VERIFIED`, dan merge lokal ke `master` disetujui Owner.
+- [x] `SB-P5-002`: Proyek Supabase Cloud (`snapbox-prod`), Vercel Hobby Backend (`https://snapbox-backend.vercel.app`), dan Vercel Hobby Frontend (`https://snapbox-eight.vercel.app`) aktif ber-HTTPS (`$0` tanpa kartu kredit — beralih dari Render ke Vercel Serverless Functions karena Render mewajibkan kartu kredit), `cloud_init.sql` & Auth Hook `public.custom_access_token_hook` berjalan, chunked upload (`0340634`) aktif, dan `/health` publik mengembalikan `storage_driver="supabase"`.
+- [x] `SB-P5-003`: Automated E2E HTTPS eksternal (`LIVE_HTTPS_E2E=PASS`: Landing, ProtectedRoute, Guest Mode + Grayscale, Authenticated Cloud + Thresholding + Chunked Upload max `146.722` bytes `< 4,5 MB` + Gallery + Download + Delete cleanup `0` sesi, `CONSOLE_ERRORS=0`), baseline Docker lokal (`52/12/186/52/22/22/52` & `186` file) tetap utuh, `17/17 VERIFIED`, dan merge `--no-ff` ke `master` + push GitHub disetujui Owner.
 
 ## 11. Testing Checklist
 - [x] Unit test terisolasi `backend/src/middleware/auth.js` (mode lokal default `AUTH_ALLOW_JWKS` unset + mode cloud `AUTH_ALLOW_JWKS=true` dengan mock JWKS EC P-256 — 9 kasus `JWKS_AUTH_MOCK_TEST=PASS`).
 - [x] Regression suite lokal: `node tests/e2e_phase2.mjs` (`12/12 PASS` + `Cleanup: PASS`, termasuk `T04`).
 - [x] Automated Browser Smoke QA (`/` & `/login` lokal, `1440x900`) dengan `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `HTTP_401_COUNT=0`.
 - [x] Integritas baseline lokal: `9` container `Up`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file.
-- [ ] Automated E2E HTTPS publik pada URL produksi (Batch 5-03).
+- [x] Automated E2E HTTPS publik pada URL produksi (`LIVE_HTTPS_E2E=PASS` — Batch 5-03).
 
 ## 12. Risiko dan Mitigasi
 
@@ -111,4 +111,4 @@ Berdasarkan kondisi `master` @ `1907355` (FASE 04 `CLOSED`, `QC PASS`) dan hasil
 Antigravity melaporkan hasil per batch melalui `docs/handoff/LAST_REPORT.md` sesuai standar 9 bagian pada `docs/MASTER_PROMPT_ANTIGRAVITY.md` tanpa secret, email, maupun path absolut lokal.
 
 ## 15. Status Fase
-`IN PROGRESS` *(Batch `5-00`/`5-00B`/`5-00C` `VERIFIED`; Batch `5-01` sedang dieksekusi pada branch `phase-5/public-https-deploy`. Provisioning cloud Batch `5-02` menunggu persetujuan eksplisit Owner.)*
+`VERIFIED (CLOSED — Merged into master via --no-ff & Pushed to GitHub)` *(Seluruh Batch `5-00` s.d. `5-04` selesai; `17/17 VERIFIED`; URL publik aktif pada `https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app`; branch `phase-5/public-https-deploy` dipertahankan untuk Vercel Production Branch.)*

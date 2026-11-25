@@ -1,20 +1,20 @@
 # SnapBox — Current Project State
 
 > **Status Dokumen:** Active (Single Source of Truth — Kondisi Terkini)  
-> **Tanggal Update:** 2026-11-25 (FASE 04 — Batch 4-05 Phase Gate Closure & Local Merge ke `master`)  
-> **Fase Aktif:** FASE 04 CLOSED (`QC PASS — Merged locally into master`; **FASE 05 Public HTTPS Deployment BELUM DISETUJUI**)  
-> **Status Git & Working Tree:** Branch `phase-4/sec03-deploy-prep` (di atas `master` @ `c55e51a`; commits: `ae4820e` Batch 4-01, `f7e745c` Batch 4-02, `8bae2df` Batch 4-03, `60e71f6` Batch 4-04B, dan commit penutupan Batch 4-05) di-merge lokal (`--no-ff`, tanpa `git push`) ke `master`. File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
+> **Tanggal Update:** 2026-11-25 (FASE 05 — Batch 5-04 Phase Gate Closure & Merge `--no-ff` ke `master`)  
+> **Fase Aktif:** FASE 05 CLOSED / VERIFIED (`17/17 VERIFIED`, Full Vercel Hobby `$0` + Supabase Cloud Free `$0`)  
+> **Status Git & Working Tree:** Branch `phase-5/public-https-deploy` (di atas `master` @ `1907355`; commits: `0da711a` Batch 5-01, `0340634` Batch 5-02F, dan commit penutupan Batch 5-04) di-merge (`--no-ff`) ke `master` dan di-push ke `origin` (`https://github.com/ransomm911/snapbox.git`). File `.env` berstatus ignored sesuai `.gitignore` dan tidak pernah dimasukkan ke Git.
 
 ## 1. Ringkasan Progres Berbasis Bukti (17 Kriteria — Tanpa Skor Bobot Buatan)
 
-Dari **17 kriteria utama proyek** pasca-verifikasi FASE 04 (`SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, dan SPA deploy configs telah `VERIFIED`; Public HTTPS Deployment tetap menunggu **FASE 05**):
+Dari **17 kriteria utama proyek** pasca-verifikasi FASE 05 (Public HTTPS Deployment live pada `https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app` dengan `LIVE_HTTPS_E2E=PASS` pada Batch 5-03):
 
 | Kategori Status | Jumlah Kriteria | Keterangan Objektif |
 | :--- | :---: | :--- |
-| **`VERIFIED` (Berhasil Diuji pada Runtime / Automated Browser QA)** | **16 / 17** | UI/UX Design System, Akses Kamera, Capture 4 Foto + Countdown + Review, DIP Editor (`BUG-10` selesai — `e2014d5`), Photo Strip Composer (`BUG-10` selesai — `e2014d5`), Final Strip Preview/Download/Save, Backend Dual-Mode Storage Adapter (`local` default `/app/uploads` + `supabase` mock `6/6 PASS`, `60e71f6`) & Photos API (`T05`–`T11`), Gallery Pribadi, Auth/RBAC (`T02`–`T06`, `T10` + login redirect fix `0a3009d`), Admin Dashboard UI & Admin API, DB Schema `01`–`07`, Local Docker 9 Services + Loopback `127.0.0.1` + Studio Basic Auth (`401`/`200`, `7c248df`) + `SEC-03` rotasi penuh secret lokal (`8bae2df`), Integrasi Webhook n8n `INT-01` (`7c248df`), Automated Test Suite (`tests/e2e_phase2.mjs` `12/12 PASS` + Browser Smoke QA `CONSOLE_ERRORS=0`), Guest / Quick Booth Mode (`FR-11` Option 1, `0a3009d`), SPA Deploy Configs (`vercel.json`, `_redirects`, `60e71f6`), Dokumentasi Resmi (`docs/`). |
+| **`VERIFIED` (Berhasil Diuji pada Runtime / Automated Browser QA)** | **17 / 17** | UI/UX Design System, Akses Kamera, Capture 4 Foto + Countdown + Review, DIP Editor (`BUG-10` selesai — `e2014d5`), Photo Strip Composer (`BUG-10` selesai — `e2014d5`), Final Strip Preview/Download/Save, Backend Dual-Mode Storage Adapter (`local` default `/app/uploads` + `supabase` private bucket `snapbox-media`, `60e71f6` & `0340634`) & Photos API (`T05`–`T11` + chunked upload `init`/`assets`/`finalize`), Gallery Pribadi, Auth/RBAC (`T02`–`T06`, `T10` + optional JWKS `0da711a`), Admin Dashboard UI & Admin API, DB Schema `01`–`07` + `supabase/cloud_init.sql`, Local Docker 9 Services + Loopback `127.0.0.1` + Studio Basic Auth (`401`/`200`, `7c248df`) + `SEC-03` lokal (`8bae2df`), Integrasi Webhook n8n `INT-01` (`7c248df`), Automated Test Suite (`tests/e2e_phase2.mjs` `12/12 PASS` + Live HTTPS E2E `LIVE_HTTPS_E2E=PASS`), Guest / Quick Booth Mode (`FR-11` Option 1, `0a3009d`), **Public Deployment HTTPS Live (`https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app` — Vercel Hobby `$0` + Supabase Cloud Free `$0` `snapbox-prod`)**, Dokumentasi Resmi (`docs/`). |
 | **`STATIC VERIFIED` (Kode/Build OK, Belum Runtime Penuh)** | **0 / 17** | Tidak ada. |
 | **`UNVERIFIED` (Belum Dapat Dibuktikan Penuh)** | **0 / 17** | Tidak ada. |
-| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **1 / 17** | Public Deployment HTTPS live & verifikasi E2E eksternal (kriteria #16 — dijadwalkan untuk **FASE 05**; catatan: `SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, dan SPA deploy configs sudah `VERIFIED` di **FASE 04**). |
+| **`NOT IMPLEMENTED` (Belum Tersedia di Workspace)** | **0 / 17** | Tidak ada. |
 | **`FAILED` (Pengujian Dijalankan & Gagal)** | **0 / 17** | Tidak ada. |
 | **`BLOCKED`** | **0 / 17** | Tidak ada blocker teknis aktif. |
 
@@ -37,14 +37,14 @@ Dari **17 kriteria utama proyek** pasca-verifikasi FASE 04 (`SEC-03` lokal, Dual
 | 13 | Integrasi Webhook n8n (`INT-01` / `FR-10` — `N8N_WEBHOOK_SECRET` + `n8n/workflows/snapbox-photo-saved.json`) | Ya | Ya | Ya (`401` tanpa/salah secret, `200` valid, E2E `201`->`200`, non-blocking `201` saat stop — `7c248df`) | Ya | `VERIFIED` |
 | 14 | Automated Test Suite (`tests/e2e_phase2.mjs` + Automated Browser CDP FASE 03) | Ya | Ya | Ya (`12/12 PASS` + Cleanup PASS + Smoke CDP `consoleErrors=0`) | Ya | `VERIFIED` |
 | 15 | Guest / Quick Booth Mode (`FR-11` — Option 1 Client-Side + Isolasi API `401`) | Ya | Ya | Ya (Automated Browser CDP fake camera `0a3009d` + Smoke Batch 03-05, `0` tulisan DB/disk) | Ya | `VERIFIED` |
-| 16 | Public Deployment HTTPS live & uji E2E eksternal *(catatan: `SEC-03` lokal, Dual-Mode Storage Adapter `local`/`supabase`, `TRUST_PROXY`, & SPA deploy configs sudah `VERIFIED` di FASE 04)* | Belum | Belum | Belum | Belum | `NOT IMPLEMENTED` |
+| 16 | Public Deployment HTTPS live & uji E2E eksternal (`https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app` — Vercel Hobby `$0` + Supabase Cloud Free `$0` `snapbox-prod`, chunked upload `0340634`) | Ya | Ya | Ya (Batch 5-03 `LIVE_HTTPS_E2E=PASS`: Landing, ProtectedRoute, Guest Mode + Grayscale, Authenticated Cloud + Thresholding + Chunked Upload max `146.722` bytes `< 4,5 MB` + Gallery + Download + Delete cleanup `0` sesi, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `FAILED_HTTP_REQUESTS=0`) | Ya | `VERIFIED` |
 | 17 | Dokumentasi Resmi (`docs/` + `README.md`) | Ya | Ya | Ya (Verifikasi QC FASE 01–03 & Scan Redaksi `SCAN_HITS=0`) | Ya (Docs) | `VERIFIED` |
 
 *\*Catatan #4: Seluruh 6 algoritma DIP bekerja 100% client-side di frontend dan telah dioptimasi pada `BUG-10` (`e2014d5`); tabel `public.filters` di DB tetap terjaga utuh (`12` baris) sebagai katalog referensi.*
 
-### Baseline Data & Penyimpanan Terverifikasi (Snapshot Penutupan FASE 04)
-- `auth.users`: `52` | `public.filters`: `12` | `public.photos`: `186` | `public.profiles`: `52` | `public.sessions`: `22` | `public.strips`: `22` | `public.user_roles`: `52`
-- `/app/uploads`: `186` file (`leftover_e2e_users = 0`, `0` file uji tersisa)
+### Baseline Data & Penyimpanan Terverifikasi (Snapshot Penutupan FASE 04–05)
+- **Lokal (Docker Compose 9 Container Tetap Utuh):** `auth.users=52` | `public.filters=12` | `public.photos=186` | `public.profiles=52` | `public.sessions=22` | `public.strips=22` | `public.user_roles=52` | `/app/uploads=186` file (`leftover_e2e_users = 0`).
+- **Cloud Publik (`https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app` + Supabase Cloud `snapbox-prod`):** Seluruh sesi foto & file bucket uji telah dihapus bersih pasca Batch 5-03 (`0` sesi, `0` file tersisa di `snapbox-media`); terdapat `1` akun auth dummy kosong (`qa.e2e.1795570017537@snapbox.test`) di `auth.users` Supabase Cloud dari pengujian registrasi E2E.
 - Backup eksternal aman tersedia di luar repo (`..\SnapBox-backups\phase02_batch1_20261124_012140`, `..\SnapBox-backups\phase-03-batch-04`, dan `..\SnapBox-backups\phase-04-pre-sec03_20261125_024558`).
 
 ## 3. Keputusan Produk Owner (Final)

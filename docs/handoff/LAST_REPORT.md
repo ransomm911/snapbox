@@ -1,56 +1,51 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P5-002E` (Batch 5-02E — Adapter Vercel Backend + Chunked Upload Anti-4.5MB)
-- **Fase:** `PHASE 05 — Public HTTPS Deployment & Final E2E Testing (Opsi A: Hybrid Managed Cloud)`
-- **Status Akhir:** `COMPLETED` *(Working tree belum di-commit — menunggu QC Mandor)*
+- **Task ID Terakhir:** `SB-P5-003` (Batch 5-04 — Penutupan Dokumen FASE 05, Audit Redaksi, Merge `--no-ff` ke `master`, & Push GitHub)
+- **Fase:** `PHASE 05 — Public HTTPS Deployment & Final E2E Testing (Full Vercel Hobby $0 + Supabase Cloud Free $0)`
+- **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-25 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **Batch 5-02E — `PHASE 05 — Public HTTPS Deployment & Final E2E Testing`:** Penyiapan adapter Vercel Serverless pada backend Express (`backend/src/server.js`, `backend/api/index.js`, `backend/vercel.json`) serta implementasi endpoint & klien upload bertahap (*chunked upload*: `init -> assets -> finalize`) untuk mencegah batas payload 4,5 MB Vercel Serverless Functions, tanpa merusak jalur `POST /api/photos/sessions` lama maupun runtime lokal Docker Compose.
+- **Batch 5-04 — `PHASE 05 — Public HTTPS Deployment & Final E2E Testing`:** Sinkronisasi seluruh dokumen penutupan FASE 05 (`docs/PROJECT_STATE.md`, `docs/phases/PHASE_05.md`, `docs/DEPLOYMENT_PLAN.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md`) menuju status `17 / 17 VERIFIED`, audit redaksi & ruang lingkup (`NON_DOCS_COUNT=0`, `LEAK_FOUND=false`), commit di `phase-5/public-https-deploy`, merge `--no-ff` ke `master`, dan push ke `origin`.
 
 ## 2. Status Akhir Task
-`COMPLETED` — Seluruh file target selesai diperbarui/dibuat, lolos pemeriksaan syntax Node (`node -c`), smoke test ekspor handler Express Vercel di container backend (`VERCEL_HANDLER_TYPE=function`, `HAS_HANDLE=true`), dan production build Vite (`npm run build` di container frontend). Belum di-commit maupun di-push sesuai guardrail batch.
+`COMPLETED` — FASE 05 resmi ditutup pada status **`17 / 17 VERIFIED`**, seluruh dokumen tersinkron dengan bukti aktual Batch 5-01 s.d. 5-03 (`LIVE_HTTPS_E2E=PASS` pada `https://snapbox-eight.vercel.app` dan `https://snapbox-backend.vercel.app`), `NON_DOCS_COUNT=0`, `LEAK_FOUND=false`, `phase-5/public-https-deploy` dipertahankan utuh untuk Vercel Production Branch, merge `--no-ff` ke `master` berhasil, dan `origin/master` + `origin/phase-5/public-https-deploy` tersinkron penuh dengan working tree bersih 100%.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Verifikasi `saveImageFile` (`backend/src/services/storage.js`):**
-   - Dikonfirmasi mendukung `image/jpeg`, `image/png`, dan `image/webp` secara seragam baik untuk `type='photo'` maupun `type='strip'`.
-2. **Adapter Vercel Backend:**
-   - Membungkus `app.listen(PORT, '0.0.0.0', ...)` di `backend/src/server.js` dengan `if (require.main === module)` dan menambahkan `module.exports = app;`.
-   - Membuat `backend/api/index.js` yang mengekspor ulang `app`.
-   - Membuat `backend/vercel.json` (`version: 2`, rewrite `"/(.*)"` -> `"/api/index.js"`).
-3. **Endpoint Upload Bertahap (`backend/src/routes/photos.js`):**
-   - Menambahkan `POST /sessions/init`, `POST /sessions/:id/assets`, dan `POST /sessions/:id/finalize` sebelum route berparameter `/sessions/:id/...` dengan validasi `photo_count` (`1..8`), `ALLOWED_TEMPLATES`, `isValidUUID`, ownership check (`session.user_id === userId || session.created_by === userId`), rollback file jika insert DB gagal, serta notifikasi n8n non-blocking saat finalize.
-   - Mempertahankan `POST /sessions` lama 100% utuh.
-4. **Pembaruan Klien Frontend (`frontend/src/services/auth.js`):**
-   - Menambahkan helper `ensureVercelSafeDataUrl(dataUrl, maxChars = 2800000)` (kompresi ulang otomatis ke `image/jpeg` kualitas `0.90` / fallback `0.80` dengan max sisi `2400px` jika panjang data URL > 2.800.000 karakter) dan `parseApiJson`.
-   - Memperbarui `savePhotoSession` memakai alur `init -> assets (per 1 gambar) -> finalize` serta rollback otomatis `DELETE /api/photos/sessions/:id` bila gagal di tengah unggahan.
+1. **Sinkronisasi 7 Dokumen Penutupan FASE 05:**
+   - `docs/PROJECT_STATE.md`: Rasio diperbarui menjadi `17/17 VERIFIED` (`0/17 STATIC VERIFIED`, `0/17 UNVERIFIED`, `0/17 NOT IMPLEMENTED`), mencatat URL publik Vercel Hobby (`https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app`) + Supabase Cloud Free (`snapbox-prod`), chunked upload (`0340634`), hasil Batch 5-03 `LIVE_HTTPS_E2E=PASS` (`maxRequestBytes=146722`), item ditunda (hapus sesi Admin lintas user), catatan 1 akun dummy kosong (`qa.e2e.1795570017537@snapbox.test`) di `auth.users` dengan `0` sesi & `0` file storage, serta baseline Docker lokal utuh.
+   - `docs/phases/PHASE_05.md`: Mencatat peralihan backend ke Vercel Hobby Serverless (`$0`, tanpa kartu kredit), mencentang seluruh acceptance criteria & testing checklist (`SB-P5-000`..`SB-P5-003`), dan menutup status fase (`VERIFIED / CLOSED`).
+   - `docs/DEPLOYMENT_PLAN.md` & `docs/ROADMAP.md`: Diselaraskan dengan arsitektur live aktual (Full Vercel Hobby `$0` + Supabase Cloud Free `$0`) dan status FASE 05 `CLOSED / SELESAI`.
+   - `docs/CHANGELOG.md`: Menambahkan entri kronologis `FASE 05` lengkap.
+   - `docs/handoff/CURRENT_TASK.md` & `docs/handoff/LAST_REPORT.md`: Diperbarui sebelum commit agar working tree pasca merge bersih 100%.
+2. **Audit Otomatis Ruang Lingkup & Redaksi:** `NON_DOCS_COUNT=0`, `LEAK_FOUND=false` pada seluruh dokumen yang dimodifikasi.
+3. **Commit, Merge `--no-ff`, & Push GitHub:** Commit di `phase-5/public-https-deploy`, push ke `origin/phase-5/public-https-deploy`, `git checkout master`, `git merge --no-ff phase-5/public-https-deploy`, dan `git push origin master`.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Ditambahkan:**
-  - `backend/api/index.js`
-  - `backend/vercel.json`
-- **Diubah:**
-  - `backend/src/server.js`
-  - `backend/src/routes/photos.js`
-  - `frontend/src/services/auth.js`
+- **Diubah (Docs-Only):**
+  - `docs/PROJECT_STATE.md`
+  - `docs/phases/PHASE_05.md`
+  - `docs/DEPLOYMENT_PLAN.md`
+  - `docs/ROADMAP.md`
+  - `docs/CHANGELOG.md`
+  - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `FinalStripPreview.jsx`, `stripTemplates.js`, `CameraPreview.jsx`, `PhotoEditor.jsx`, `docker-compose.yml`, `.env*`, `supabase/`, dan persistent volumes.
+- **Tidak disentuh:** `backend/`, `frontend/`, `supabase/`, `n8n/`, `tests/`, `docker-compose.yml`, `.env*`, `package*.json`, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Agar backend Express SnapBox dapat dideploy sebagai Vercel Serverless Functions ($0 Hobby) tanpa memicu eksekusi `app.listen` saat di-import, serta memastikan unggahan sesi photobooth tetap berada jauh di bawah batas payload 4,5 MB per request di Vercel.
+Menutup FASE 05 secara resmi berbasis bukti runtime publik (`LIVE_HTTPS_E2E=PASS`) dan mengintegrasikan seluruh hasil FASE 05 ke branch `master` secara aman dengan `--no-ff`.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Syntax Check Host:** `node -c backend/src/server.js`, `node -c backend/api/index.js`, `node -c backend/src/routes/photos.js` (semua exit code `0`).
-- **Vercel Handler Smoke Test (via container `backend`):** `VERCEL_HANDLER_TYPE=function`, `HAS_HANDLE=true` (keluar langsung tanpa listen port).
-- **Frontend Production Build (via container `frontend`):** `npm run build` sukses (`vite build` exit code `0`).
+- **Audit Redaksi & Ruang Lingkup:** `NON_DOCS_COUNT=0`, `LEAK_FOUND=false`, `PHASE_05_CHECKBOXES done=9 todo=0`.
+- **Git Commit, Merge, & Remote Sync:** Commit docs pada `phase-5/public-https-deploy`, merge `--no-ff` ke `master`, push ke `origin/phase-5/public-https-deploy` & `origin/master`, `git status` bersih (`## master...origin/master`).
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Seluruh pemeriksaan syntax, ekspor handler Express Vercel, dan production build frontend lulus tanpa error. Runtime Docker Compose lokal tetap utuh.
+- Batch ini bersifat **Docs-Only & Merge**. Seluruh hasil verifikasi Batch 5-01 (`9/9` mock JWKS, `12/12` E2E lokal) dan Batch 5-03 (`LIVE_HTTPS_E2E=PASS`, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `FAILED_HTTP_REQUESTS=0`) tetap berlaku penuh.
 
 ## 8. Git Status & Diff Summary
-- Seluruh perubahan masih di working tree lokal pada branch `phase-5/public-https-deploy` (`0` commit baru, `0` `git push`), siap direview QC Mandor sebelum commit/push.
+- Kedua branch `master` dan `phase-5/public-https-deploy` tersinkronisasi dengan `origin`; working tree `master` bersih 100%.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala teknis. Menunggu hasil QC Mandor dan arahan untuk commit & push Batch 5-02E serta lanjut ke deploy 2 project Vercel (backend & frontend).
+- Tidak ada kendala/blocker. Seluruh `17/17` kriteria proyek berstatus `VERIFIED`. Menunggu QC final penutupan FASE 05 dari Mandor.
