@@ -278,6 +278,337 @@ router.post('/sessions', async (req, res) => {
 });
 
 /**
+ * POST /api/photos/sessions/init
+ * Initializes a photobooth session metadata row before chunked asset uploads
+ */
+router.post('/sessions/init', async (req, res) => {
+  const userId = req.user.id;
+  const {
+    session_name,
+    template_name = 'classic_vertical',
+    background_color = '#FFFFFF',
+    photo_count,
+  } = req.body;
+
+  if (!Number.isInteger(photo_count) || photo_count < 1 || photo_count > 8) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_PHOTOS_COUNT',
+      message: 'Jumlah foto wajib berupa bilangan bulat antara 1 hingga 8.',
+    });
+  }
+
+  if (!ALLOWED_TEMPLATES.includes(template_name)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_TEMPLATE',
+      message: `Template tidak valid. Pilihan: ${ALLOWED_TEMPLATES.join(', ')}.`,
+    });
+  }
+
+  try {
+    const sessionCode = generateSessionCode();
+    const sessionPayload = {
+      created_by: userId,
+      user_id: userId,
+      session_code: sessionCode,
+      session_name: (session_name || 'Sesi Photobooth SnapBox').trim(),
+      template_name: template_name,
+      background_color: background_color,
+      max_photos: photo_count,
+      photo_count: photo_count,
+      status: 'completed',
+    };
+
+    const sessionRes = await supabaseFetch('/rest/v1/sessions', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: JSON.stringify(sessionPayload),
+    });
+
+    const session = sessionRes && sessionRes.length > 0 ? sessionRes[0] : null;
+    if (!session) {
+      throw new Error('Gagal mencatat data sesi ke database.');
+    }
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        session_id: session.id,
+        session_code: session.session_code,
+        session_name: session.session_name,
+        template_name: session.template_name,
+        created_at: session.created_at,
+      },
+    });
+  } catch (err) {
+    console.error('[Photos] Error initializing session:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'SESSION_INIT_FAILED',
+      message: `Gagal menginisialisasi sesi foto: ${err.message}`,
+    });
+  }
+});
+
+/**
+ * POST /api/photos/sessions/:id/assets
+ * Uploads a single photo or strip asset for an existing session
+ */
+router.post('/sessions/:id/assets', async (req, res) => {
+  const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
+  const userId = req.user.id;
+  const { asset_type, data_url, sequence_number = 1 } = req.body;
+
+  if (!['original', 'edited', 'strip'].includes(asset_type)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_ASSET_TYPE',
+      message: 'asset_type harus salah satu dari: original, edited, strip.',
+    });
+  }
+
+  if (!data_url || typeof data_url !== 'string' || !data_url.trim()) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_IMAGE_DATA',
+      message: 'Data gambar tidak valid atau kosong.',
+    });
+  }
+
+  const seq = Number(sequence_number);
+  if (asset_type !== 'strip' && (!Number.isInteger(seq) || seq < 1 || seq > 8)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_SEQUENCE_NUMBER',
+      message: 'sequence_number harus berupa bilangan bulat antara 1 hingga 8.',
+    });
+  }
+
+  let savedFilePath = null;
+
+  try {
+    const sessions = await supabaseFetch(`/rest/v1/sessions?id=eq.${id}&select=*`);
+    if (!sessions || sessions.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'SESSION_NOT_FOUND',
+        message: 'Sesi photobooth tidak ditemukan.',
+      });
+    }
+
+    const session = sessions[0];
+    const isOwner = session.user_id === userId || session.created_by === userId;
+    if (!isOwner) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN',
+        message: 'Akses ditolak. Anda tidak memiliki izin untuk mengunggah ke sesi ini.',
+      });
+    }
+
+    if (asset_type === 'original' || asset_type === 'edited') {
+      const prefix = asset_type === 'original' ? 'orig' : 'edit';
+      const saved = await saveImageFile(data_url, 'photo', prefix, id, seq);
+      savedFilePath = saved.filepath;
+
+      const photoRow = {
+        session_id: id,
+        user_id: userId,
+        filename: saved.filename,
+        filepath: saved.filepath,
+        file_name: saved.filename,
+        file_path: saved.filepath,
+        mime_type: saved.mimeType,
+        file_size_bytes: saved.sizeBytes,
+        file_size: saved.sizeBytes,
+        photo_type: asset_type,
+        sequence_number: seq,
+      };
+
+      const photoRes = await supabaseFetch('/rest/v1/photos', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify(photoRow),
+      });
+
+      const record = photoRes && photoRes.length > 0 ? photoRes[0] : null;
+      return res.status(201).json({
+        success: true,
+        data: {
+          asset_type,
+          id: record ? record.id : null,
+          strip_id: null,
+        },
+      });
+    }
+
+    const savedStrip = await saveImageFile(data_url, 'strip', 'strip', id);
+    savedFilePath = savedStrip.filepath;
+
+    const stripRow = {
+      session_id: id,
+      filename: savedStrip.filename,
+      filepath: savedStrip.filepath,
+      template_name: session.template_name || 'classic_vertical',
+      photo_count: session.photo_count || 4,
+      download_count: 0,
+    };
+
+    const stripRes = await supabaseFetch('/rest/v1/strips', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: JSON.stringify(stripRow),
+    });
+
+    const stripRecord = stripRes && stripRes.length > 0 ? stripRes[0] : null;
+
+    await supabaseFetch('/rest/v1/photos', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: JSON.stringify({
+        session_id: id,
+        user_id: userId,
+        filename: savedStrip.filename,
+        filepath: savedStrip.filepath,
+        file_name: savedStrip.filename,
+        file_path: savedStrip.filepath,
+        mime_type: savedStrip.mimeType,
+        file_size_bytes: savedStrip.sizeBytes,
+        file_size: savedStrip.sizeBytes,
+        photo_type: 'strip',
+        sequence_number: 1,
+      }),
+    });
+
+    const stripId = stripRecord ? stripRecord.id : null;
+    return res.status(201).json({
+      success: true,
+      data: {
+        asset_type: 'strip',
+        id: stripId,
+        strip_id: stripId,
+      },
+    });
+  } catch (err) {
+    console.error('[Photos] Error saving chunked asset:', err);
+
+    if (savedFilePath) {
+      try {
+        await deleteImageFile(savedFilePath);
+      } catch (_cleanupErr) {
+        // Ignore cleanup errors
+      }
+    }
+
+    if (err.statusCode === 400 || err.code === 'INVALID_IMAGE_DATA') {
+      return res.status(400).json({
+        success: false,
+        error: err.code || 'INVALID_IMAGE_DATA',
+        message: err.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      error: 'ASSET_SAVE_FAILED',
+      message: `Gagal menyimpan aset gambar: ${err.message}`,
+    });
+  }
+});
+
+/**
+ * POST /api/photos/sessions/:id/finalize
+ * Finalizes chunked upload session and triggers non-blocking n8n webhook
+ */
+router.post('/sessions/:id/finalize', async (req, res) => {
+  const { id } = req.params;
+  if (!isValidUUID(id)) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_UUID',
+      message: 'Format ID tidak valid (harus UUID).',
+    });
+  }
+
+  const userId = req.user.id;
+
+  try {
+    const sessions = await supabaseFetch(`/rest/v1/sessions?id=eq.${id}&select=*`);
+    if (!sessions || sessions.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'SESSION_NOT_FOUND',
+        message: 'Sesi photobooth tidak ditemukan.',
+      });
+    }
+
+    const session = sessions[0];
+    const isOwner = session.user_id === userId || session.created_by === userId;
+    if (!isOwner) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN',
+        message: 'Akses ditolak. Anda tidak memiliki izin untuk menyelesaikan sesi ini.',
+      });
+    }
+
+    const [origPhotos, strips] = await Promise.all([
+      supabaseFetch(`/rest/v1/photos?session_id=eq.${id}&photo_type=eq.original&select=id`),
+      supabaseFetch(`/rest/v1/strips?session_id=eq.${id}&select=id&limit=1`),
+    ]);
+
+    const photosCount = Array.isArray(origPhotos) ? origPhotos.length : 0;
+    const stripRecord = Array.isArray(strips) && strips.length > 0 ? strips[0] : null;
+    const stripId = stripRecord ? stripRecord.id : null;
+
+    res.status(200).json({
+      success: true,
+      message: 'Sesi photobooth berhasil disimpan.',
+      data: {
+        session_id: session.id,
+        session_code: session.session_code,
+        session_name: session.session_name,
+        template_name: session.template_name,
+        photos_count: photosCount,
+        strip_id: stripId,
+        created_at: session.created_at,
+      },
+    });
+
+    setImmediate(() => {
+      sendPhotoSavedEvent({
+        session_id: session.id,
+        session_code: session.session_code,
+        user_id: userId,
+        photo_count: photosCount || session.photo_count,
+        strip_saved: !!stripRecord,
+        created_at: session.created_at,
+      }).catch((err) => {
+        console.warn('[Photos] Unexpected error in n8n dispatch:', err.message);
+      });
+    });
+
+    return;
+  } catch (err) {
+    console.error('[Photos] Error finalizing session:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'SESSION_FINALIZE_FAILED',
+      message: `Gagal menyelesaikan sesi foto: ${err.message}`,
+    });
+  }
+});
+
+/**
  * GET /api/photos/sessions
  * Returns all sessions belonging to the logged-in user
  */

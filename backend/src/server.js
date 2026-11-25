@@ -247,14 +247,18 @@ app.use((req, res) => {
 // START SERVER
 // =============================================================================
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log('\n╔══════════════════════════════════════════════╗');
-  console.log('║             SnapBox Backend API              ║');
-  console.log('╚══════════════════════════════════════════════╝');
-  console.log(`\n  🚀 Server     : http://localhost:${PORT}`);
-  console.log(`  ✅ Health     : http://localhost:${PORT}/health`);
-  console.log(`  🔌 Supabase  : http://localhost:${PORT}/health/supabase`);
-  console.log(`  🌍 Env       : ${process.env.NODE_ENV || 'development'}`);
-  console.log(`  📡 Supabase  : ${process.env.SUPABASE_URL || '(not set)'}\n`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log('\n╔══════════════════════════════════════════════╗');
+    console.log('║             SnapBox Backend API              ║');
+    console.log('╚══════════════════════════════════════════════╝');
+    console.log(`\n  🚀 Server     : http://localhost:${PORT}`);
+    console.log(`  ✅ Health     : http://localhost:${PORT}/health`);
+    console.log(`  🔌 Supabase  : http://localhost:${PORT}/health/supabase`);
+    console.log(`  🌍 Env       : ${process.env.NODE_ENV || 'development'}`);
+    console.log(`  📡 Supabase  : ${process.env.SUPABASE_URL || '(not set)'}\n`);
+  });
+}
+
+module.exports = app;
 

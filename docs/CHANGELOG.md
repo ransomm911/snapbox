@@ -2,6 +2,19 @@
 
 Seluruh perubahan penting pada proyek SnapBox dicatat secara kronologis.
 
+## [Unreleased — FASE 05] — 2026-11-25
+
+*(Commits pada branch `phase-5/public-https-deploy` di atas `master` @ `1907355`: `0da711a` Batch 5-01 `PHASE_05.md` + `cloud_init.sql` + optional JWKS auth, `0340634` Batch 5-02F adapter Vercel Serverless + chunked upload anti-4,5 MB, serta commit penutupan Batch 5-04 sebelum merge `--no-ff` ke `master` dan push ke `origin`.)*
+
+### Added
+- **Paket SQL Cloud Idempoten (`SB-P5-001` / `0da711a`):** Menambahkan `supabase/cloud_init.sql` (konsolidasi skema, RLS, RBAC, seed, profiles, storage enhancement, security hardening, serta Private Bucket `snapbox-media`) untuk Supabase Cloud Free (`snapbox-prod`).
+- **Dukungan Opsional JWKS (`SB-P5-001` / `0da711a`):** Menambahkan verifikasi asimetris `ES256`/`RS256` via JWKS (`AUTH_ALLOW_JWKS=true`) di `backend/src/middleware/auth.js` dengan `0` dependency baru sambil mempertahankan mode default lokal `HS256`-only (`9/9` mock unit test PASS).
+- **Adapter Vercel Serverless & Chunked Upload (`SB-P5-002` / `0340634`):** Menambahkan `backend/api/index.js`, `backend/vercel.json`, guard `require.main === module` + `module.exports = app` di `backend/src/server.js`, endpoint bertahap `POST /api/photos/sessions/init`, `/:id/assets`, `/:id/finalize` di `backend/src/routes/photos.js`, serta `ensureVercelSafeDataUrl` + chunked `savePhotoSession` dengan rollback otomatis di `frontend/src/services/auth.js`.
+- **Deployment HTTPS Publik Rp 0 (`SB-P5-002`):** Men-deploy Frontend (`https://snapbox-eight.vercel.app`) dan Backend Serverless (`https://snapbox-backend.vercel.app`) pada Vercel Hobby (`$0`, tanpa kartu kredit) terhubung ke Supabase Cloud Free (`$0` `snapbox-prod`, Auth Hook `public.custom_access_token_hook` aktif, Private Bucket `snapbox-media`).
+
+### Verified
+- `LIVE_HTTPS_E2E=PASS` (Batch 5-03): `/health` `200` (`storage_driver="supabase"`), `/health/supabase` `200` (`supabase="connected"`), `CORS_STATUS=204`, `UNAUTH_STATUS=401`, Landing Page, ProtectedRoute redirect (`/gallery` & `/admin` → `/login`), Guest Mode (`Grayscale`, strip `640x2050`, PNG `110927` bytes), Authenticated Cloud E2E (`Thresholding`, chunked upload `init=201` + `assets=9x201` + `finalize=200`, max payload `146722` bytes `< 4,5 MB`, preview/download `200`, delete cleanup `0` sesi), `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `FAILED_HTTP_REQUESTS=0`, sehingga seluruh proyek mencapai **`17 / 17 VERIFIED`**.
+
 ## [Unreleased — FASE 04] — 2026-11-25
 
 *(Commits lokal pada branch `phase-4/sec03-deploy-prep` di atas `master` @ `c55e51a`: `ae4820e` Batch 4-01 kickoff & sinkronisasi plan, `f7e745c` Batch 4-02 backup konsisten & restore test, `8bae2df` Batch 4-03 `SEC-03` rotasi penuh secret lokal & regresi, `60e71f6` Batch 4-04B Dual-Mode Storage Adapter & SPA configs, serta commit penutupan Batch 4-05 sebelum merge lokal `--no-ff` ke `master`.)*

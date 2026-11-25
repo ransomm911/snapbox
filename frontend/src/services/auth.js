@@ -281,23 +281,159 @@ export async function fetchAdminStats(accessToken) {
 }
 
 /**
- * Photos: Save photobooth session
+ * Ensures an individual base64 data URL stays safely under Vercel Serverless 4.5 MB limit.
+ * @param {string} dataUrl
+ * @param {number} maxChars
+ * @returns {Promise<string>}
+ */
+async function ensureVercelSafeDataUrl(dataUrl, maxChars = 2800000) {
+  if (typeof dataUrl !== 'string' || dataUrl.length <= maxChars) {
+    return dataUrl;
+  }
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        const maxSide = 2400;
+        if (Math.max(width, height) > maxSide) {
+          const scale = maxSide / Math.max(width, height);
+          width = Math.max(1, Math.round(width * scale));
+          height = Math.max(1, Math.round(height * scale));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let compressed = canvas.toDataURL('image/jpeg', 0.90);
+        if (compressed.length > maxChars) {
+          compressed = canvas.toDataURL('image/jpeg', 0.80);
+        }
+        resolve(compressed);
+      } catch (err) {
+        reject(new Error(`Gagal mengompresi gambar untuk unggahan: ${err.message}`));
+      }
+    };
+    img.onerror = () => reject(new Error('Gagal membaca data gambar untuk optimasi unggahan.'));
+    img.src = dataUrl;
+  });
+}
+
+/**
+ * Safely parses API response text (including non-JSON errors like HTTP 413).
+ */
+async function parseApiJson(res, fallbackMessage) {
+  const rawText = await res.text();
+  let data = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch (_err) {
+    data = null;
+  }
+
+  if (!res.ok) {
+    if (res.status === 413) {
+      throw new Error('Ukuran file melebihi batas payload server (HTTP 413).');
+    }
+    throw new Error((data && data.message) || fallbackMessage || `Permintaan gagal (HTTP ${res.status}).`);
+  }
+
+  return data || {};
+}
+
+/**
+ * Photos: Save photobooth session (chunked: init -> assets -> finalize)
  */
 export async function savePhotoSession(accessToken, sessionData) {
-  const res = await fetch(`${BACKEND_API_URL}/photos/sessions`, {
+  const {
+    session_name,
+    template_name,
+    background_color,
+    original_photos = [],
+    edited_photos = [],
+    strip_photo,
+  } = sessionData || {};
+
+  const initRes = await fetch(`${BACKEND_API_URL}/photos/sessions/init`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${accessToken}`,
     },
-    body: JSON.stringify(sessionData),
+    body: JSON.stringify({
+      session_name,
+      template_name,
+      background_color,
+      photo_count: Array.isArray(original_photos) ? original_photos.length : 0,
+    }),
   });
 
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || 'Gagal menyimpan sesi photobooth ke database.');
+  const initJson = await parseApiJson(initRes, 'Gagal menginisialisasi sesi photobooth.');
+  const sessionId = initJson?.data?.session_id;
+  if (!sessionId) {
+    throw new Error('Server tidak mengembalikan ID sesi photobooth.');
   }
-  return data.data;
+
+  const uploadAsset = async (assetType, rawDataUrl, sequenceNumber = 1) => {
+    const safeDataUrl = await ensureVercelSafeDataUrl(rawDataUrl);
+    const assetRes = await fetch(`${BACKEND_API_URL}/photos/sessions/${sessionId}/assets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        asset_type: assetType,
+        data_url: safeDataUrl,
+        sequence_number: sequenceNumber,
+      }),
+    });
+    await parseApiJson(assetRes, `Gagal mengunggah aset foto (${assetType}).`);
+  };
+
+  try {
+    for (let i = 0; i < original_photos.length; i++) {
+      await uploadAsset('original', original_photos[i], i + 1);
+    }
+
+    if (Array.isArray(edited_photos)) {
+      for (let i = 0; i < edited_photos.length; i++) {
+        if (!edited_photos[i]) continue;
+        await uploadAsset('edited', edited_photos[i], i + 1);
+      }
+    }
+
+    await uploadAsset('strip', strip_photo, 1);
+
+    const finalizeRes = await fetch(`${BACKEND_API_URL}/photos/sessions/${sessionId}/finalize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`,
+      },
+    });
+    const finalizeJson = await parseApiJson(finalizeRes, 'Gagal menyelesaikan penyimpanan sesi photobooth.');
+    return finalizeJson.data;
+  } catch (err) {
+    try {
+      await fetch(`${BACKEND_API_URL}/photos/sessions/${sessionId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+    } catch (_rollbackErr) {
+      // Best-effort rollback: preserve primary error
+    }
+    throw new Error(err.message || 'Gagal menyimpan sesi photobooth ke database.');
+  }
 }
 
 /**

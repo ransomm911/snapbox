@@ -1,53 +1,51 @@
 # LAST REPORT — Handoff Antigravity → Gemini
 
-- **Task ID Terakhir:** `SB-P4-005` (Batch 4-05 — Closure Docs & Phase Gate Merge Lokal FASE 04 ke `master`)
-- **Fase:** `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`
+- **Task ID Terakhir:** `SB-P5-003` (Batch 5-04 — Penutupan Dokumen FASE 05, Audit Redaksi, Merge `--no-ff` ke `master`, & Push GitHub)
+- **Fase:** `PHASE 05 — Public HTTPS Deployment & Final E2E Testing (Full Vercel Hobby $0 + Supabase Cloud Free $0)`
 - **Status Akhir:** `COMPLETED`
 - **Waktu Eksekusi:** 2026-11-25 (lokal, +07:00)
 
 ---
 
 ## 1. Task ID & Fase
-- **`SB-P4-005` (Batch 4-05) — `PHASE 04 — Hardening Pra-Publik (SEC-03) & Persiapan Public HTTPS Deployment`:** Pemutakhiran 6 dokumen penutupan FASE 04 (`docs/phases/PHASE_04.md`, `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md`), scan redaksi (`SCAN_HITS=0`), commit penutupan pada `phase-4/sec03-deploy-prep`, dan merge lokal `--no-ff` ke `master`.
+- **Batch 5-04 — `PHASE 05 — Public HTTPS Deployment & Final E2E Testing`:** Sinkronisasi seluruh dokumen penutupan FASE 05 (`docs/PROJECT_STATE.md`, `docs/phases/PHASE_05.md`, `docs/DEPLOYMENT_PLAN.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/handoff/CURRENT_TASK.md`, `docs/handoff/LAST_REPORT.md`) menuju status `17 / 17 VERIFIED`, audit redaksi & ruang lingkup (`NON_DOCS_COUNT=0`, `LEAK_FOUND=false`), commit di `phase-5/public-https-deploy`, merge `--no-ff` ke `master`, dan push ke `origin`.
 
 ## 2. Status Akhir Task
-`COMPLETED` — FASE 04 resmi berstatus `CLOSED (QC PASS — Merged locally into master via --no-ff)` dengan `SCAN_HITS=0`, `0` perubahan pada kode aplikasi/config/SQL/container, branch `phase-4/sec03-deploy-prep` tetap tersimpan lokal, working tree `master` bersih 100%, serta baseline runtime lokal (`9` container `Up`/`healthy`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file) tetap 100% utuh.
+`COMPLETED` — FASE 05 resmi ditutup pada status **`17 / 17 VERIFIED`**, seluruh dokumen tersinkron dengan bukti aktual Batch 5-01 s.d. 5-03 (`LIVE_HTTPS_E2E=PASS` pada `https://snapbox-eight.vercel.app` dan `https://snapbox-backend.vercel.app`), `NON_DOCS_COUNT=0`, `LEAK_FOUND=false`, `phase-5/public-https-deploy` dipertahankan utuh untuk Vercel Production Branch, merge `--no-ff` ke `master` berhasil, dan `origin/master` + `origin/phase-5/public-https-deploy` tersinkron penuh dengan working tree bersih 100%.
 
 ## 3. Ringkasan Pekerjaan yang Diselesaikan
-1. **Penutupan Dokumentasi FASE 04 (6 File Docs):**
-   - Menutup `docs/phases/PHASE_04.md` (`SB-P4-000` s.d. `SB-P4-005` selesai, status `CLOSED`).
-   - Memutakhirkan `docs/PROJECT_STATE.md` (menjaga `16/17 VERIFIED` & `1/17 NOT IMPLEMENTED` untuk URL publik HTTPS FASE 05, serta menaikkan `SEC-03` lokal menjadi `VERIFIED` @ `8bae2df`).
-   - Memperbarui `docs/ROADMAP.md` (FASE 04 `CLOSED / SELESAI`, FASE 05 `PENDING`) dan `docs/CHANGELOG.md` (entri lengkap FASE 04).
-   - Memutakhirkan `docs/handoff/CURRENT_TASK.md` dan `docs/handoff/LAST_REPORT.md` sebelum commit.
-2. **Scan Redaksi & Merge Lokal `--no-ff` ke `master`:**
-   - Memastikan `SCAN_HITS=0` lintas ke-6 dokumen.
-   - Melakukan commit penutupan di `phase-4/sec03-deploy-prep`, checkout `master`, dan `git merge --no-ff phase-4/sec03-deploy-prep` tanpa `git push`.
-3. **Verifikasi Akhir Runtime Lokal:**
-   - Memastikan `9` container Docker `Up`/`healthy`, DB `52/12/186/52/22/22/52`, dan `/app/uploads` `186` file tetap utuh.
+1. **Sinkronisasi 7 Dokumen Penutupan FASE 05:**
+   - `docs/PROJECT_STATE.md`: Rasio diperbarui menjadi `17/17 VERIFIED` (`0/17 STATIC VERIFIED`, `0/17 UNVERIFIED`, `0/17 NOT IMPLEMENTED`), mencatat URL publik Vercel Hobby (`https://snapbox-eight.vercel.app` & `https://snapbox-backend.vercel.app`) + Supabase Cloud Free (`snapbox-prod`), chunked upload (`0340634`), hasil Batch 5-03 `LIVE_HTTPS_E2E=PASS` (`maxRequestBytes=146722`), item ditunda (hapus sesi Admin lintas user), catatan 1 akun dummy kosong (`qa.e2e.1795570017537@snapbox.test`) di `auth.users` dengan `0` sesi & `0` file storage, serta baseline Docker lokal utuh.
+   - `docs/phases/PHASE_05.md`: Mencatat peralihan backend ke Vercel Hobby Serverless (`$0`, tanpa kartu kredit), mencentang seluruh acceptance criteria & testing checklist (`SB-P5-000`..`SB-P5-003`), dan menutup status fase (`VERIFIED / CLOSED`).
+   - `docs/DEPLOYMENT_PLAN.md` & `docs/ROADMAP.md`: Diselaraskan dengan arsitektur live aktual (Full Vercel Hobby `$0` + Supabase Cloud Free `$0`) dan status FASE 05 `CLOSED / SELESAI`.
+   - `docs/CHANGELOG.md`: Menambahkan entri kronologis `FASE 05` lengkap.
+   - `docs/handoff/CURRENT_TASK.md` & `docs/handoff/LAST_REPORT.md`: Diperbarui sebelum commit agar working tree pasca merge bersih 100%.
+2. **Audit Otomatis Ruang Lingkup & Redaksi:** `NON_DOCS_COUNT=0`, `LEAK_FOUND=false` pada seluruh dokumen yang dimodifikasi.
+3. **Commit, Merge `--no-ff`, & Push GitHub:** Commit di `phase-5/public-https-deploy`, push ke `origin/phase-5/public-https-deploy`, `git checkout master`, `git merge --no-ff phase-5/public-https-deploy`, dan `git push origin master`.
 
 ## 4. File yang Ditambahkan / Diubah / Dihapus
-- **Diubah:**
-  - `docs/phases/PHASE_04.md`
+- **Diubah (Docs-Only):**
   - `docs/PROJECT_STATE.md`
+  - `docs/phases/PHASE_05.md`
+  - `docs/DEPLOYMENT_PLAN.md`
   - `docs/ROADMAP.md`
   - `docs/CHANGELOG.md`
   - `docs/handoff/CURRENT_TASK.md`
   - `docs/handoff/LAST_REPORT.md`
-- **Tidak disentuh:** `backend/`, `frontend/`, `docker-compose.yml`, `kong.yml`, `.env*`, `supabase/`, `n8n/`, `tests/`, dan persistent volumes.
+- **Tidak disentuh:** `backend/`, `frontend/`, `supabase/`, `n8n/`, `tests/`, `docker-compose.yml`, `.env*`, `package*.json`, dan persistent volumes.
 
 ## 5. Alasan Perubahan
-Menutup dokumentasi FASE 04 secara konsisten berbasis bukti dan mengintegrasikan seluruh hasil kerja `phase-4/sec03-deploy-prep` (`ae4820e`, `f7e745c`, `8bae2df`, `60e71f6`, dan commit penutupan) ke `master` secara lokal sebelum masuk ke **FASE 05**.
+Menutup FASE 05 secara resmi berbasis bukti runtime publik (`LIVE_HTTPS_E2E=PASS`) dan mengintegrasikan seluruh hasil FASE 05 ke branch `master` secara aman dengan `--no-ff`.
 
 ## 6. Perintah Testing & Output Aktual (Verbatim Ringkas, Tanpa Secret)
-- **Scan Redaksi (6 File Docs):** `SCAN_HITS=0`.
-- **Merge & Git Status:** `merge(phase-4)` bersih tanpa konflik pada `master`, `## master` (`0` modified, `0` untracked), `0` `git push`.
-- **Runtime Baseline Post-Merge:** `9` container `Up`/`healthy`, DB `52/12/186/52/22/22/52`, `/app/uploads` `186` file.
+- **Audit Redaksi & Ruang Lingkup:** `NON_DOCS_COUNT=0`, `LEAK_FOUND=false`, `PHASE_05_CHECKBOXES done=9 todo=0`.
+- **Git Commit, Merge, & Remote Sync:** Commit docs pada `phase-5/public-https-deploy`, merge `--no-ff` ke `master`, push ke `origin/phase-5/public-https-deploy` & `origin/master`, `git status` bersih (`## master...origin/master`).
 
 ## 7. Hasil Testing & Pemeriksaan Regresi
-- Batch ini bersifat **Docs-Only & Merge Lokal**. Seluruh hasil pengujian kode/keamanan dari Batch `4-02`, `4-03`, dan `4-04B` tetap berlaku penuh dan baseline lokal tetap 100% utuh pasca-merge.
+- Batch ini bersifat **Docs-Only & Merge**. Seluruh hasil verifikasi Batch 5-01 (`9/9` mock JWKS, `12/12` E2E lokal) dan Batch 5-03 (`LIVE_HTTPS_E2E=PASS`, `CONSOLE_ERRORS=0`, `PAGE_EXCEPTIONS=0`, `FAILED_HTTP_REQUESTS=0`) tetap berlaku penuh.
 
 ## 8. Git Status & Diff Summary
-- Commit penutupan pada `phase-4/sec03-deploy-prep` dan merge commit `--no-ff` pada `master` tersimpan bersih; branch `phase-4/sec03-deploy-prep` dipertahankan lokal.
+- Kedua branch `master` dan `phase-5/public-https-deploy` tersinkronisasi dengan `origin`; working tree `master` bersih 100%.
 
 ## 9. Kendala / Blocker / Pekerjaan yang Belum Selesai
-- Tidak ada kendala/blocker pada FASE 04. Menunggu QC final dari Mandor dan arahan Owner untuk kickoff **FASE 05 (Public HTTPS Deployment & Final E2E Testing)**.
+- Tidak ada kendala/blocker. Seluruh `17/17` kriteria proyek berstatus `VERIFIED`. Menunggu QC final penutupan FASE 05 dari Mandor.
