@@ -44,13 +44,3 @@
 ## Dokumentasi Resmi (Single Source of Truth)
 
 Seluruh arsitektur, kebutuhan produk, aturan kerja, status proyek, hasil audit, roadmap, dan rencana deployment dikelola terpusat di folder `docs/`:
-
-- [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — Visi & arsitektur teknis sistem
-- [`docs/PRD.md`](docs/PRD.md) — Product Requirements Document & acceptance criteria
-- [`docs/RULES.md`](docs/RULES.md) — Aturan kerja, standar keamanan, backup, migrasi, & testing
-- [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) — Status fitur berbasis bukti, bug, & risiko terkini
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — Rencana pengembangan Phase-Gated (FASE 01–05)
-- [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — Riwayat perubahan proyek
-- [`docs/DEPLOYMENT_PLAN.md`](docs/DEPLOYMENT_PLAN.md) — Strategi Local Baseline & Public HTTPS Deployment
-- [`docs/audit/PROJECT_AUDIT_REPORT.md`](docs/audit/PROJECT_AUDIT_REPORT.md) — Laporan Audit Forensik FASE 01
-- [`docs/MASTER_PROMPT_ANTIGRAVITY.md`](docs/MASTER_PROMPT_ANTIGRAVITY.md) — Panduan operasional Developer (Antigravity)
